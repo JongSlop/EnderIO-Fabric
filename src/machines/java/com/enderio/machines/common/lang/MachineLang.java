@@ -69,5 +69,17 @@ public class MachineLang {
     public static final Component STORE_10 = REGISTRATE.addLang("gui", EnderIO.loc("button.store_10_level"), "Store 10 levels of XP");
     public static final Component STORE_ALL = REGISTRATE.addLang("gui", EnderIO.loc("button.store_all_level"), "Store all levels of XP");
 
+    // region EMI category names (EMI reads emi.category.<namespace>.<path>)
+
+    static {
+        for (String[] category : new String[][] {
+            { "alloy_smelting", "Alloy Smelting" }, { "sag_milling", "SAG Milling" }, { "slicing", "Slicing" }, { "soul_binding", "Soul Binding" },
+            { "enchanting", "Enchanting" }, { "tank", "Fluid Tank" }, { "soul_engine", "Soul Engine Fuel" } }) {
+            REGISTRATE.addLang("emi.category", EnderIO.loc(category[0]), category[1]);
+        }
+    }
+
+    // endregion
+
     public static void register() {}
 }

@@ -260,6 +260,9 @@ public class EIOLang {
 
     // region Glass Names
 
+    // EMI reads emi.category.<namespace>.<path>
+    public static final Component EMI_FIRE_CRAFTING = REGISTRATE.addLang("emi.category", EnderIO.loc("fire_crafting"), "Fire Crafting");
+
     private static void registerGlassLang() {
         for (var lighting : GlassLighting.values()) {
             String lightingName = lighting != GlassLighting.NONE ? lighting.englishName() + " " : "";

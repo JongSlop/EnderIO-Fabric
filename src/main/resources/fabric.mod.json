@@ -48,6 +48,10 @@
       "com.enderio.machines.data.MachinesDataGenerator",
       "com.enderio.conduits.data.ConduitsDataGenerator",
       "com.enderio.armory.data.ArmoryDataGenerator"
+    ],
+    "emi": [
+      "com.enderio.base.common.integrations.emi.EnderIOEmiPlugin",
+      "com.enderio.machines.common.integrations.emi.MachinesEmiPlugin"
     ]
   },
   "mixins": [
