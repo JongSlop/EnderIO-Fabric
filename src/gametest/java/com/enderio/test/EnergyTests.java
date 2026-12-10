@@ -47,4 +47,24 @@ public class EnergyTests implements FabricGameTest {
 
         helper.succeedWhen(() -> EIOAssert.isTrue(energy(helper, bank) > 0, "capacitor bank under a solar panel received no energy"));
     }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void everyCapacitorBankTierAcceptsEnergy(GameTestHelper helper) {
+        int x = 1;
+        for (CapacitorTier tier : CapacitorTier.values()) {
+            BlockPos pos = new BlockPos(x, 2, 1);
+            x += 2;
+            helper.setBlock(pos, MachineBlocks.CAPACITOR_BANKS.get(tier).get());
+            EnergyStorage storage = EnergyStorage.SIDED.find(helper.getLevel(), helper.absolutePos(pos), Direction.UP);
+            EIOAssert.isTrue(storage != null, tier + " bank exposes no EnergyStorage");
+            EIOAssert.isTrue(storage.supportsInsertion(), tier + " bank does not support insertion");
+            try (var tx = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+                long accepted = storage.insert(1000, tx);
+                EIOAssert.isTrue(accepted > 0, tier + " bank accepted no energy (capacity " + storage.getCapacity() + ")");
+                tx.commit();
+            }
+            EIOAssert.isTrue(storage.getAmount() > 0, tier + " bank stored nothing after commit");
+        }
+        helper.succeed();
+    }
 }
