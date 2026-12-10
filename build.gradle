@@ -242,6 +242,7 @@ dependencies {
     // CC: Tweaked
     compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-core-api:${cct_version}"
     modCompileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-fabric-api:${cct_version}"
+    modLocalRuntime "cc.tweaked:cc-tweaked-${minecraft_version}-fabric:${cct_version}"
 
     // Lets the mixin annotation processor resolve methods inherited from a superclass.
     annotationProcessor 'net.fabricmc:fabric-mixin-compile-extensions:0.6.0'
