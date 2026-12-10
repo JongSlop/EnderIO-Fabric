@@ -130,6 +130,8 @@ loom {
             client()
             configName = 'Client (with other mods)'
             runDir 'run-compat'
+            // Loom's dev launch uses a newer LWJGL than vanilla 1.20.1; Sodium refuses that unless told otherwise.
+            vmArg '-Dsodium.checks.issue2561=false'
             vmArg '-Dmixin.debug.verify=true'
             vmArg '-Dmixin.checks.interfaces=true'
         }
