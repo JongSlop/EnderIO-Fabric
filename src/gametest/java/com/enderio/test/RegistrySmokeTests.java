@@ -1,6 +1,8 @@
 package com.enderio.test;
 
 import com.enderio.EnderIO;
+import com.enderio.core.common.model.ModelData;
+import com.enderio.core.common.model.ModelDataBlockEntity;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -45,6 +47,10 @@ public class RegistrySmokeTests {
         BlockEntity be = helper.getBlockEntity(POS);
         if (be != null) {
             assertRoundTrip(helper, be, state);
+            // Fabric's BlockEntity.getRenderData() hides an interface default; without an override the model gets no data.
+            if (be instanceof ModelDataBlockEntity modelData && !(be.getRenderData() instanceof ModelData)) {
+                helper.fail("getRenderData() does not return the model data: " + be.getClass().getName(), POS);
+            }
         }
 
         helper.runAfterDelay(20, () -> {

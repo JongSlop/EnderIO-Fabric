@@ -9,7 +9,9 @@
       "com.enderio.test.FluidUnitsTests",
       "com.enderio.test.TransferApiTests",
       "com.enderio.test.DataTests",
-      "com.enderio.test.RegressionTests"
+      "com.enderio.test.RegressionTests",
+      "com.enderio.test.EnergyTests",
+      "com.enderio.test.ConduitTests"
     ],
     "enderio:module": [
       "com.enderio.test.GameTestModule"

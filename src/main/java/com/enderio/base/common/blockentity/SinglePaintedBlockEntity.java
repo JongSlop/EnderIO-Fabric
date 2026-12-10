@@ -36,6 +36,13 @@ public class SinglePaintedBlockEntity extends BlockEntity implements IPaintableB
         super(pType, pWorldPosition, pBlockState);
     }
 
+    // Must be declared here: Fabric adds getRenderData() to BlockEntity itself, and that class method wins over
+    // ModelDataBlockEntity's default, which would leave the model without data.
+    @Override
+    public Object getRenderData() {
+        return getModelData();
+    }
+
     @Override
     public ModelData getModelData() {
         return ModelData.builder().with(PAINT, paint).build();

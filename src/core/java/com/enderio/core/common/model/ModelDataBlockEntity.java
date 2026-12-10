@@ -7,6 +7,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * A block entity that feeds {@link ModelData} to its block model.
+ * <p>
+ * Implementations must override {@link #getRenderData()} themselves (returning {@link #getModelData()}): Fabric adds
+ * that method to {@code BlockEntity}, and a class method wins over this interface's default.
  */
 public interface ModelDataBlockEntity extends RenderDataBlockEntity {
     ModelData getModelData();

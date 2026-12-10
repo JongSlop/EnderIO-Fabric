@@ -240,6 +240,13 @@ public class ConduitBlockEntity extends EnderBlockEntity implements ChunkUnloadL
         }
     }
 
+    // Must be declared here: Fabric adds getRenderData() to BlockEntity itself, and that class method wins over
+    // ModelDataBlockEntity's default, which would leave the model without data.
+    @Override
+    public Object getRenderData() {
+        return getModelData();
+    }
+
     @Override
     public ModelData getModelData() {
         return ModelData.builder().with(BUNDLE_MODEL_PROPERTY, clientBundle).with(POS, worldPosition).build();
