@@ -1,21 +1,23 @@
-name: Verify Build and Generated Data
+name: Verify Build and Game Tests
 
 on:
+  push:
+    branches:
+      - fabric/*
   pull_request:
     branches:
-      - dev/*
-      - lts/*
+      - fabric/*
+
+concurrency:
+  group: verify-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
     runs-on: ubuntu-latest
-    concurrency:
-      group: test_build-${{ github.head_ref || github.run_id }}
-      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: gradle/actions/wrapper-validation@v3 # verify the gradle wrapper in the repo isnt bogus
-      # conditional logic to only install jdk depending on branch
 
       - name: Set up JDK
         uses: actions/setup-java@v4
@@ -23,32 +25,24 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Store committed data
-        run: cp -r src/generated generatedBak
-
       - uses: gradle/actions/setup-gradle@v3
-      # no @Redirect / @Overwrite in our mixins (also part of `check`)
-      - name: Check mixin policy
-        run: ./gradlew checkMixinPolicy
-      # make sure the code actualy compiles
+
+      # also runs checkMixinPolicy (no @Redirect / @Overwrite in our mixins)
       - name: Build
         run: ./gradlew build
 
-      # Disabled the datagen step due to continuous fails by JSON orderings.
-#      - name: Run data generator
-#        run: ./gradlew runData
-#      - name: Check data generated successfully # So we do this to ensure something was done, .cache will always be written
-#        id: check_files
-#        uses: andstor/file-existence-action@v1
-#        with:
-#          files: "src/generated/resources/.cache/"
-#      - name: Remove generation cache for comparison
-#        run: rm -rf src/generated/resources/.cache
-#      - name: Compare generated resources
-#        run: |
-#          diff -r --strip-trailing-cr --ignore-blank-lines generatedBak src/generated
-#          if [ $? -ne 0 ]; then
-#              echo "Mismatch between generated data and committed data, please re-run runDataProd and push those changes.";
-#              exit 1;
-#          fi
-#          echo "Passed data check";
+      - name: Game tests
+        run: |
+          mkdir -p build/gametest
+          echo eula=true > build/gametest/eula.txt
+          ./gradlew runGametest
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gametest-report
+          path: |
+            build/gametest/junit.xml
+            build/gametest/logs/latest.log
+            build/gametest/crash-reports/
+          if-no-files-found: ignore
