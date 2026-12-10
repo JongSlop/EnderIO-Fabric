@@ -16,7 +16,9 @@
       "com.enderio.test.ConduitNetworkTests",
       "com.enderio.test.CompatTests",
       "com.enderio.test.ConduitFeatureTests",
-      "com.enderio.test.SoulSpawnerLootTests"
+      "com.enderio.test.SoulSpawnerLootTests",
+      "com.enderio.test.ArmoryTests",
+      "com.enderio.test.TravelTests"
     ],
     "enderio:module": [
       "com.enderio.test.GameTestModule"
