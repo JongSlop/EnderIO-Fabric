@@ -25,9 +25,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Function;
 
 /**
@@ -35,8 +32,6 @@ import java.util.function.Function;
  */
 public final class TransferBridges implements Capabilities.Resolver {
     /** One bridge per handler, so a handler takes part in a transaction through a single snapshot. */
-    private static final Map<Object, Object> BRIDGES = Collections.synchronizedMap(new WeakHashMap<>());
-
     private static boolean registered;
 
     /**
@@ -69,7 +64,6 @@ public final class TransferBridges implements Capabilities.Resolver {
         });
     }
 
-    @SuppressWarnings("unchecked")
     @Nullable
     private static <H, S> S fromProvider(@Nullable BlockEntity be, Capability<H> cap, @Nullable Direction side, Function<H, S> bridge) {
         if (!(be instanceof ICapabilityProvider provider)) {
@@ -79,7 +73,8 @@ public final class TransferBridges implements Capabilities.Resolver {
         if (handler == null) {
             return null;
         }
-        return (S) BRIDGES.computeIfAbsent(handler, h -> bridge.apply((H) h));
+        // Not cached: a bridge holds its handler, so a weak-keyed cache would never release either.
+        return bridge.apply(handler);
     }
 
     private static <T> LazyOptional<T> ownCapability(ItemStack stack, Capability<T> cap) {
