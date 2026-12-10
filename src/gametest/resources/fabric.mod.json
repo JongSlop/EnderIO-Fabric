@@ -14,7 +14,8 @@
       "com.enderio.test.ConduitTests",
       "com.enderio.test.MachineRecipeTests",
       "com.enderio.test.ConduitNetworkTests",
-      "com.enderio.test.CompatTests"
+      "com.enderio.test.CompatTests",
+      "com.enderio.test.ConduitFeatureTests"
     ],
     "enderio:module": [
       "com.enderio.test.GameTestModule"

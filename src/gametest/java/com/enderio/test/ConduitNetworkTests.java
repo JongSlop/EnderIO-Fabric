@@ -45,22 +45,28 @@ public class ConduitNetworkTests implements FabricGameTest {
         return player.gameMode.useItemOn(player, helper.getLevel(), stack, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
     }
 
-    private static ConduitBlockEntity conduit(GameTestHelper helper, BlockPos pos) {
+    static ConduitBlockEntity conduit(GameTestHelper helper, BlockPos pos) {
         return (ConduitBlockEntity) helper.getBlockEntity(pos);
     }
 
     /** A row of conduits from {@code from} to {@code to} (inclusive) along +x. */
-    private static void conduitRow(GameTestHelper helper, Player player, Item conduitItem, int y, int fromX, int toX) {
+    static void conduitRow(GameTestHelper helper, Player player, Item conduitItem, int y, int fromX, int toX) {
         for (int x = fromX; x <= toX; x++) {
             ConduitTests.placeConduit(helper, player, new ItemStack(conduitItem), new BlockPos(x, y, 1));
         }
     }
 
     /** What the conduit GUI does: set one side of one conduit type to insert and/or extract, always active. */
-    private static void configure(GameTestHelper helper, BlockPos pos, Direction side, ConduitType<?> type, boolean insert, boolean extract) {
+    static void configure(GameTestHelper helper, BlockPos pos, Direction side, ConduitType<?> type, boolean insert, boolean extract) {
+        configure(helper, pos, side, type, insert, extract, ColorControl.GREEN, ItemStack.EMPTY);
+    }
+
+    /** Full form: channel for insert/extract and an extraction upgrade item. */
+    static void configure(GameTestHelper helper, BlockPos pos, Direction side, ConduitType<?> type, boolean insert, boolean extract,
+        ColorControl channel, ItemStack upgrade) {
         conduit(helper, pos).handleConnectionStateUpdate(side, type, new DynamicConnectionState(
-            insert, ColorControl.GREEN, extract, ColorControl.GREEN, RedstoneControl.ALWAYS_ACTIVE, ColorControl.RED,
-            ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY));
+            insert, channel, extract, channel, RedstoneControl.ALWAYS_ACTIVE, ColorControl.RED,
+            ItemStack.EMPTY, ItemStack.EMPTY, upgrade));
     }
 
     private static Object graphOf(GameTestHelper helper, BlockPos pos, ConduitType<?> type) {
