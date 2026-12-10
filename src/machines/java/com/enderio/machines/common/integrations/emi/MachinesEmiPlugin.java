@@ -12,6 +12,7 @@ import com.enderio.machines.common.init.MachineBlocks;
 import com.enderio.machines.common.init.MachineRecipes;
 import com.enderio.machines.common.recipe.AlloySmeltingRecipe;
 import com.enderio.machines.common.recipe.EnchanterRecipe;
+import com.enderio.machines.common.recipe.MachineRecipe;
 import com.enderio.machines.common.recipe.SagMillingRecipe;
 import com.enderio.machines.common.recipe.SlicingRecipe;
 import com.enderio.machines.common.recipe.SoulBindingRecipe;
@@ -42,6 +43,7 @@ import net.minecraft.world.level.material.Fluid;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * EMI support for EnderIO machines. Replaces the JEI plugin: every machine recipe type, soul engine fuels, and the
@@ -81,7 +83,7 @@ public class MachinesEmiPlugin implements EmiPlugin {
 
         for (AlloySmeltingRecipe recipe : recipes.getAllRecipesFor(MachineRecipes.ALLOY_SMELTING.type().get())) {
             registry.addRecipe(new EIOEmiRecipe(ALLOY_SMELTING, recipe.getId(), recipe.getInputs().stream().map(MachinesEmiPlugin::counted).toList(),
-                List.of(), List.of(EmiStack.of(recipe.getResultItem(access))), List.of(energy(recipe.getBaseEnergyCost()))));
+                List.of(), results(recipe, access), List.of(energy(recipe.getBaseEnergyCost()))));
         }
 
         EmiIngredient grindingBalls = EmiIngredient.of(GrindingBallManager.getGrindingBalls().stream().map(EmiStack::of).toList());
@@ -101,13 +103,13 @@ public class MachinesEmiPlugin implements EmiPlugin {
         List<EmiIngredient> slicerTools = List.of(EmiIngredient.of(ItemTags.AXES), EmiIngredient.of(ConventionalItemTags.SHEARS));
         for (SlicingRecipe recipe : recipes.getAllRecipesFor(MachineRecipes.SLICING.type().get())) {
             registry.addRecipe(new EIOEmiRecipe(SLICING, recipe.getId(), recipe.getInputs().stream().map(EmiIngredient::of).toList(),
-                slicerTools, List.of(EmiStack.of(recipe.getResultItem(access))), List.of(energy(recipe.getBaseEnergyCost()))));
+                slicerTools, results(recipe, access), List.of(energy(recipe.getBaseEnergyCost()))));
         }
 
         for (SoulBindingRecipe recipe : recipes.getAllRecipesFor(MachineRecipes.SOUL_BINDING.type().get())) {
             registry.addRecipe(new EIOEmiRecipe(SOUL_BINDING, recipe.getId(),
                 List.of(EmiIngredient.of(soulVialsFor(recipe).stream().map(EmiStack::of).toList()), EmiIngredient.of(recipe.getInput())), List.of(),
-                List.of(EmiStack.of(EIOItems.EMPTY_SOUL_VIAL.get()), EmiStack.of(recipe.getResultItem(access))),
+                Stream.concat(Stream.of(EmiStack.of(EIOItems.EMPTY_SOUL_VIAL.get())), results(recipe, access).stream()).toList(),
                 List.of(energy(recipe.getBaseEnergyCost()), Component.translatable("container.enchant.level.requirement", recipe.getExpCost()))));
         }
 
@@ -142,6 +144,18 @@ public class MachinesEmiPlugin implements EmiPlugin {
         // Spawners and soul engines carry the entity in NBT.
         registry.setDefaultComparison(MachineBlocks.POWERED_SPAWNER.get().asItem(), Comparison.compareNbt());
         registry.setDefaultComparison(MachineBlocks.SOUL_ENGINE.get().asItem(), Comparison.compareNbt());
+    }
+
+    /**
+     * Machine recipes report their results through getResultStacks; their getResultItem is always empty.
+     */
+    private static List<EmiStack> results(MachineRecipe<?> recipe, RegistryAccess access) {
+        return recipe.getResultStacks(access).stream()
+            .map(output -> output.isFluid()
+                ? EmiStack.of(output.getFluid().getFluid(), output.getFluid().getAmount())
+                : EmiStack.of(output.getItem()))
+            .filter(stack -> !stack.isEmpty())
+            .toList();
     }
 
     private static EmiIngredient counted(CountedIngredient ingredient) {
