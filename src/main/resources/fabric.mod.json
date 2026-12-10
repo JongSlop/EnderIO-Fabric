@@ -52,6 +52,9 @@
     "emi": [
       "com.enderio.base.common.integrations.emi.EnderIOEmiPlugin",
       "com.enderio.machines.common.integrations.emi.MachinesEmiPlugin"
+    ],
+    "jade": [
+      "com.enderio.machines.common.integrations.jade.MachinesJadePlugin"
     ]
   },
   "mixins": [

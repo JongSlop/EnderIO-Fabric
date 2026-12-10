@@ -77,6 +77,8 @@ public class MachineLang {
             { "enchanting", "Enchanting" }, { "tank", "Fluid Tank" }, { "soul_engine", "Soul Engine Fuel" } }) {
             REGISTRATE.addLang("emi.category", EnderIO.loc(category[0]), category[1]);
         }
+        // Jade config entry for the progress provider
+        REGISTRATE.addRawLang("config.jade.plugin_enderio.progress", "Ender IO Machine Progress");
     }
 
     // endregion

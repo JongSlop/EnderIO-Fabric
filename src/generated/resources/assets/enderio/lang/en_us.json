@@ -214,6 +214,7 @@
   "block.enderio.xp_juice": "Xp Juice",
   "block.enderio.xp_obelisk": "XP Obelisk",
   "block.enderio.xp_vacuum": "XP Vacuum",
+  "config.jade.plugin_enderio.progress": "Ender IO Machine Progress",
   "emi.category.enderio.alloy_smelting": "Alloy Smelting",
   "emi.category.enderio.enchanting": "Enchanting",
   "emi.category.enderio.fire_crafting": "Fire Crafting",

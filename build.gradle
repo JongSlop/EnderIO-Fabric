@@ -237,6 +237,7 @@ dependencies {
 
     // Jade
     modCompileOnly "maven.modrinth:jade:${jade_version}"
+    modLocalRuntime "maven.modrinth:jade:${jade_version}"
 
     // CC: Tweaked
     compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-core-api:${cct_version}"
