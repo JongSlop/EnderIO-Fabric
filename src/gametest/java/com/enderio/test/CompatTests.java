@@ -72,4 +72,97 @@ public class CompatTests implements FabricGameTest {
             insert, ColorControl.GREEN, extract, ColorControl.GREEN, RedstoneControl.ALWAYS_ACTIVE, ColorControl.RED,
             ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY));
     }
+
+    // region Tech Reborn and Tom's Simple Storage (present in the runGametestCompat run)
+
+    private static net.minecraft.world.level.block.Block block(String id) {
+        return BuiltInRegistries.BLOCK.get(new ResourceLocation(id));
+    }
+
+    private static team.reborn.energy.api.EnergyStorage energyAt(GameTestHelper helper, BlockPos pos, Direction side) {
+        return team.reborn.energy.api.EnergyStorage.SIDED.find(helper.getLevel(), helper.absolutePos(pos), side);
+    }
+
+    /** Sets a block's own "facing" property, whatever property class the mod uses for it. */
+    @SuppressWarnings("unchecked")
+    private static net.minecraft.world.level.block.state.BlockState withFacing(net.minecraft.world.level.block.state.BlockState state, Direction facing) {
+        var property = (net.minecraft.world.level.block.state.properties.Property<Direction>) state.getBlock().getStateDefinition().getProperty("facing");
+        EIOAssert.isTrue(property != null, state.getBlock() + " has no facing property");
+        return state.setValue(property, facing);
+    }
+
+    /** A Tech Reborn LV storage unit, filled through its own Team Reborn Energy storage. */
+    private static void filledTechRebornBattery(GameTestHelper helper, BlockPos pos, Direction facing) {
+        helper.setBlock(pos, withFacing(block("techreborn:low_voltage_su").defaultBlockState(), facing));
+        var storage = energyAt(helper, pos, facing.getOpposite());
+        EIOAssert.isTrue(storage != null, "TR storage unit exposes no EnergyStorage");
+        try (var tx = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+            long inserted = 0;
+            for (int i = 0; i < 100 && inserted < 40_000; i++) {
+                inserted += storage.insert(40_000 - inserted, tx);
+            }
+            EIOAssert.isTrue(inserted > 0, "TR storage unit accepted no energy");
+            tx.commit();
+        }
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+    public void energyConduitCarriesTechRebornPower(GameTestHelper helper) {
+        if (!FabricLoader.getInstance().isModLoaded("techreborn")) {
+            helper.succeed();
+            return;
+        }
+        var player = helper.makeMockPlayer();
+        BlockPos battery = new BlockPos(0, 2, 1);
+        BlockPos conduit = new BlockPos(1, 2, 1);
+        BlockPos bank = new BlockPos(2, 2, 1);
+        // TR storage units only release energy through their front, so it faces the conduit.
+        filledTechRebornBattery(helper, battery, Direction.EAST);
+        helper.setBlock(bank, com.enderio.machines.common.init.MachineBlocks.CAPACITOR_BANKS.get(com.enderio.machines.common.blockentity.capacitorbank.CapacitorTier.BASIC).get());
+        ConduitTests.placeConduit(helper, player, new ItemStack(ConduitItems.ENERGY.get()), conduit);
+        ConduitNetworkTests.configure(helper, conduit, Direction.WEST, EIOConduitTypes.ENERGY.get(), false, true);
+        ConduitNetworkTests.configure(helper, conduit, Direction.EAST, EIOConduitTypes.ENERGY.get(), true, false);
+
+        helper.succeedWhen(() -> EIOAssert.isTrue(energyAt(helper, bank, Direction.UP).getAmount() > 0, "EnderIO bank got nothing from the Tech Reborn battery"));
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+    public void techRebornCableFeedsEnderIOBank(GameTestHelper helper) {
+        if (!FabricLoader.getInstance().isModLoaded("techreborn")) {
+            helper.succeed();
+            return;
+        }
+        BlockPos battery = new BlockPos(0, 2, 1);
+        BlockPos cable = new BlockPos(1, 2, 1);
+        BlockPos bank = new BlockPos(2, 2, 1);
+        helper.setBlock(cable, block("techreborn:copper_cable"));
+        helper.setBlock(bank, com.enderio.machines.common.init.MachineBlocks.CAPACITOR_BANKS.get(com.enderio.machines.common.blockentity.capacitorbank.CapacitorTier.BASIC).get());
+        // Facing the cable: TR storage units output through their front.
+        filledTechRebornBattery(helper, battery, Direction.EAST);
+
+        helper.succeedWhen(() -> EIOAssert.isTrue(energyAt(helper, bank, Direction.UP).getAmount() > 0, "EnderIO bank got nothing through the Tech Reborn cable"));
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void tomsInventoryConnectorSeesMachineOutput(GameTestHelper helper) {
+        if (!FabricLoader.getInstance().isModLoaded("toms_storage")) {
+            helper.succeed();
+            return;
+        }
+        BlockPos machine = new BlockPos(1, 2, 1);
+        BlockPos connector = new BlockPos(2, 2, 1);
+        helper.setBlock(machine, com.enderio.machines.common.init.MachineBlocks.SAG_MILL.get());
+        var sagMill = (com.enderio.machines.common.blockentity.base.MachineBlockEntity) helper.getBlockEntity(machine);
+        com.enderio.machines.common.blockentity.SagMillBlockEntity.OUTPUT.get(0).setStackInSlot(sagMill, new ItemStack(net.minecraft.world.item.Items.SAND, 7));
+        helper.setBlock(connector, block("toms_storage:ts.inventory_connector"));
+
+        helper.succeedWhen(() -> {
+            var storage = net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(helper.getLevel(), helper.absolutePos(connector), Direction.UP);
+            EIOAssert.isTrue(storage != null, "Tom's inventory connector exposes no ItemStorage");
+            EIOAssert.equal(helper, 7L, StorageUtilCompat.amount(storage, net.fabricmc.fabric.api.transfer.v1.item.ItemVariant.of(net.minecraft.world.item.Items.SAND)),
+                "sand from the SAG mill output seen through Tom's connector");
+        });
+    }
+
+    // endregion
 }

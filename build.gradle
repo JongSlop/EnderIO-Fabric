@@ -114,6 +114,25 @@ loom {
             vmArg '-Dmixin.debug.verify=true'
             vmArg '-Dmixin.checks.interfaces=true'
         }
+        // The same tests with the pack's other mods in mods/ (see compatMods below).
+        gametestCompat {
+            server()
+            configName = 'Game Test (with other mods)'
+            source sourceSets.gametest
+            runDir 'build/gametest-compat'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.buildDir}/gametest-compat/junit.xml"
+            vmArg '-Dmixin.debug.verify=true'
+            vmArg '-Dmixin.checks.interfaces=true'
+        }
+        // A client with the other mods, for checking rendering under Sodium + Indium by hand.
+        clientCompat {
+            client()
+            configName = 'Client (with other mods)'
+            runDir 'run-compat'
+            vmArg '-Dmixin.debug.verify=true'
+            vmArg '-Dmixin.checks.interfaces=true'
+        }
     }
 }
 
@@ -205,7 +224,19 @@ def portingLibModules = [
         'networking', 'gui_utils', 'data', 'model_generators'
 ]
 
+// Mods from the target pack, loaded only by the *Compat runs: copied as release jars into the run's mods/ folder,
+// where Fabric Loader remaps them for the dev environment.
+configurations {
+    compatMods { transitive = false }
+}
+
 dependencies {
+    compatMods "maven.modrinth:techreborn:5.8.15"
+    compatMods "maven.modrinth:reborncore:5.8.15"
+    compatMods "maven.modrinth:toms-storage:1.20-1.7.1-fabric"
+    compatMods "maven.modrinth:sodium:mc1.20.1-0.5.13-fabric"
+    compatMods "maven.modrinth:indium:1.0.36+mc1.20.1"
+
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.layered() {
         officialMojangMappings()
@@ -457,4 +488,12 @@ def setupSourceSet(String name) {
 def extendClasspathsFromMain(SourceSet sourceSet) {
     configurations.getByName(sourceSet.compileClasspathConfigurationName).extendsFrom(configurations.compileClasspath)
     configurations.getByName(sourceSet.runtimeClasspathConfigurationName).extendsFrom(configurations.runtimeClasspath)
+}
+
+[[task: 'runGametestCompat', dir: 'build/gametest-compat'], [task: 'runClientCompat', dir: 'run-compat']].each { run ->
+    def syncTask = tasks.register("${run.task}Mods", Sync) {
+        from configurations.compatMods
+        into "${run.dir}/mods"
+    }
+    tasks.matching { it.name == run.task }.configureEach { dependsOn syncTask }
 }

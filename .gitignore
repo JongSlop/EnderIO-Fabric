@@ -32,3 +32,4 @@ run-server
 forge*changelog.txt
 
 .vscode/
+run-compat
