@@ -11,7 +11,8 @@
       "com.enderio.test.DataTests",
       "com.enderio.test.RegressionTests",
       "com.enderio.test.EnergyTests",
-      "com.enderio.test.ConduitTests"
+      "com.enderio.test.ConduitTests",
+      "com.enderio.test.MachineRecipeTests"
     ],
     "enderio:module": [
       "com.enderio.test.GameTestModule"
