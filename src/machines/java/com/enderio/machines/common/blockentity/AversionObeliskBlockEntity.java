@@ -104,7 +104,7 @@ public class AversionObeliskBlockEntity extends ObeliskBlockEntity {
             int cost = ENERGY_USAGE.base().get(); //TODO scale on entity and range? The issue is that it needs the energy "now" and can't wait for it like other machines
             int energy = getEnergyStorage().consumeEnergy(cost, true);
             if (energy == cost) {
-                getEnergyStorage().consumeEnergy(cost, true);
+                getEnergyStorage().consumeEnergy(cost, false);
                 return true;
             }
         }

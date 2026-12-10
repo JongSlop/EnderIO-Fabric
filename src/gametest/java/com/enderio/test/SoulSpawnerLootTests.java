@@ -122,13 +122,17 @@ public class SoulSpawnerLootTests implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void aversionObeliskBlocksNaturalSpawnsInRange(GameTestHelper helper) {
         BlockPos obelisk = new BlockPos(1, 2, 1);
-        powered(helper, obelisk, MachineBlocks.AVERSION_OBELISK.get());
+        var machine = powered(helper, obelisk, MachineBlocks.AVERSION_OBELISK.get());
 
         helper.runAfterDelay(5, () -> {
             BlockPos near = helper.absolutePos(obelisk.east(2));
             BlockPos far = helper.absolutePos(obelisk).offset(200, 0, 0);
             Zombie zombie = EntityType.ZOMBIE.create(helper.getLevel());
+            int energyBefore = machine.getEnergyStorage().getEnergyStored();
             boolean nearBlocked = LivingEntityEvents.CHECK_SPAWN.invoker().onCheckSpawn(zombie, helper.getLevel(), near.getX(), near.getY(), near.getZ(), null, MobSpawnType.NATURAL);
+            // Blocking a spawn costs energy (it used to be simulated only, so it was free).
+            EIOAssert.equal(helper, com.enderio.machines.common.config.MachinesConfig.COMMON.ENERGY.AVERSION_USAGE.get(),
+                energyBefore - machine.getEnergyStorage().getEnergyStored(), "energy used to block one spawn");
             boolean farBlocked = LivingEntityEvents.CHECK_SPAWN.invoker().onCheckSpawn(zombie, helper.getLevel(), far.getX(), far.getY(), far.getZ(), null, MobSpawnType.NATURAL);
             boolean spawnerBlocked = LivingEntityEvents.CHECK_SPAWN.invoker().onCheckSpawn(zombie, helper.getLevel(), near.getX(), near.getY(), near.getZ(), null, MobSpawnType.SPAWNER);
             EIOAssert.isTrue(nearBlocked, "natural spawn next to a powered aversion obelisk was allowed");
