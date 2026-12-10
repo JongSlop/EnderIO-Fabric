@@ -1,9 +1,9 @@
 package com.enderio.conduits.data.model;
 
 import com.enderio.EnderIO;
-import net.minecraftforge.client.model.generators.CustomLoaderBuilder;
-import net.minecraftforge.client.model.generators.ModelBuilder;
-import net.minecraftforge.common.data.ExistingFileHelper;
+import io.github.fabricators_of_create.porting_lib.models.generators.CustomLoaderBuilder;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelBuilder;
+import io.github.fabricators_of_create.porting_lib.data.ExistingFileHelper;
 
 public class ConduitModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBuilder<T> {
 

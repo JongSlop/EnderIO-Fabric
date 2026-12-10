@@ -6,13 +6,13 @@
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:glass/colorless"
+        "tag": "c:colorless_glass"
       }
     },
     {
       "count": 4,
       "ingredient": {
-        "tag": "forge:gems/amethyst"
+        "tag": "c:amethyst"
       }
     }
   ],

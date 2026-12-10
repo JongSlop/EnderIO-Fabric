@@ -12,7 +12,7 @@
       "item": "minecraft:glowstone"
     },
     "I": {
-      "tag": "forge:ingots/vibrant_alloy"
+      "tag": "c:vibrant_alloy_ingots"
     },
     "P": {
       "item": "enderio:photovoltaic_plate"

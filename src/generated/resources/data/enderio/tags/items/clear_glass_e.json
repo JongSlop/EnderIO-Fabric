@@ -1,4 +1,5 @@
 {
+  "replace": false,
   "values": [
     "enderio:clear_glass_e",
     "enderio:clear_glass_e_white",

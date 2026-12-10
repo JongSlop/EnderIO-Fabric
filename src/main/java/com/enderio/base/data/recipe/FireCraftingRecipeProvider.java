@@ -13,7 +13,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.List;
 import java.util.Set;
@@ -25,7 +25,7 @@ public class FireCraftingRecipeProvider extends EnderRecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> finishedRecipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> finishedRecipeConsumer) {
         finishedRecipeConsumer.accept(new FinishedFireRecipe(
             EnderIO.loc("fire_crafting/infinity"),
             EnderIO.loc("fire_crafting/infinity"),
@@ -63,7 +63,7 @@ public class FireCraftingRecipeProvider extends EnderRecipeProvider {
             JsonArray basesJson = new JsonArray();
             for (Block baseBlock : bases) {
                 JsonObject obj = new JsonObject();
-                obj.addProperty("block", ForgeRegistries.BLOCKS.getKey(baseBlock).toString());
+                obj.addProperty("block", BuiltInRegistries.BLOCK.getKey(baseBlock).toString());
                 basesJson.add(obj);
             }
             for (TagKey<Block> tag : baseTags) {

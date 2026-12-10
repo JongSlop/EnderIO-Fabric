@@ -18,9 +18,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
+import io.github.fabricators_of_create.porting_lib.util.CraftingHelper;
+import com.enderio.api.transfer.IItemHandlerModifiable;
+import com.enderio.core.common.transfer.RecipeWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;

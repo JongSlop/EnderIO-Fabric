@@ -1,5 +1,6 @@
 package com.enderio.conduits.common.conduit.type.redstone;
 
+import com.enderio.core.common.util.RedstoneUtil;
 import com.enderio.api.conduit.ColoredRedstoneProvider;
 import com.enderio.api.conduit.ConduitGraph;
 import com.enderio.api.conduit.ConduitNode;
@@ -28,7 +29,7 @@ public class RedstoneConduitTicker implements IOAwareConduitTicker<RedstoneCondu
     public boolean canConnectTo(Level level, BlockPos conduitPos, Direction direction) {
         BlockPos neighbor = conduitPos.relative(direction);
         BlockState blockState = level.getBlockState(neighbor);
-        return blockState.is(ConduitTags.Blocks.REDSTONE_CONNECTABLE) || blockState.canRedstoneConnectTo(level, neighbor, direction);
+        return blockState.is(ConduitTags.Blocks.REDSTONE_CONNECTABLE) || RedstoneUtil.canConnectRedstone(blockState, level, neighbor, direction);
     }
 
     @Override

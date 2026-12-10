@@ -57,12 +57,12 @@ public class AversionObeliskScreen extends MachineScreen<AversionObeliskMenu> {
     @Override
     public void render(GuiGraphics guiGraphics, int pMouseX, int pMouseY, float pPartialTicks) {
         super.render(guiGraphics, pMouseX, pMouseY, pPartialTicks);
-        guiGraphics.drawString(font, getMenu().getBlockEntity().getRange() + "", leftPos + imageWidth - 8 - 16 - font.width(getMenu().getBlockEntity().getRange() + "") - 10, topPos + 16*2 + 6, 0, false);
+        guiGraphics.drawString(font, getMenu().getBlockEntity().getRange() + "", (int) (leftPos + imageWidth - 8 - 16 - font.width(getMenu().getBlockEntity().getRange() + "") - 10), (int) (topPos + 16*2 + 6), 0, false);
     }
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int pMouseX, int pMouseY) {
-        guiGraphics.drawString(font, EIOLang.RANGE, imageWidth - 6 - font.width(EIOLang.RANGE), 16 + 8, 4210752, false);
+        guiGraphics.drawString(font, EIOLang.RANGE, (int) (imageWidth - 6 - font.width(EIOLang.RANGE)), (int) (16 + 8), 4210752, false);
         super.renderLabels(guiGraphics, pMouseX, pMouseY);
     }
 

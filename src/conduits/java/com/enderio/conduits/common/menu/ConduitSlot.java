@@ -6,8 +6,8 @@ import com.enderio.api.conduit.SlotType;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.SlotItemHandler;
+import com.enderio.api.transfer.IItemHandler;
+import com.enderio.core.common.transfer.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;

@@ -6,10 +6,10 @@
       "item": "enderio:ensouled_chassis"
     },
     "G": {
-      "tag": "forge:gears/energized"
+      "tag": "c:energized_gears"
     },
     "I": {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     },
     "V": {
       "item": "enderio:empty_soul_vial"

@@ -1,5 +1,7 @@
 package com.enderio.machines.client.gui.widget;
 
+import com.enderio.api.transfer.FluidUnits;
+import com.enderio.core.client.FluidRenderUtil;
 import com.enderio.core.client.gui.widgets.EIOWidget;
 import com.enderio.machines.common.io.fluid.MachineFluidTank;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -13,8 +15,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 
 import java.util.Arrays;
 import java.util.function.Supplier;
@@ -38,14 +39,12 @@ public class FluidStackWidget extends EIOWidget {
         MachineFluidTank fluidTank = getFluid.get();
         if (!fluidTank.getFluid().isEmpty()) {
             FluidStack fluidStack = fluidTank.getFluid();
-            IClientFluidTypeExtensions props = IClientFluidTypeExtensions.of(fluidStack.getFluid());
-            ResourceLocation still = props.getStillTexture(fluidStack);
-            if (still != null) {
-                AbstractTexture texture = minecraft.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
-                if (texture instanceof TextureAtlas atlas) {
-                    TextureAtlasSprite sprite = atlas.getSprite(still);
+            TextureAtlasSprite stillSprite = FluidRenderUtil.getStillSprite(fluidStack);
+            if (stillSprite != null) {
+                {
+                    TextureAtlasSprite sprite = stillSprite;
 
-                    int color = props.getTintColor();
+                    int color = FluidRenderUtil.getTintColor(fluidStack);
                     RenderSystem.setShaderColor(
                         FastColor.ARGB32.red(color) / 255.0F,
                         FastColor.ARGB32.green(color) / 255.0F,
@@ -53,7 +52,7 @@ public class FluidStackWidget extends EIOWidget {
                         FastColor.ARGB32.alpha(color) / 255.0F);
                     RenderSystem.enableBlend();
 
-                    int stored = fluidTank.getFluidAmount();
+                    long stored = fluidTank.getFluidAmount();
                     float capacity = fluidTank.getCapacity();
                     float filledVolume = stored / capacity;
                     int renderableHeight = (int)(filledVolume * height);
@@ -88,8 +87,8 @@ public class FluidStackWidget extends EIOWidget {
 
     public void renderToolTip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         if (isHovered(mouseX, mouseY)) {
-            guiGraphics.renderTooltip(displayOn.getMinecraft().font, Arrays.asList(getFluid.get().getFluid().getDisplayName().getVisualOrderText(),
-                Component.literal(getFluid.get().getFluidAmount() + "mB").getVisualOrderText()), mouseX, mouseY);
+            guiGraphics.renderTooltip(Minecraft.getInstance().font, Arrays.asList(getFluid.get().getFluid().getDisplayName().getVisualOrderText(),
+                Component.literal(FluidUnits.formatMb(getFluid.get().getFluidAmount()) + " mB").getVisualOrderText()), mouseX, mouseY);
         }
     }
 }

@@ -1,5 +1,9 @@
 package com.enderio.machines.common.blockentity.base;
 
+import com.enderio.core.common.util.PlayerReach;
+
+import com.enderio.api.capability.Capabilities;
+import com.enderio.core.common.model.ModelDataBlockEntity;
 import com.enderio.api.UseOnly;
 import com.enderio.api.io.IIOConfig;
 import com.enderio.api.io.IOMode;
@@ -40,16 +44,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.client.model.data.ModelProperty;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.items.IItemHandler;
+import com.enderio.core.common.model.ModelData;
+import com.enderio.core.common.model.ModelProperty;
+import com.enderio.api.capability.Capability;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.core.common.transfer.FluidUtil;
+import com.enderio.api.transfer.IFluidHandler;
+import com.enderio.api.LogicalSide;
+import com.enderio.api.transfer.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -64,7 +68,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-public abstract class MachineBlockEntity extends EnderBlockEntity implements MenuProvider, IWrenchable {
+public abstract class MachineBlockEntity extends EnderBlockEntity implements MenuProvider, IWrenchable, ModelDataBlockEntity {
 
     // region IO Configuration
 
@@ -510,9 +514,9 @@ public abstract class MachineBlockEntity extends EnderBlockEntity implements Men
      */
     private void moveItems(Direction side) {
         // Get our item handler.
-        getCapability(ForgeCapabilities.ITEM_HANDLER, side).resolve().ifPresent(selfHandler -> {
+        getCapability(TransferCapabilities.ITEM_HANDLER, side).resolve().ifPresent(selfHandler -> {
             // Get neighboring item handler.
-            Optional<IItemHandler> otherHandlerOpt = getNeighbouringCapability(ForgeCapabilities.ITEM_HANDLER, side).resolve();
+            Optional<IItemHandler> otherHandlerOpt = getNeighbouringCapability(TransferCapabilities.ITEM_HANDLER, side).resolve();
 
             otherHandlerOpt.ifPresent(otherHandler -> TransferUtil.distributeItems(ioConfig.getMode(side), selfHandler, otherHandler));
         });
@@ -523,9 +527,9 @@ public abstract class MachineBlockEntity extends EnderBlockEntity implements Men
      */
     private void moveFluids(Direction side) {
         // Get our fluid handler
-        getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().ifPresent(selfHandler -> {
+        getCapability(TransferCapabilities.FLUID_HANDLER, side).resolve().ifPresent(selfHandler -> {
             // Get neighboring fluid handler.
-            Optional<IFluidHandler> otherHandlerOpt = getNeighbouringCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve();
+            Optional<IFluidHandler> otherHandlerOpt = getNeighbouringCapability(TransferCapabilities.FLUID_HANDLER, side).resolve();
 
             otherHandlerOpt.ifPresent(otherHandler -> TransferUtil.distributeFluids(ioConfig.getMode(side), selfHandler, otherHandler));
         });
@@ -535,7 +539,7 @@ public abstract class MachineBlockEntity extends EnderBlockEntity implements Men
      * Move fluids from one handler to the other.
      */
     @Deprecated(forRemoval = true)
-    protected int moveFluids(IFluidHandler from, IFluidHandler to, int maxDrain) {
+    protected long moveFluids(IFluidHandler from, IFluidHandler to, long maxDrain) {
         FluidStack stack = FluidUtil.tryFluidTransfer(to, from, maxDrain, true);
         return stack.getAmount();
     }
@@ -621,7 +625,7 @@ public abstract class MachineBlockEntity extends EnderBlockEntity implements Men
 
     private void populateCachesFor(Direction direction, @Nullable BlockEntity neighbor, Capability<?> capability) {
         if (neighbor != null) {
-            cachedCapabilities.get(capability).put(direction, addInvalidationListener(neighbor.getCapability(capability, direction.getOpposite())));
+            cachedCapabilities.get(capability).put(direction, addInvalidationListener(Capabilities.get(neighbor, capability, direction.getOpposite())));
         } else {
             cachedCapabilities.get(capability).put(direction, LazyOptional.empty());
         }
@@ -714,7 +718,7 @@ public abstract class MachineBlockEntity extends EnderBlockEntity implements Men
             return false;
         }
 
-        return pPlayer.canReach(this.worldPosition, 1.5);
+        return PlayerReach.canReach(pPlayer, this.worldPosition, 1.5);
     }
 
     @UseOnly(LogicalSide.SERVER)

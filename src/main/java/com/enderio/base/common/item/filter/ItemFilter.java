@@ -1,5 +1,7 @@
 package com.enderio.base.common.item.filter;
 
+import com.enderio.api.capability.MultiCapabilityProvider;
+import com.enderio.api.capability.IMultiCapabilityItem;
 import com.enderio.base.common.init.EIOCapabilities;
 import com.enderio.base.common.menu.ItemFilterMenu;
 import com.enderio.core.common.capability.ItemFilterCapability;
@@ -16,13 +18,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.util.LazyOptional;
+import com.enderio.api.capability.Capability;
+import com.enderio.api.capability.ICapabilityProvider;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class ItemFilter extends Item {
+public class ItemFilter extends Item implements IMultiCapabilityItem {
 
     private final int size;
 
@@ -32,16 +34,9 @@ public class ItemFilter extends Item {
     }
 
     @Override
-    public @Nullable ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new ICapabilityProvider() {
-            @Override
-            public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction direction) {
-                if (capability == EIOCapabilities.FILTER) {
-                    return LazyOptional.of(() -> new ItemFilterCapability(stack, size)).cast();
-                }
-                return LazyOptional.empty();
-            }
-        };
+    public MultiCapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt, MultiCapabilityProvider provider) {
+        provider.add(EIOCapabilities.FILTER, LazyOptional.of(() -> new ItemFilterCapability(stack, size)));
+        return provider;
     }
 
     @Override

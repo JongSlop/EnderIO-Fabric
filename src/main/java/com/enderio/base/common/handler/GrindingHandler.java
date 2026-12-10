@@ -1,5 +1,10 @@
 package com.enderio.base.common.handler;
 
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import com.enderio.EnderIO;
 import com.enderio.base.common.init.EIOItems;
 import net.minecraft.util.RandomSource;
@@ -8,34 +13,32 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 
-@Mod.EventBusSubscriber(modid = EnderIO.MODID)
 public class GrindingHandler {
-    @SubscribeEvent
-    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+    public static void register() {
+        UseBlockCallback.EVENT.register(GrindingHandler::onRightClickBlock);
+    }
+
+    private static InteractionResult onRightClickBlock(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
         //Server Side Only
-        if (!event.getSide().isServer()) {
-            return;
+        if (level.isClientSide()) {
+            return InteractionResult.PASS;
         }
 
-        Player player = event.getEntity();
         if (!player.isCrouching()) {
-            return;
+            return InteractionResult.PASS;
         }
 
-        BlockState target = event.getLevel().getBlockState(event.getPos());
+        BlockState target = level.getBlockState(hitResult.getBlockPos());
         if (!(target.is(Blocks.GRINDSTONE) || target.is(Tags.Blocks.OBSIDIAN) || target.is(Blocks.CRYING_OBSIDIAN))) {
-            return;
+            return InteractionResult.PASS;
         }
 
         ItemStack mainhand = player.getMainHandItem();
         ItemStack offhand = player.getOffhandItem();
         if (!offhand.is(Items.FLINT)) {
-            return;
+            return InteractionResult.PASS;
         }
 
         if (mainhand.is(Items.DEEPSLATE) || mainhand.is(Items.COBBLED_DEEPSLATE)) {
@@ -50,7 +53,7 @@ public class GrindingHandler {
                 output = 2;
             }
             player.addItem(new ItemStack(EIOItems.GRAINS_OF_INFINITY.get(), output));
-            event.setCanceled(true);
+            return InteractionResult.SUCCESS;
         } else if (mainhand.is(Items.COAL) && mainhand.getCount() >= 3) {
             int cost = 3;
             // Crying Obsidian had a 33% chance to only consume 1 coal instead of 3
@@ -63,7 +66,8 @@ public class GrindingHandler {
                 offhand.shrink(1);
             }
             player.addItem(new ItemStack(EIOItems.POWDERED_COAL.get(), 1));
-            event.setCanceled(true);
+            return InteractionResult.SUCCESS;
         }
+        return InteractionResult.PASS;
     }
 }

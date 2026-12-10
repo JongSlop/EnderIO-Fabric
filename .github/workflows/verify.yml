@@ -27,6 +27,9 @@ jobs:
         run: cp -r src/generated generatedBak
 
       - uses: gradle/actions/setup-gradle@v3
+      # no @Redirect / @Overwrite in our mixins (also part of `check`)
+      - name: Check mixin policy
+        run: ./gradlew checkMixinPolicy
       # make sure the code actualy compiles
       - name: Build
         run: ./gradlew build

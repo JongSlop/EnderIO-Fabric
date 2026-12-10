@@ -2,7 +2,7 @@ package com.enderio.api.integration;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.data.event.GatherDataEvent;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 
 import java.util.Optional;
 
@@ -11,7 +11,7 @@ import java.util.Optional;
  */
 public interface IntegrationMethods {
 
-    default void createData(GatherDataEvent event) {
+    default void createData(FabricDataGenerator.Pack pack) {
     }
 
     default void onModConstruct() {

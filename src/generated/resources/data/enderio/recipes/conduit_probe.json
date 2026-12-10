@@ -12,7 +12,7 @@
       "item": "enderio:energy_conduit"
     },
     "P": {
-      "tag": "forge:glass_panes"
+      "tag": "c:glass_panes"
     },
     "R": {
       "item": "enderio:redstone_conduit"

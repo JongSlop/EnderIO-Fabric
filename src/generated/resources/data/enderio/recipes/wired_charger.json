@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "C": {
-      "tag": "forge:ingots/copper_alloy"
+      "tag": "c:copper_alloy_ingots"
     },
     "V": {
       "item": "enderio:void_chassis"

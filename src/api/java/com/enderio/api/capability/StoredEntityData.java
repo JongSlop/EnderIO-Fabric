@@ -5,9 +5,9 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.common.extensions.IForgeEntity;
-import net.minecraftforge.common.util.INBTSerializable;
+import io.github.fabricators_of_create.porting_lib.core.util.INBTSerializable;
 
 import java.util.Optional;
 
@@ -16,7 +16,7 @@ public class StoredEntityData implements INBTSerializable<Tag> {
     private float maxHealth = 0.0f;
 
     /**
-     * Should match key from {@link IForgeEntity#serializeNBT()}.
+     * Matches the id key written by {@link Entity#saveAsPassenger(CompoundTag)}.
      */
     public static final String KEY_ID = "id";
 
@@ -37,7 +37,9 @@ public class StoredEntityData implements INBTSerializable<Tag> {
 
     public static StoredEntityData of(LivingEntity entity) {
         StoredEntityData data = new StoredEntityData();
-        data.entityTag = entity.serializeNBT();
+        CompoundTag tag = new CompoundTag();
+        tag.putString(KEY_ID, EntityType.getKey(entity.getType()).toString());
+        data.entityTag = entity.saveWithoutId(tag);
         data.maxHealth = entity.getMaxHealth();
         return data;
     }

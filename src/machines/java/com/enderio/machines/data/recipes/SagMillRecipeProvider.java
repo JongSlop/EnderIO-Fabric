@@ -1,5 +1,7 @@
 package com.enderio.machines.data.recipes;
 
+import com.enderio.base.common.tag.CommonTags;
+import net.fabricmc.fabric.api.resource.conditions.v1.DefaultResourceConditions;
 import com.enderio.EnderIO;
 import com.enderio.base.common.tag.EIOTags;
 import com.enderio.base.data.recipe.RecipeDataUtil;
@@ -18,10 +20,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.crafting.conditions.NotCondition;
-import net.minecraftforge.common.crafting.conditions.TagEmptyCondition;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.HashSet;
 import java.util.List;
@@ -126,7 +126,7 @@ public class SagMillRecipeProvider extends EnderRecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> finishedRecipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> finishedRecipeConsumer) {
 
         build1toN("iron", Tags.Items.INGOTS_IRON, POWDERED_IRON.get(), 1, BonusType.NONE, finishedRecipeConsumer);
         build1toN("gold", Tags.Items.INGOTS_GOLD, POWDERED_GOLD.get(), 1, BonusType.NONE, finishedRecipeConsumer);
@@ -203,7 +203,7 @@ public class SagMillRecipeProvider extends EnderRecipeProvider {
             	output(POWDERED_QUARTZ.get(), 0.1f)
         		),BASE_ENERGY_PER_OPERATION, BonusType.CHANCE_ONLY, finishedRecipeConsumer);
 
-        build("wheat", Ingredient.of(Tags.Items.CROPS_WHEAT), List.of(
+        build("wheat", Ingredient.of(CommonTags.WHEAT_CROPS), List.of(
         		output(FLOUR.get()),
         		output(Tags.Items.SEEDS_WHEAT, 1, 0.2f, true)),
         		BASE_ENERGY_PER_OPERATION, finishedRecipeConsumer);
@@ -490,7 +490,7 @@ public class SagMillRecipeProvider extends EnderRecipeProvider {
             // TODO: I don't think this is the best way to do this, but it should prevent the issue we were having with tags not being ready at recipe time?
             for (SagMillingRecipe.OutputItem output : this.outputs) {
                 if (output.output().right().isPresent() && !output.isOptional()) {
-                    addCondition(new NotCondition(new TagEmptyCondition(output.output().right().get().itemTag().location())));
+                    addCondition(DefaultResourceConditions.itemTagsPopulated(output.output().right().get().itemTag()));
                 }
             }
         }
@@ -517,7 +517,7 @@ public class SagMillRecipeProvider extends EnderRecipeProvider {
             Set<String> mods = new HashSet<>(RecipeDataUtil.getIngredientModIds(input));
             outputs.stream().forEach(outputItem -> {
                 if (outputItem.output().left().isPresent()) {
-                    var itemId = ForgeRegistries.ITEMS.getKey(outputItem.output().left().get().getItem());
+                    var itemId = BuiltInRegistries.ITEM.getKey(outputItem.output().left().get().getItem());
                     if (itemId != null) {
                         mods.add(itemId.getNamespace());
                     }

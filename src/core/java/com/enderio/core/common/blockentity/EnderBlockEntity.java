@@ -1,6 +1,11 @@
 package com.enderio.core.common.blockentity;
 
 import com.enderio.api.UseOnly;
+import com.enderio.api.capability.ICapabilityProvider;
+import io.github.fabricators_of_create.porting_lib.block.CustomDataPacketHandlingBlockEntity;
+import io.github.fabricators_of_create.porting_lib.block.CustomUpdateTagHandlingBlockEntity;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import com.enderio.api.capability.IEnderCapabilityProvider;
 import com.enderio.core.common.network.C2SDataSlotChange;
 import com.enderio.core.common.network.CoreNetwork;
@@ -18,9 +23,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fml.LogicalSide;
+import com.enderio.api.capability.Capability;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.LogicalSide;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,7 +38,7 @@ import java.util.Map;
  * Base block entity class for EnderIO.
  * Handles data slot syncing and capability providers.
  */
-public class EnderBlockEntity extends BlockEntity {
+public class EnderBlockEntity extends BlockEntity implements ICapabilityProvider, CustomUpdateTagHandlingBlockEntity, CustomDataPacketHandlingBlockEntity {
 
     public static final String DATA = "Data";
     public static final String INDEX = "Index";
@@ -145,6 +150,17 @@ public class EnderBlockEntity extends BlockEntity {
             for (Runnable task : afterDataSync) {
                 task.run();
             }
+        }
+    }
+
+    /**
+     * Block entity data packet from the server (Forge's default behaviour: load the tag).
+     */
+    @Override
+    public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet) {
+        CompoundTag tag = packet.getTag();
+        if (tag != null) {
+            load(tag);
         }
     }
 
@@ -265,15 +281,20 @@ public class EnderBlockEntity extends BlockEntity {
         if (capabilityProviders.containsKey(cap)) {
             return capabilityProviders.get(cap).getCapability(side).cast();
         }
-        return super.getCapability(cap, side);
+        return LazyOptional.empty();
     }
 
     @Override
     public void invalidateCaps() {
-        super.invalidateCaps();
         for (IEnderCapabilityProvider<?> provider : capabilityProviders.values()) {
             provider.invalidateCaps();
         }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        invalidateCaps();
     }
 
     // endregion

@@ -1,47 +1,28 @@
-import java.util.function.Consumer
-
-buildscript {
-    repositories {
-        // These repositories are only for Gradle plugins, put any other repositories in the repository block further below
-        maven { url = 'https://maven.moddingx.org' }
-        mavenCentral()
-    }
-    dependencies {
-        classpath 'org.spongepowered:mixingradle:0.7.+'
-        classpath 'org.moddingx:ModGradle:4.0.+'
-    }
-}
-
 plugins {
-    id 'eclipse'
     id 'maven-publish'
-    id "com.modrinth.minotaur" version "2.+"
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
-    id 'org.parchmentmc.librarian.forgegradle' version '1.+'
-    id "me.hypherionmc.modutils.modpublisher" version "1.+"
+    id 'fabric-loom' version '1.7.4'
     id 'java-library'
 }
 
-apply plugin: 'org.spongepowered.mixin'
-apply plugin: 'org.moddingx.modgradle.mapping'
-
 version = getVersionString()
 group = 'com.enderio'
-archivesBaseName = "EnderIO-${minecraft_version}"
+base.archivesName = "EnderIO-fabric-${minecraft_version}"
 
-println("Building Ender IO version ${version}")
+println("Building Ender IO (Fabric) version ${version}")
 println("Release type: ${getReleaseType()}")
 
 // Mojang ships Java 17 to end users in 1.18+, so your mod should target Java 17.
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 // List of all subsets. This is used for dividing the mod into logical components.
-// TODO: 1.19: Tidy the divisions and what goes where.
 def subsets = [
         'conduits',
         'machines',
         'armory'
 ]
+
+// Every source set that ends up in the released jar, in dependency order.
+def modSourceSetNames = ['api', 'core', 'main'] + subsets
 
 sourceSets {
     api
@@ -51,19 +32,8 @@ sourceSets {
     main {
         compileClasspath += sourceSets.api.output
         compileClasspath += sourceSets.core.output
-        ext.refMap = "mixins.enderio.refmap.json"
         resources { srcDir 'src/generated/resources' }
     }
-}
-
-// Configure the API source set.
-configurations {
-    apiImplementation.extendsFrom(implementation)
-    apiCompileOnly.extendsFrom(compileOnly)
-    apiRuntimeOnly.extendsFrom(runtimeOnly)
-    coreImplementation.extendsFrom(implementation)
-    coreCompileOnly.extendsFrom(compileOnly)
-    coreRuntimeOnly.extendsFrom(runtimeOnly)
 }
 
 // Add all subset source sets.
@@ -71,249 +41,251 @@ for (String set : subsets) {
     setupSourceSet(set)
 }
 
-minecraft {
-    if (mappings_channel == "sugarcane") {
-        mappings channel: 'sugarcane', version: "${mappings_version}-${minecraft_version}"
-    } else if (mappings_channel == "parchment") {
-        mappings channel: 'parchment', version: "${mappings_version}-${minecraft_version}"
-    } else if (mappings_channel == "parchment_previous") {
-        mappings channel: 'parchment', version: "${previous_minecraft_version}-${mappings_version}-${minecraft_version}"
-    } else if (mappings_channel == "official") {
-        mappings channel: 'official', version: "${minecraft_version}"
+// Game tests: compiled against every module, never shipped.
+setupSourceSet('gametest')
+sourceSets.gametest.compileClasspath += files(subsets.collect { sourceSets.getByName(it).output })
+
+// Loom only wires Minecraft and remapped mod dependencies into the main (and test) classpaths.
+// Let the api and core source sets see them too. The subsets get this in setupSourceSet.
+for (String set : ['api', 'core']) {
+    extendClasspathsFromMain(sourceSets.getByName(set))
+}
+
+// At runtime (client, server, datagen) the main classpath has to contain every module.
+for (String set : modSourceSetNames) {
+    if (set != 'main') {
+        sourceSets.main.runtimeClasspath += sourceSets.getByName(set).output
+    }
+}
+sourceSets.gametest.runtimeClasspath += sourceSets.main.runtimeClasspath
+
+loom {
+    accessWidenerPath = file('src/main/resources/enderio.accesswidener')
+
+    mixin {
+        defaultRefmapName = 'mixins.enderio.refmap.json'
+        add(sourceSets.main, 'mixins.enderio.refmap.json')
+        add(sourceSets.machines, 'mixins.enderio-machines.refmap.json')
     }
 
-    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+    // Group every source set into one mod so the loader treats them as a single "enderio".
+    mods {
+        enderio {
+            for (String set : modSourceSetNames) {
+                sourceSet sourceSets.getByName(set)
+            }
+        }
+        enderio_gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
 
     runs {
         client {
-            workingDirectory project.file('run')
-
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-
-            // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
-            property 'forge.enabledGameTestNamespaces', 'enderio'
-
-            mods {
-                enderio {
-                    source sourceSets.api
-                    source sourceSets.core
-                    source sourceSets.main
-
-                    for (String set : subsets) {
-                        source sourceSets.getByName(set)
-                    }
-                }
-            }
+            client()
+            configName = 'Client'
+            runDir 'run'
+            vmArg '-Dmixin.debug.verify=true'
+            vmArg '-Dmixin.checks.interfaces=true'
         }
-        clientRandom {
-            parent runs.client
-            args '--username', 'Dev####'
-        }
-
         server {
-            workingDirectory project.file('run-server')
-
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-
-            property 'forge.enabledGameTestNamespaces', 'enderio'
-
-            mods {
-                enderio {
-                    source sourceSets.api
-                    source sourceSets.core
-                    source sourceSets.main
-
-                    for (String set : subsets) {
-                        source sourceSets.getByName(set)
-                    }
-                }
-            }
+            server()
+            configName = 'Server'
+            runDir 'run-server'
+            vmArg '-Dmixin.debug.verify=true'
+            vmArg '-Dmixin.checks.interfaces=true'
         }
-
-        data {
-            workingDirectory project.file('run')
-
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-
-            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
-            args '--mod', 'enderio', '--server', '--client', '--output', file('src/generated/resources/'),
-                    '--existing', file('src/main/resources/'),
-                    '--existing', file('src/machines/resources/'),
-                    '--existing', file('src/conduits/resources/'),
-                    '--existing', file('src/armory/resources/')
-
-            mods {
-                enderio {
-                    source sourceSets.api
-                    source sourceSets.core
-                    source sourceSets.main
-
-                    for (String set : subsets) {
-                        source sourceSets.getByName(set)
-                    }
-                }
-            }
+        datagen {
+            client()
+            configName = 'Data Generation'
+            runDir 'build/datagen'
+            vmArg '-Dfabric-api.datagen'
+            vmArg "-Dfabric-api.datagen.output-dir=${file('src/generated/resources')}"
+            vmArg '-Dfabric-api.datagen.modid=enderio'
+            vmArg "-Dporting_lib.datagen.existing_resources=${layout.buildDirectory.dir('datagenResources').get().asFile.absolutePath}"
         }
-
-        dataProd {
-            parent runs.data
-
-            args '--all'
+        gametest {
+            server()
+            configName = 'Game Test'
+            source sourceSets.gametest
+            runDir 'build/gametest'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.buildDir}/gametest/junit.xml"
+            vmArg '-Dmixin.debug.verify=true'
+            vmArg '-Dmixin.checks.interfaces=true'
         }
     }
 }
 
+fabricApi {
+    configureDataGeneration {
+        modId = 'enderio'
+        outputDirectory = file('src/generated/resources')
+        // Our own client-side run below: Porting Lib's ExistingFileHelper reads client resources.
+        createRunConfiguration = false
+    }
+}
+
+// Porting Lib's ExistingFileHelper accepts a single resource folder, so merge every module's hand-written resources.
+tasks.register('collectDatagenResources', Sync) {
+    for (String set : modSourceSetNames) {
+        from("src/${set}/resources") { exclude 'META-INF/**' }
+    }
+    // Models such as forge:item/bucket ship inside Porting Lib.
+    from({ zipTree(configurations.detachedConfiguration(dependencies.create("io.github.fabricators_of_create.Porting-Lib:base:${porting_lib_version}") { transitive = false }).singleFile) }) {
+        include 'assets/forge/**'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    into layout.buildDirectory.dir('datagenResources')
+}
+
+tasks.matching { it.name == 'runDatagen' }.configureEach { dependsOn 'collectDatagenResources' }
+
 def replaceProperties = [
-        version       : version, mcversion: minecraft_version_range,
-        forge_version : forge_version_range,
-        loader_version: loader_version_range]
+        version          : version,
+        minecraft_version: minecraft_version_range,
+        loader_version   : loader_version_range
+]
 
 processResources {
     inputs.properties replaceProperties
-    replaceProperties.put 'project', project
 
-    filesMatching('META-INF/mods.toml') {
+    filesMatching('fabric.mod.json') {
         expand replaceProperties
     }
 }
 
-// pupnewfster helpers for exclusive repos
-void exclusiveRepo(RepositoryHandler handler, String url, String... groups) {
-    exclusiveRepo(handler, url, filter -> {
-        for (def group : groups) {
-            filter.includeGroup(group)
-        }
-    })
-}
-
-//Note: This cannot be static so that fg.repository can be properly accessed
-@SuppressWarnings('GrMethodMayBeStatic')
-void exclusiveRepo(RepositoryHandler handler, String url, Consumer<InclusiveRepositoryContentDescriptor> filterSetup) {
-    handler.exclusiveContent {
-        it.forRepositories(handler.maven {
-            setUrl(url)
-        }, fg.repository)//Add FG's repo so we make sure we are able to then find the mapped deps
-        it.filter { f -> filterSetup.accept(f) }
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.parchmentmc.org' } }
+        filter { includeGroup 'org.parchmentmc.data' }
     }
+    exclusiveContent {
+        // Porting Lib and Registrate-Refabricated
+        forRepositories(maven { url = 'https://mvn.devos.one/releases/' }, maven { url = 'https://mvn.devos.one/snapshots/' })
+        filter {
+            includeGroupByRegex 'io\\.github\\.fabricators_of_create.*'
+            includeGroup 'com.tterrag.registrate_fabric'
+        }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' } }
+        filter { includeGroup 'fuzs.forgeconfigapiport' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.rover656.dev/releases/' } }
+        filter { includeGroup 'dev.gigaherz.graph' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.terraformersmc.com/releases/' } }
+        filter { includeGroup 'dev.emi' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://squiddev.cc/maven/' } }
+        filter { includeGroup 'cc.tweaked' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    exclusiveContent {
+        // Porting Lib transitive dependency
+        forRepository { maven { url = 'https://maven.jamieswhiteshirt.com/libs-release' } }
+        filter { includeGroup 'com.jamieswhiteshirt' }
+    }
+    // Porting Lib's other transitive dependencies (MixinExtras, jsr305, ...) and Team Reborn Energy.
+    mavenCentral()
 }
 
-repositories { RepositoryHandler handler ->
-    exclusiveRepo(handler, 'https://maven.tterrag.com/', 'com.tterrag.registrate')
-    exclusiveRepo(handler, 'https://maven.createmod.net/', 'dev.engine-room.flywheel')
-    exclusiveRepo(handler, "https://modmaven.dev/", "mezz.jei", "mcjty.theoneprobe", "appeng", "mekanism")
-    exclusiveRepo(handler, 'https://cursemaven.com', 'curse.maven')
-    exclusiveRepo(handler, 'https://maven.blamejared.com', 'vazkii.patchouli', 'net.darkhax.bookshelf', 'net.darkhax.enchdesc', 'com.almostreliable.mods')
-    exclusiveRepo(handler, 'https://api.modrinth.com/maven', 'maven.modrinth')
-    exclusiveRepo(handler, "https://squiddev.cc/maven/", "cc.tweaked")
-    exclusiveRepo(handler, 'https://maven.creeperhost.net/', 'com.refinedmods')
-    exclusiveRepo(handler, 'https://maven.rover656.dev/releases/', 'dev.gigaherz.graph')
-
-    mavenLocal()
-}
-
-jarJar.enable()
-
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
-}
+// Porting Lib modules we build against. The target pack ships Porting Lib, but we
+// still jar-in-jar the modules so the mod also runs on its own; the loader keeps the newest copy.
+def portingLibModules = [
+        'base', 'core', 'accessors', 'blocks', 'items', 'entity', 'extensions', 'level_events',
+        'client_events', 'fluids', 'transfer', 'models', 'model_loader', 'loot', 'tags',
+        'networking', 'gui_utils', 'data', 'model_generators'
+]
 
 dependencies {
-    // Forge
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-
-    //implementation fg.deobf("blank:Xycraft+Core:0.5.2")
-    //runtimeOnly fg.deobf("blank:Xycraft+Override:0.5.2")
-    //runtimeOnly fg.deobf("blank:Xycraft+World:0.5.2")
-    // Registrate
-    api fg.deobf("com.tterrag.registrate:Registrate:${registrate_version}")
-    jarJar(group: 'com.tterrag.registrate', name: 'Registrate', version: "${registrate_version_range}")
-
-    // GraphLib
-    api implementation(fg.deobf("dev.gigaherz.graph:GraphLib3:${graphlib_version}"))
-    jarJar(group: 'dev.gigaherz.graph', name: 'GraphLib3', version: "${graphlib_version_range}")
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    machinesAnnotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-
-    // JEI
-    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
-    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
-    localRuntime fg.deobf("mezz.jei:jei-${minecraft_version}-common:${jei_version}")
-    localRuntime fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
-
-    //RFTOOLS
-    localRuntime fg.deobf("maven.modrinth:rftools-power:f430rHkA")
-    localRuntime fg.deobf("maven.modrinth:mcjtylib:3LlgyvSh")
-    localRuntime fg.deobf("maven.modrinth:rftools-base:Uu1IkVMH")
-    localRuntime fg.deobf("maven.modrinth:spark:Yp6s4wsw")
-
-    // Athena ctm
-    localRuntime fg.deobf("maven.modrinth:athena-ctm:X6GdUrpW")
-
-    // AE2
-    compileOnly "appeng:appliedenergistics2-forge:${ae2_version}:api"
-    localRuntime fg.deobf("appeng:appliedenergistics2-forge:${ae2_version}")
-
-    //RS
-    compileOnly fg.deobf("com.refinedmods:refinedstorage:${rs_version}") {
-        transitive = false
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.layered() {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${minecraft_version}:${parchment_version}@zip")
     }
-    localRuntime fg.deobf("com.refinedmods:refinedstorage:${rs_version}"){
-        transitive = false
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // Porting Lib
+    for (String module : portingLibModules) {
+        modApi include("io.github.fabricators_of_create.Porting-Lib:${module}:${porting_lib_version}")
     }
 
-    // Enchantment descriptions
-    localRuntime fg.deobf("net.darkhax.bookshelf:Bookshelf-Forge-${minecraft_version}:${bookshelf_version}")
-    localRuntime fg.deobf("net.darkhax.enchdesc:EnchantmentDescriptions-Forge-${minecraft_version}:${ench_desc_version}")
+    // Registrate (Refabricated)
+    modApi include("com.tterrag.registrate_fabric:Registrate:${registrate_version}")
 
-    // The One Probe https://github.com/McJtyMods/TheOneProbe/issues/548
-//    compileOnly fg.deobf("mcjty.theoneprobe:theoneprobe:${top_version}:api") {
-//        transitive = false
-//    }
-//    runtimeOnly fg.deobf("mcjty.theoneprobe:theoneprobe:${top_version}") {
-//        transitive = false
-//    }
+    // Forge Config API Port: keeps ForgeConfigSpec. Declared as a dependency in fabric.mod.json, not bundled.
+    modApi "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
+
+    // Team Reborn Energy: the Fabric power API.
+    modApi include("teamreborn:energy:${team_reborn_energy_version}")
+
+    // GraphLib: plain Java, no loader code.
+    api include("dev.gigaherz.graph:GraphLib3:${graphlib_version}")
+
+    // EMI
+    modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
+    modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
 
     // Jade
-    localRuntime fg.deobf("curse.maven:jade-324717:${jade_cf_id}")
+    modCompileOnly "maven.modrinth:jade:${jade_version}"
 
-    //fluxnetworks
-    localRuntime fg.deobf("curse.maven:fluxnetworks-248020:4651164")
+    // CC: Tweaked
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-core-api:${cct_version}"
+    modCompileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-fabric-api:${cct_version}"
 
-    // Flywheel -- REMOVE When crash is fixed
-    compileOnly fg.deobf("dev.engine-room.flywheel:flywheel-forge-api-${minecraft_version}:1.0.1")
-
-    // Almost Unified
-    compileOnly fg.deobf("com.almostreliable.mods:almostunified-forge:${minecraft_version}-${almostunified_version}")
-
-    // Patchouli
-//    compileOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}:api")
-//    runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}")
-
-    compileOnly fg.deobf("mekanism:Mekanism:${minecraft_version}-${mekanism_version}:api")
-    localRuntime fg.deobf("mekanism:Mekanism:${minecraft_version}-${mekanism_version}")
-
-    compileOnly("cc.tweaked:cc-tweaked-$minecraft_version-core-api:$cctVersion")
-    compileOnly("cc.tweaked:cc-tweaked-$minecraft_version-forge-api:$cctVersion")
-    localRuntime(fg.deobf("cc.tweaked:cc-tweaked-$minecraft_version-forge:$cctVersion"))
+    // Lets the mixin annotation processor resolve methods inherited from a superclass.
+    annotationProcessor 'net.fabricmc:fabric-mixin-compile-extensions:0.6.0'
+    machinesAnnotationProcessor 'net.fabricmc:fabric-mixin-compile-extensions:0.6.0'
 
     // Jetbrains annotations
     compileOnly 'org.jetbrains:annotations:23.0.0'
 }
 
-// MixinGradle Settings
-mixin {
-    add sourceSets.main, "mixins.enderio.refmap.json"
-    add sourceSets.machines, "mixins.enderio-machines.refmap.json"
-    config "mixins.enderio.json"
-    config "mixins.enderio-machines.json"
+// ===============
+// Mixin policy
+// ===============
+
+// Our mixins must stay compatible with the rest of a large pack: no @Redirect / @Overwrite,
+// which hard-conflict with other mods targeting the same call site or method.
+tasks.register('checkMixinPolicy') {
+    group = 'verification'
+    description = 'Fails if any EnderIO mixin uses a banned mixin annotation.'
+
+    def mixinSources = fileTree('src') { include '**/mixin/**/*.java' }
+    inputs.files(mixinSources)
+
+    doLast {
+        def banned = ['@Redirect', '@Overwrite']
+        def violations = []
+        mixinSources.each { File f ->
+            f.readLines().eachWithIndex { String line, int i ->
+                banned.each { String annotation ->
+                    if (line =~ /${annotation}\b/) {
+                        violations << "${project.relativePath(f)}:${i + 1}: ${annotation}"
+                    }
+                }
+            }
+        }
+        if (!violations.isEmpty()) {
+            throw new GradleException("Banned mixin annotations found (use MixinExtras @WrapOperation / @ModifyExpressionValue instead):\n" + violations.join('\n'))
+        }
+    }
 }
+tasks.named('check') { dependsOn 'checkMixinPolicy' }
 
-reobf.create('jarJar')
+// ============
+// Jars
+// ============
 
-// Example for how to get properties into the manifest for reading at runtime.
 jar {
     manifest {
         attributes([
@@ -323,21 +295,16 @@ jar {
                 "Implementation-Title"    : project.name,
                 "Implementation-Version"  : project.jar.archiveVersion,
                 "Implementation-Vendor"   : "SleepyTrousers",
-                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-                "MixinConfigs"            : "mixins.enderio.json,mixins.enderio-machines.json"
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
 
-    // Add all other source sets
+    // Add all other source sets (gametest is deliberately left out).
     from sourceSets.api.output
     from sourceSets.core.output
     for (String set : subsets) {
         from sourceSets.getByName(set).output
     }
-
-    // TODO: Do we need to bother reobfuscating it?
-    //       The real question is does maven need it to be obfuscated? If so then this stays
-    finalizedBy('reobfJar')
 }
 
 tasks.register('apiJar', Jar) {
@@ -360,58 +327,14 @@ tasks.register('sourcesJar', Jar) {
 }
 build.dependsOn sourcesJar
 
-// Add other source sets to jarJar
-tasks.jarJar.configure {
-    from sourceSets.api.output
-    from sourceSets.core.output
-    for (String set : subsets) {
-        from sourceSets.getByName(set).output
-    }
-
-    finalizedBy('reobfJarJar')
-}
-build.dependsOn tasks.jarJar
-
-if (getReleaseType() != null) {
-    if (System.getenv("CHANGELOG") != null) {
-        publisher {
-            apiKeys {
-                curseforge = System.getenv("CURSEFORGE_TOKEN")
-                modrinth = System.getenv("MODRINTH_TOKEN")
-            }
-
-            debug = System.getenv("PUBLISH") != "true"
-            curseID = curseforge_projectId
-            modrinthID = modrinth_projectId
-            versionType = getReleaseType()
-            version = "${getVersionString()}"
-            displayName = "Ender IO - ${getVersionString()}"
-            changelog = System.getenv("CHANGELOG")
-            gameVersions = [minecraft_version]
-            loaders = ["forge"]
-            artifact = tasks.jarJar
-
-            curseDepends {
-                optional = ["jei", /*"patchouli",*/ "athena", "applied-energistics-2", "mekanism", "cc-tweaked"]
-            }
-
-            modrinthDepends {
-                optional = [/*modrinth_dep_patchouli, */ modrinth_dep_jei, modrinth_dep_athena, modrinth_dep_ae2, modrinth_dep_mekanism, modrinth_dep_cct]
-            }
-        }
-    } else {
-        println("Release disabled, no changelog found in environment");
-    }
-}
-
 publishing {
     publications {
         maven(MavenPublication) {
             groupId = 'com.enderio'
-            artifactId = 'EnderIO'
+            artifactId = 'EnderIO-fabric'
             version = "${minecraft_version}-${version}"
 
-            artifact jar
+            artifact remapJar
             artifact sourcesJar
             artifact apiJar
 
@@ -450,6 +373,7 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+    options.compilerArgs << '-Xmaxerrs' << '5000'
 }
 
 // ============
@@ -515,8 +439,6 @@ String getReleaseType() {
     return null
 }
 
-// Thanks to Mekanism for the base implementations here.
-
 // Create and configure a new module source set.
 def setupSourceSet(String name) {
     def sourceSet = sourceSets.create(name)
@@ -525,18 +447,12 @@ def setupSourceSet(String name) {
     sourceSet.compileClasspath += sourceSets.main.output
     sourceSet.compileClasspath += sourceSets.core.output
 
-    // Extend configurations
-    setupExtraSourceSets(sourceSet)
+    extendClasspathsFromMain(sourceSet)
 }
 
-// Thanks again to Mekanism for this stuff.
-def setupExtraSourceSets(SourceSet base) {
-    // Setup and extend configurations for alternate modules. First by making the implementation, compileOnly, runtimeOnly equivalents
-    //  for those modules extend the main ones
-    def baseImplementation = project.configurations.maybeCreate(base.getTaskName(null, "implementation"))
-    def baseCompileOnly = project.configurations.maybeCreate(base.getTaskName(null, "compileOnly"))
-    def baseRuntimeOnly = project.configurations.maybeCreate(base.getTaskName(null, "runtimeOnly"))
-    baseImplementation.extendsFrom(project.configurations.getByName("implementation"))
-    baseCompileOnly.extendsFrom(project.configurations.getByName("compileOnly"))
-    baseRuntimeOnly.extendsFrom(project.configurations.getByName("runtimeOnly"))
+// Let a source set see everything main sees: Minecraft, Fabric API and the remapped mod dependencies.
+// Main's own output is added separately, so this cannot create a cycle.
+def extendClasspathsFromMain(SourceSet sourceSet) {
+    configurations.getByName(sourceSet.compileClasspathConfigurationName).extendsFrom(configurations.compileClasspath)
+    configurations.getByName(sourceSet.runtimeClasspathConfigurationName).extendsFrom(configurations.runtimeClasspath)
 }

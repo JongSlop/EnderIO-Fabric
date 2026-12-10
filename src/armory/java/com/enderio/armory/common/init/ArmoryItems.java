@@ -10,8 +10,8 @@ import com.tterrag.registrate.util.entry.ItemEntry;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.ForgeTier;
-import net.minecraftforge.common.TierSortingRegistry;
+import io.github.fabricators_of_create.porting_lib.util.LazyTier;
+import io.github.fabricators_of_create.porting_lib.util.TierSortingRegistry;
 
 import java.util.List;
 
@@ -20,7 +20,7 @@ public class ArmoryItems {
     private static final Registrate REGISTRATE = EnderIO.registrate();
 
     public static final Tier DARK_STEEL_TIER = TierSortingRegistry.registerTier(
-        new ForgeTier(3, 2000, 8.0F, 3, 25, ArmoryTags.Blocks.DARK_STEEL_TIER, () -> Ingredient.of(EIOItems.DARK_STEEL_INGOT.get())),
+        new LazyTier(3, 2000, 8.0F, 3, 25, ArmoryTags.Blocks.DARK_STEEL_TIER, () -> Ingredient.of(EIOItems.DARK_STEEL_INGOT.get())),
         EnderIO.loc("dark_steel_tier"), List.of(Tiers.DIAMOND), List.of(Tiers.NETHERITE));
 
     public static final ItemEntry<DarkSteelSwordItem> DARK_STEEL_SWORD = REGISTRATE
@@ -37,7 +37,7 @@ public class ArmoryItems {
 //        .tab(EIOCreativeTabs.GEAR, modifier -> ArmoryItems.DARK_STEEL_PICKAXE.get().addAllVariants(modifier))
 //        .onRegister(item -> DarkSteelUpgradeRegistry
 //            .instance()
-//            .addUpgradesForItem(Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(item)), EmpoweredUpgrade.NAME, SpoonUpgrade.NAME, DirectUpgrade.NAME,
+//            .addUpgradesForItem(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(item)), EmpoweredUpgrade.NAME, SpoonUpgrade.NAME, DirectUpgrade.NAME,
 //                ExplosiveUpgrade.NAME, ExplosivePenetrationUpgrade.NAME))
 //        .register();
 //
@@ -46,7 +46,7 @@ public class ArmoryItems {
 //        .tab(EIOCreativeTabs.GEAR, modifier -> ArmoryItems.DARK_STEEL_AXE.get().addAllVariants(modifier))
 //        .onRegister(item -> DarkSteelUpgradeRegistry
 //            .instance()
-//            .addUpgradesForItem(Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(item)), EmpoweredUpgrade.NAME, ForkUpgrade.NAME, DirectUpgrade.NAME))
+//            .addUpgradesForItem(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(item)), EmpoweredUpgrade.NAME, ForkUpgrade.NAME, DirectUpgrade.NAME))
 //        .register();
 //
 //    private static final String UPGRADE_TEXT = " Upgrade";

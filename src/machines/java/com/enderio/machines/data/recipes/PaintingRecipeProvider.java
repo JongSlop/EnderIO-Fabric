@@ -17,8 +17,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.util.CraftingHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Set;
 import java.util.function.Consumer;
@@ -30,7 +30,7 @@ public class PaintingRecipeProvider extends EnderRecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
         build(EIOBlocks.PAINTED_FENCE, Ingredient.of(ItemTags.WOODEN_FENCES), pFinishedRecipeConsumer);
         build(EIOBlocks.PAINTED_FENCE_GATE, Ingredient.of(ItemTags.FENCE_GATES), pFinishedRecipeConsumer);
         build(EIOBlocks.PAINTED_SAND, Ingredient.of(ItemTags.SAND), pFinishedRecipeConsumer);
@@ -64,7 +64,7 @@ public class PaintingRecipeProvider extends EnderRecipeProvider {
     }
 
     protected void build(ItemLike output, Ingredient input, String suffix, Consumer<FinishedRecipe> recipeConsumer) {
-        recipeConsumer.accept(new FinishedPaintingRecipe(EnderIO.loc("painting/" + ForgeRegistries.ITEMS.getKey(output.asItem()).getPath() + suffix), input,
+        recipeConsumer.accept(new FinishedPaintingRecipe(EnderIO.loc("painting/" + BuiltInRegistries.ITEM.getKey(output.asItem()).getPath() + suffix), input,
             output.asItem().getDefaultInstance()));
     }
 
@@ -80,7 +80,7 @@ public class PaintingRecipeProvider extends EnderRecipeProvider {
 
         @Override
         protected Set<String> getModDependencies() {
-            return Set.of(ForgeRegistries.ITEMS.getKey(output.getItem()).getNamespace());
+            return Set.of(BuiltInRegistries.ITEM.getKey(output.getItem()).getNamespace());
         }
 
         @Override

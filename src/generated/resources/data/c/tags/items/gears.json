@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#c:wood_gears",
+    "#c:stone_gears",
+    "#c:iron_gears",
+    "#c:vibrant_gears",
+    "#c:energized_gears",
+    "#c:dark_steel_gears"
+  ]
+}

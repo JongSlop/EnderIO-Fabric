@@ -2,8 +2,8 @@ package com.enderio.core.common.network;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import com.enderio.core.common.network.NetworkDirection;
+import com.enderio.core.common.network.NetworkEvent;
 
 import java.util.Optional;
 import java.util.function.Function;

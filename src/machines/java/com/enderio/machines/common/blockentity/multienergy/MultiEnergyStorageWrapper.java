@@ -1,6 +1,9 @@
 package com.enderio.machines.common.blockentity.multienergy;
 
 import com.enderio.api.io.IIOConfig;
+import com.enderio.core.common.transfer.TransactionAware;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import com.enderio.api.io.energy.EnergyIOMode;
 import com.enderio.machines.common.io.energy.ILargeMachineEnergyStorage;
 import com.enderio.machines.common.io.energy.MachineEnergyStorage;
@@ -29,6 +32,34 @@ public class MultiEnergyStorageWrapper extends MachineEnergyStorage implements I
     public MultiEnergyStorageWrapper(IIOConfig config, EnergyIOMode ioMode, Supplier<ICapacityTier> tier) {
         super(config, ioMode, () -> tier.get().getStorageCapacity(), () -> tier.get().getStorageCapacity());
         this.tier = tier;
+    }
+
+    private final SnapshotParticipant<long[]> statsParticipant = new SnapshotParticipant<>() {
+        @Override
+        protected long[] createSnapshot() {
+            return new long[] { addedEnergy, removedEnergy };
+        }
+
+        @Override
+        protected void readSnapshot(long[] snapshot) {
+            addedEnergy = snapshot[0];
+            removedEnergy = snapshot[1];
+        }
+    };
+
+    /**
+     * The energy lives in every node of the graph, not in this wrapper, so every node joins the transaction.
+     */
+    @Override
+    public void updateSnapshots(TransactionContext transaction) {
+        if (graph != null) {
+            for (GraphObject<Mergeable.Dummy> object : graph.getObjects()) {
+                if (object instanceof MultiEnergyNode node && node.getInternal().get() instanceof TransactionAware aware) {
+                    aware.updateSnapshots(transaction);
+                }
+            }
+        }
+        statsParticipant.updateSnapshots(transaction);
     }
 
     public void setGraph(Graph<Mergeable.Dummy> graph) {

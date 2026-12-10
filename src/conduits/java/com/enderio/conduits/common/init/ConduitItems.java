@@ -25,12 +25,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.common.Mod;
 
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-@Mod.EventBusSubscriber
 public class ConduitItems {
     private static final Registrate REGISTRATE = EnderIO.registrate();
 

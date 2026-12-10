@@ -1,5 +1,7 @@
 package com.enderio.base.common.init;
 
+import com.enderio.core.common.recipes.RecipeTypes;
+import net.minecraft.core.registries.Registries;
 import com.enderio.EnderIO;
 import com.enderio.base.common.recipe.FireCraftingRecipe;
 import com.enderio.base.common.recipe.GrindingBallRecipe;
@@ -8,17 +10,15 @@ import com.enderio.core.common.recipes.RecipeTypeSerializerPair;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import io.github.fabricators_of_create.porting_lib.util.LazyRegistrar;
+import net.minecraft.core.registries.BuiltInRegistries;
+import io.github.fabricators_of_create.porting_lib.util.RegistryObject;
 
 import java.util.function.Supplier;
 
 public class EIORecipes {
-    private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, EnderIO.MODID);
-    private static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(ForgeRegistries.RECIPE_TYPES, EnderIO.MODID);
+    private static final LazyRegistrar<RecipeSerializer<?>> RECIPE_SERIALIZERS = LazyRegistrar.create(Registries.RECIPE_SERIALIZER, EnderIO.MODID);
+    private static final LazyRegistrar<RecipeType<?>> RECIPE_TYPES = LazyRegistrar.create(Registries.RECIPE_TYPE, EnderIO.MODID);
 
 
     public static final RecipeTypeSerializerPair<GrindingBallRecipe, GrindingBallRecipe.Serializer> GRINDING_BALL = register("grinding_ball", GrindingBallRecipe.Serializer::new);
@@ -29,14 +29,13 @@ public class EIORecipes {
         RECIPE_SERIALIZERS.register("shaped_entity_storage", ShapedEntityStorageRecipe.Serializer::new);
 
     private static <R extends Recipe<?>, S extends RecipeSerializer<? extends R>> RecipeTypeSerializerPair<R, S> register(String name, Supplier<S> serializerFactory) {
-        RegistryObject<RecipeType<R>> type = RECIPE_TYPES.register(name, () -> RecipeType.simple(EnderIO.loc(name)));
+        RegistryObject<RecipeType<R>> type = RECIPE_TYPES.register(name, () -> RecipeTypes.simple(EnderIO.loc(name)));
         RegistryObject<S> serializer = RECIPE_SERIALIZERS.register(name, serializerFactory);
         return new RecipeTypeSerializerPair<>(type, serializer);
     }
 
     public static void register() {
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        RECIPE_SERIALIZERS.register(bus);
-        RECIPE_TYPES.register(bus);
+        RECIPE_SERIALIZERS.register();
+        RECIPE_TYPES.register();
     }
 }

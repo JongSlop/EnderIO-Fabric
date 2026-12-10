@@ -1,6 +1,8 @@
 package com.enderio.base.data.loot;
 
 import com.enderio.EnderIO;
+import com.enderio.core.data.EnderIODataModule;
+import net.fabricmc.loader.api.FabricLoader;
 import com.enderio.base.common.enchantment.AutoSmeltModifier;
 import com.enderio.base.common.init.EIOEnchantments;
 import com.enderio.base.common.loot.BrokenSpawnerLootModifier;
@@ -15,8 +17,8 @@ import net.minecraft.world.level.storage.loot.predicates.AnyOfCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
-import net.minecraftforge.common.data.GlobalLootModifierProvider;
-import net.minecraftforge.common.loot.LootTableIdCondition;
+import io.github.fabricators_of_create.porting_lib.loot.GlobalLootModifierProvider;
+import io.github.fabricators_of_create.porting_lib.loot.LootTableIdCondition;
 
 import java.util.stream.Stream;
 
@@ -27,6 +29,7 @@ public class EIOLootModifiersProvider extends GlobalLootModifierProvider {
 
     @Override
     protected void start() {
+
         add("auto_smelt", new AutoSmeltModifier(
             new LootItemCondition[]{
                 MatchTool.toolMatches(ItemPredicate.Builder.item().hasEnchantment(
@@ -77,6 +80,12 @@ public class EIOLootModifiersProvider extends GlobalLootModifierProvider {
             "chests/village/village_toolsmith",
             "chests/village/village_weaponsmith"
         ));
+
+        // Modules (armory: direct_upgrade) share this provider: all modifiers must be in one list file.
+        // shortcut: list order follows the provider's HashMap, as on Forge, so direct_upgrade may run before auto_smelt; write the list by hand if that matters.
+        for (EnderIODataModule module : FabricLoader.getInstance().getEntrypoints(EnderIODataModule.ENTRYPOINT, EnderIODataModule.class)) {
+            module.addLootModifiers(this::add);
+        }
     }
 
     private void modifyChestLoot(String modifierName, Stream<String> targets) {

@@ -6,16 +6,16 @@
       "item": "enderio:void_chassis"
     },
     "G": {
-      "tag": "forge:gears/iron"
+      "tag": "c:iron_gears"
     },
     "H": {
       "item": "minecraft:hopper"
     },
     "I": {
-      "tag": "forge:ingots/copper_alloy"
+      "tag": "c:copper_alloy_ingots"
     },
     "R": {
-      "tag": "forge:ingots/redstone_alloy"
+      "tag": "c:redstone_alloy_ingots"
     }
   },
   "pattern": [

@@ -9,7 +9,7 @@
       "item": "minecraft:glowstone"
     },
     "I": {
-      "tag": "forge:ingots/vibrant_alloy"
+      "tag": "c:vibrant_alloy_ingots"
     }
   },
   "pattern": [

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#c:pulsating_crystal_gems",
+    "#c:vibrant_crystal_gems",
+    "#c:ender_crystal_gems",
+    "#c:enticing_crystal_gems",
+    "#c:weather_crystal_gems",
+    "#c:prescient_crystal_gems"
+  ]
+}

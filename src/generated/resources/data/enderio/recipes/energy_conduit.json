@@ -6,7 +6,7 @@
       "item": "enderio:conduit_binder"
     },
     "I": {
-      "tag": "forge:ingots/conductive_alloy"
+      "tag": "c:conductive_alloy_ingots"
     }
   },
   "pattern": [

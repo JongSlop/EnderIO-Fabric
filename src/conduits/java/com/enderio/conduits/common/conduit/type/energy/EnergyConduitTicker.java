@@ -1,5 +1,6 @@
 package com.enderio.conduits.common.conduit.type.energy;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.conduit.ColoredRedstoneProvider;
 import com.enderio.api.conduit.ConduitGraph;
 import com.enderio.api.conduit.ConduitNode;
@@ -12,9 +13,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.energy.IEnergyStorage;
+import com.enderio.api.capability.Capability;
+import com.enderio.api.transfer.TransferCapabilities;
+import com.enderio.api.transfer.IEnergyStorage;
 
 import java.util.List;
 import java.util.Optional;
@@ -53,7 +54,7 @@ public class EnergyConduitTicker extends CapabilityAwareConduitTicker<EnergyCond
                         if (be == null) {
                             continue;
                         }
-                        Optional<IEnergyStorage> capability = be.getCapability(ForgeCapabilities.ENERGY, dir.getOpposite()).resolve();
+                        Optional<IEnergyStorage> capability = Capabilities.get(be, TransferCapabilities.ENERGY, dir.getOpposite()).resolve();
                         if (capability.isPresent()) {
                             IEnergyStorage insert = capability.get();
                             extractEnergy(energy, List.of(insert), 0, i -> {});
@@ -132,7 +133,7 @@ public class EnergyConduitTicker extends CapabilityAwareConduitTicker<EnergyCond
 
     @Override
     public Capability<IEnergyStorage> getCapability() {
-        return ForgeCapabilities.ENERGY;
+        return TransferCapabilities.ENERGY;
     }
 
     @Override

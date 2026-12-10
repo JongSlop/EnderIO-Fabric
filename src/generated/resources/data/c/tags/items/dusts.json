@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "#c:coal_dusts",
+    "#c:lapis_dusts",
+    "#c:quartz_dusts",
+    "#c:iron_dusts",
+    "#c:gold_dusts",
+    "#c:copper_dusts",
+    "#c:tin_dusts",
+    "#c:ender_pearl_dusts",
+    "#c:obsidian_dusts",
+    "#c:cobalt_dusts",
+    "#c:grains_of_infinity_dusts",
+    "#c:grains_of_prescience_dusts",
+    "#c:grains_of_vibrancy_dusts",
+    "#c:grains_of_pizeallity_dusts",
+    "#c:grains_of_the_end_dusts"
+  ]
+}

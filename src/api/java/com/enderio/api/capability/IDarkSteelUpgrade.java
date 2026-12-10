@@ -3,7 +3,7 @@ package com.enderio.api.capability;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.common.util.INBTSerializable;
+import io.github.fabricators_of_create.porting_lib.core.util.INBTSerializable;
 
 import java.util.Collection;
 import java.util.Optional;

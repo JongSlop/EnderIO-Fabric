@@ -1,5 +1,6 @@
 package com.enderio.base.client.gui.screen;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.EnderIO;
 import com.enderio.api.capability.StoredEntityData;
 import com.enderio.api.misc.Vector2i;
@@ -60,7 +61,7 @@ public class EntityFilterScreen extends EIOScreen<EntityFilterMenu> {
         }
 
         ItemStack stack = new ItemStack(EIOItems.FILLED_SOUL_VIAL.asItem());
-        stack.getCapability(EIOCapabilities.ENTITY_STORAGE)
+        Capabilities.get(stack, EIOCapabilities.ENTITY_STORAGE)
             .ifPresent(cap -> cap.setStoredEntityData(value));
 
         // renderSlotContents method does not exist in 1.20.1, so below is an imitation of its function.
@@ -80,14 +81,14 @@ public class EntityFilterScreen extends EIOScreen<EntityFilterMenu> {
                 StoredEntityData value = entityFilterCapability.getEntries().get(hoveredSlot.index);
                 if (value.getEntityType().isPresent()) {
                     itemstack = new ItemStack(EIOItems.FILLED_SOUL_VIAL.asItem());
-                    itemstack.getCapability(EIOCapabilities.ENTITY_STORAGE)
+                    Capabilities.get(itemstack, EIOCapabilities.ENTITY_STORAGE)
                         .ifPresent(cap -> cap.setStoredEntityData(value));
                 }
             }
             if (itemstack.isEmpty()) {
                 return;
             }
-            pGuiGraphics.renderTooltip(this.font, this.getTooltipFromContainerItem(itemstack), itemstack.getTooltipImage(), itemstack, pX, pY);
+            pGuiGraphics.renderTooltip(this.font, this.getTooltipFromContainerItem(itemstack), itemstack.getTooltipImage(), pX, pY);
         }
     }
 

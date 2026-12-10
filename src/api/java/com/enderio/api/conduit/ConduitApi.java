@@ -1,6 +1,6 @@
 package com.enderio.api.conduit;
 
-import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraft.core.Registry;
 
 import java.util.ServiceLoader;
 
@@ -8,5 +8,5 @@ public interface ConduitApi {
 
     ConduitApi INSTANCE = ServiceLoader.load(ConduitApi.class).findFirst().orElseThrow();
 
-    IForgeRegistry<ConduitType<?>> getConduitTypeRegistry();
+    Registry<ConduitType<?>> getConduitTypeRegistry();
 }

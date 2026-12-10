@@ -4,8 +4,8 @@ import com.enderio.base.common.travel.TravelSavedData;
 import com.enderio.core.common.network.Packet;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import com.enderio.core.common.network.NetworkDirection;
+import com.enderio.core.common.network.NetworkEvent;
 
 import java.util.Optional;
 

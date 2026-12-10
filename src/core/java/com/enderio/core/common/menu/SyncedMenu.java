@@ -3,6 +3,7 @@ package com.enderio.core.common.menu;
 import com.enderio.core.common.blockentity.EnderBlockEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -73,7 +74,7 @@ public abstract class SyncedMenu<T extends EnderBlockEntity> extends AbstractCon
 
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return stack.canEquip(slot, inventory.player);
+                    return Mob.getEquipmentSlotForItem(stack) == slot;
                 }
 
                 @Override

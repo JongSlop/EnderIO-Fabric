@@ -1,5 +1,6 @@
 package com.enderio.base.client.renderer.entity;
 
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import com.enderio.base.common.entity.PaintedSandEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -17,7 +18,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelData;
 
 public class PaintedSandRenderer extends FallingBlockRenderer {
     public PaintedSandRenderer(EntityRendererProvider.Context ctx) {
@@ -36,23 +36,16 @@ public class PaintedSandRenderer extends FallingBlockRenderer {
                 BlockPos blockpos = new BlockPos((int) pEntity.getX(), (int) pEntity.getBoundingBox().maxY, (int) pEntity.getZ());
                 pMatrixStack.translate(-0.5D, 0.0D, -0.5D);
                 BlockRenderDispatcher blockrenderdispatcher = Minecraft.getInstance().getBlockRenderer();
-                BakedModel model = blockrenderdispatcher.getBlockModel(blockstate);
-
-                for (RenderType type : model.getRenderTypes(blockstate, RandomSource.create(blockstate.getSeed(pEntity.blockPosition())), ModelData.EMPTY)) {
-                    blockrenderdispatcher
-                        .getModelRenderer()
-                        .tesselateBlock(level, blockrenderdispatcher.getBlockModel(blockstate), blockstate, blockpos, pMatrixStack, pBuffer.getBuffer(type),
-                            false, RandomSource.create(), blockstate.getSeed(pEntity.getStartPos()), OverlayTexture.NO_OVERLAY, ModelData.EMPTY, type);
-                }
+                blockrenderdispatcher
+                    .getModelRenderer()
+                    .tesselateBlock(level, blockrenderdispatcher.getBlockModel(blockstate), blockstate, blockpos, pMatrixStack,
+                        pBuffer.getBuffer(ItemBlockRenderTypes.getMovingBlockRenderType(blockstate)), false, RandomSource.create(),
+                        blockstate.getSeed(pEntity.getStartPos()), OverlayTexture.NO_OVERLAY);
                 pMatrixStack.popPose();
 
-                //Super.super.render
-                net.minecraftforge.client.event.RenderNameTagEvent renderNameplateEvent = new net.minecraftforge.client.event.RenderNameTagEvent(pEntity,
-                    pEntity.getDisplayName(), this, pMatrixStack, pBuffer, pPackedLight, pPartialTicks);
-                net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(renderNameplateEvent);
-                if (renderNameplateEvent.getResult() != net.minecraftforge.eventbus.api.Event.Result.DENY && (
-                    renderNameplateEvent.getResult() == net.minecraftforge.eventbus.api.Event.Result.ALLOW || this.shouldShowName(pEntity))) {
-                    this.renderNameTag(pEntity, renderNameplateEvent.getContent(), pMatrixStack, pBuffer, pPackedLight);
+                // What EntityRenderer#render would do: the name tag.
+                if (this.shouldShowName(pEntity)) {
+                    this.renderNameTag(pEntity, pEntity.getDisplayName(), pMatrixStack, pBuffer, pPackedLight);
                 }
             }
         }

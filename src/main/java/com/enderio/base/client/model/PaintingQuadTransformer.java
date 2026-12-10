@@ -1,5 +1,6 @@
 package com.enderio.base.client.model;
 
+import com.enderio.core.client.model.ModelHelper;
 import com.enderio.core.client.RenderUtil;
 import com.enderio.core.data.model.EIOModel;
 import net.minecraft.client.Minecraft;
@@ -10,8 +11,8 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.IQuadTransformer;
-import net.minecraftforge.client.model.data.ModelData;
+import com.enderio.core.client.model.IQuadTransformer;
+import com.enderio.core.common.model.ModelData;
 
 import java.util.List;
 
@@ -32,7 +33,7 @@ public record PaintingQuadTransformer(BlockState paint, RenderType type) impleme
     }
 
     private TextureAtlasSprite getSpriteForDirection(Direction direction) {
-        List<BakedQuad> quads = getModel(paint).getQuads(paint, direction, RandomSource.create(), ModelData.EMPTY, type);
+        List<BakedQuad> quads = ModelHelper.getQuads(getModel(paint), paint, direction, RandomSource.create(), ModelData.EMPTY, type);
         return quads.isEmpty() ? EIOModel.getMissingTexture() :quads.get(0).getSprite();
     }
 

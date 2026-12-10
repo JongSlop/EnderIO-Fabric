@@ -1,5 +1,7 @@
 package com.enderio.base.common.item.tool;
 
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import com.enderio.api.capability.Capabilities;
 import com.enderio.EnderIO;
 import com.enderio.api.capability.IEntityStorage;
 import com.enderio.api.capability.IMultiCapabilityItem;
@@ -40,12 +42,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -54,7 +52,6 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
-@Mod.EventBusSubscriber(modid = EnderIO.MODID)
 public class SoulVialItem extends Item implements IMultiCapabilityItem, IAdvancedTooltipProvider {
     public SoulVialItem(Properties pProperties) {
         super(pProperties);
@@ -64,13 +61,12 @@ public class SoulVialItem extends Item implements IMultiCapabilityItem, IAdvance
 
     @Override
     public boolean isFoil(ItemStack pStack) {
-        return pStack.getCapability(EIOCapabilities.ENTITY_STORAGE).map(IEntityStorage::hasStoredEntity).orElse(false);
+        return Capabilities.get(pStack, EIOCapabilities.ENTITY_STORAGE).map(IEntityStorage::hasStoredEntity).orElse(false);
     }
 
     @Override
     public void addCommonTooltips(ItemStack itemStack, @Nullable Player player, List<Component> tooltips) {
-        itemStack
-            .getCapability(EIOCapabilities.ENTITY_STORAGE)
+        Capabilities.get(itemStack, EIOCapabilities.ENTITY_STORAGE)
             .ifPresent(entityStorage -> entityStorage
                 .getStoredEntityData()
                 .getEntityType()
@@ -79,8 +75,7 @@ public class SoulVialItem extends Item implements IMultiCapabilityItem, IAdvance
 
     @Override
     public void addDetailedTooltips(ItemStack itemStack, @Nullable Player player, List<Component> tooltips) {
-        itemStack
-            .getCapability(EIOCapabilities.ENTITY_STORAGE)
+        Capabilities.get(itemStack, EIOCapabilities.ENTITY_STORAGE)
             .ifPresent(entityStorage -> entityStorage
                 .getStoredEntityData()
                 .getHealthState()
@@ -168,7 +163,7 @@ public class SoulVialItem extends Item implements IMultiCapabilityItem, IAdvance
     }
 
     private static InteractionResult releaseEntity(Level level, ItemStack filledVial, Direction face, BlockPos pos, Consumer<ItemStack> emptyVialSetter) {
-        filledVial.getCapability(EIOCapabilities.ENTITY_STORAGE).ifPresent(entityStorage -> {
+        Capabilities.get(filledVial, EIOCapabilities.ENTITY_STORAGE).ifPresent(entityStorage -> {
             if (entityStorage.hasStoredEntity()) {
                 StoredEntityData entityData = entityStorage.getStoredEntityData();
 
@@ -214,15 +209,15 @@ public class SoulVialItem extends Item implements IMultiCapabilityItem, IAdvance
     // region Entity Storage
 
     public static void setEntityType(ItemStack stack, ResourceLocation entityType) {
-        stack.getCapability(EIOCapabilities.ENTITY_STORAGE).ifPresent(storage -> storage.setStoredEntityData(StoredEntityData.of(entityType)));
+        Capabilities.get(stack, EIOCapabilities.ENTITY_STORAGE).ifPresent(storage -> storage.setStoredEntityData(StoredEntityData.of(entityType)));
     }
 
     private static void setEntityData(ItemStack stack, LivingEntity entity) {
-        stack.getCapability(EIOCapabilities.ENTITY_STORAGE).ifPresent(storage -> storage.setStoredEntityData(StoredEntityData.of(entity)));
+        Capabilities.get(stack, EIOCapabilities.ENTITY_STORAGE).ifPresent(storage -> storage.setStoredEntityData(StoredEntityData.of(entity)));
     }
 
     public static Optional<StoredEntityData> getEntityData(ItemStack stack) {
-        return stack.getCapability(EIOCapabilities.ENTITY_STORAGE).map(IEntityStorage::getStoredEntityData);
+        return Capabilities.get(stack, EIOCapabilities.ENTITY_STORAGE).map(IEntityStorage::getStoredEntityData);
     }
 
     @Nullable
@@ -248,21 +243,22 @@ public class SoulVialItem extends Item implements IMultiCapabilityItem, IAdvance
      * - Wandering Trader
      * - Wolves
      */
-    @SubscribeEvent
-    public static void onLivingInteract(PlayerInteractEvent.EntityInteractSpecific event) {
-        ItemStack stack = event.getItemStack();
-        if (stack.is(EIOItems.EMPTY_SOUL_VIAL.get())) {
-            if (event.getTarget() instanceof AbstractChestedHorse || event.getTarget() instanceof Villager || event.getTarget() instanceof WanderingTrader || event.getTarget() instanceof Wolf) {
-                stack.interactLivingEntity(event.getEntity(), (LivingEntity) event.getTarget(), event.getHand());
+    public static void register() {
+        // These mobs open a GUI on interaction, so catch them before that happens.
+        UseEntityCallback.EVENT.register((player, level, hand, target, hitResult) -> {
+            ItemStack stack = player.getItemInHand(hand);
+            if (hitResult != null && stack.is(EIOItems.EMPTY_SOUL_VIAL.get())) {
+                if (target instanceof AbstractChestedHorse || target instanceof Villager || target instanceof WanderingTrader || target instanceof Wolf) {
+                    stack.interactLivingEntity(player, (LivingEntity) target, hand);
+                }
             }
-        }
+            return InteractionResult.PASS;
+        });
     }
 
-    public static void onCommonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
-            DispenserBlock.registerBehavior(EIOItems.FILLED_SOUL_VIAL.get(), new EmptySoulVialDispenseBehavior());
-            DispenserBlock.registerBehavior(EIOItems.EMPTY_SOUL_VIAL.get(), new FillSoulVialDispenseBehavior());
-        });
+    public static void registerDispenserBehaviors() {
+        DispenserBlock.registerBehavior(EIOItems.FILLED_SOUL_VIAL.get(), new EmptySoulVialDispenseBehavior());
+        DispenserBlock.registerBehavior(EIOItems.EMPTY_SOUL_VIAL.get(), new FillSoulVialDispenseBehavior());
     }
 
     // endregion

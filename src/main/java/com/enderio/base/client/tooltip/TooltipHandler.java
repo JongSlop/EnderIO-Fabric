@@ -1,5 +1,8 @@
 package com.enderio.base.client.tooltip;
 
+import com.enderio.base.common.init.EIOEnchantments;
+import net.minecraft.client.Minecraft;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import com.enderio.api.capacitor.CapacitorModifier;
 import com.enderio.api.grindingball.IGrindingBallData;
 import com.enderio.base.common.capacitor.CapacitorUtil;
@@ -15,10 +18,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 
 import java.text.NumberFormat;
@@ -29,23 +28,27 @@ import java.util.Map;
 import java.util.Optional;
 
 // TODO: 1.19: Move to core. Need to work out what to do about the shift lang key. Will now need decoupled from the capacitor and grindingball logic.
-@Mod.EventBusSubscriber(value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class TooltipHandler {
 
     private static final Component DETAIL_TOOLTIP = EIOLang.SHOW_DETAIL_TOOLTIP.copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
 
-    @SubscribeEvent
-    public static void addAdvancedTooltips(ItemTooltipEvent evt) {
-        ItemStack forItem = evt.getItemStack();
+    public static void register() {
+        ItemTooltipCallback.EVENT.register((stack, context, lines) -> {
+            addAdvancedTooltips(stack, lines);
+            EIOEnchantments.tooltip(stack, lines);
+        });
+    }
+
+    private static void addAdvancedTooltips(ItemStack forItem, List<Component> toolTip) {
         boolean advanced = Screen.hasShiftDown();
 
         // Misc tooltips.
-        addCapacitorTooltips(forItem, evt.getToolTip(), advanced);
-        addGrindingBallTooltips(forItem, evt.getToolTip(), advanced);
+        addCapacitorTooltips(forItem, toolTip, advanced);
+        addGrindingBallTooltips(forItem, toolTip, advanced);
 
         // Advanced tooltip system
         getAdvancedProvider(forItem.getItem()).ifPresent(provider ->
-            addAdvancedTooltips(provider, forItem, evt.getEntity(), evt.getToolTip(), advanced)
+            addAdvancedTooltips(provider, forItem, Minecraft.getInstance().player, toolTip, advanced)
         );
     }
 

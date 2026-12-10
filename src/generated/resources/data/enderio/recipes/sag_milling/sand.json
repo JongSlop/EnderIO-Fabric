@@ -1,24 +1,23 @@
 {
-  "type": "enderio:sag_milling",
-  "conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "forge:not",
-      "value": {
-        "type": "forge:tag_empty",
-        "tag": "forge:silicon"
-      }
+      "condition": "fabric:item_tags_populated",
+      "values": [
+        "c:silicon"
+      ]
     }
   ],
+  "type": "enderio:sag_milling",
   "energy": 2400,
   "input": {
-    "tag": "forge:sand"
+    "tag": "c:sand"
   },
   "outputs": [
     {
       "chance": 0.5,
       "item": {
         "count": 1,
-        "tag": "forge:silicon"
+        "tag": "c:silicon"
       },
       "optional": false
     }

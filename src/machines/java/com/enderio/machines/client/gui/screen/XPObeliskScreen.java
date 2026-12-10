@@ -58,7 +58,7 @@ public class XPObeliskScreen extends MachineScreen<XPObeliskMenu> {
         return new Vector2i(176, 116);
     }
     private void handlePress(int id) {
-        this.getMinecraft().gameMode.handleInventoryButtonClick(getMenu().containerId, id);
+        this.minecraft.gameMode.handleInventoryButtonClick(getMenu().containerId, id);
     }
 
     private EIOImageButton makeButton(int x, int y, int size, int xTexStart, int yTexStart, int id, Component tooltip) {

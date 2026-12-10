@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#c:conductive_alloy_blocks",
+    "#c:copper_alloy_blocks",
+    "#c:dark_steel_blocks",
+    "#c:end_steel_blocks",
+    "#c:energetic_alloy_blocks",
+    "#c:pulsating_alloy_blocks",
+    "#c:redstone_alloy_blocks",
+    "#c:soularium_blocks",
+    "#c:vibrant_alloy_blocks"
+  ]
+}

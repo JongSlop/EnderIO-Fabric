@@ -1,5 +1,7 @@
 package com.enderio.conduits.common.redstone;
 
+import com.enderio.api.capability.MultiCapabilityProvider;
+import com.enderio.api.capability.IMultiCapabilityItem;
 import com.enderio.api.filter.ResourceFilter;
 import com.enderio.base.common.init.EIOCapabilities;
 import net.minecraft.core.Direction;
@@ -16,16 +18,16 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.util.LazyOptional;
+import com.enderio.api.capability.Capability;
+import com.enderio.api.capability.ICapabilityProvider;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class RedstoneFilterItem extends Item {
+public class RedstoneFilterItem extends Item implements IMultiCapabilityItem {
 
     @Nullable
     private final Supplier<MenuType<?>> menu;
@@ -39,16 +41,9 @@ public class RedstoneFilterItem extends Item {
     }
 
     @Override
-    public @Nullable ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new ICapabilityProvider() {
-            @Override
-            public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction direction) {
-                if (capability == EIOCapabilities.FILTER) {
-                    return LazyOptional.of(() -> filterFactory.apply(stack)).cast();
-                }
-                return LazyOptional.empty();
-            }
-        };
+    public MultiCapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt, MultiCapabilityProvider provider) {
+        provider.add(EIOCapabilities.FILTER, LazyOptional.of(() -> filterFactory.apply(stack)));
+        return provider;
     }
 
     @Override

@@ -6,10 +6,10 @@
       "item": "enderio:soul_chain"
     },
     "I": {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     },
     "Q": {
-      "tag": "forge:gems/quartz"
+      "tag": "c:quartz"
     }
   },
   "pattern": [

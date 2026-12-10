@@ -3,22 +3,22 @@
   "energy": 20000,
   "inputs": [
     {
-      "tag": "forge:ingots/energetic_alloy"
+      "tag": "c:energetic_alloy_ingots"
     },
     {
-      "tag": "forge:dusts/prismarine"
+      "tag": "c:prismarine_dusts"
     },
     {
-      "tag": "forge:ingots/energetic_alloy"
+      "tag": "c:energetic_alloy_ingots"
     },
     {
-      "tag": "forge:gems/prismarine"
+      "tag": "c:prismarine"
     },
     {
       "item": "enderio:basic_capacitor"
     },
     {
-      "tag": "forge:gems/prismarine"
+      "tag": "c:prismarine"
     }
   ],
   "output": {

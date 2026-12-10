@@ -1,5 +1,7 @@
 package com.enderio.machines.common.block;
 
+import net.minecraft.world.InteractionResult;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import com.enderio.EnderIO;
 import com.enderio.base.common.lang.EIOLang;
 import com.enderio.core.client.item.IAdvancedTooltipProvider;
@@ -24,17 +26,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraftforge.event.entity.player.AdvancementEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.ConnectionData;
-import net.minecraftforge.network.NetworkHooks;
+import io.github.fabricators_of_create.porting_lib.util.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-@Mod.EventBusSubscriber
 public class CapacitorBankBlock extends MachineBlock implements IAdvancedTooltipProvider {
 
     public ICapacityTier getTier() {
@@ -78,23 +74,14 @@ public class CapacitorBankBlock extends MachineBlock implements IAdvancedTooltip
         tooltips.add(TooltipUtil.styledWithArgs(EIOLang.ENERGY_AMOUNT, energy));
     }
 
-    @SubscribeEvent
-    public static void rightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!event.getLevel().isClientSide && event.getEntity().isShiftKeyDown() && event.getLevel().getBlockEntity(event.getHitVec().getBlockPos()) instanceof CapacitorBankBlockEntity capacitorBank) {
-            if (capacitorBank.onShiftRightClick(event.getHitVec().getDirection(), event.getEntity())) {
-                event.setCanceled(true);
+    public static void registerEvents() {
+        // Shift-right-click on a bank face reconfigures it, before the block's own use.
+        UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+            if (!level.isClientSide && player.isShiftKeyDown() && level.getBlockEntity(hitResult.getBlockPos()) instanceof CapacitorBankBlockEntity capacitorBank
+                && capacitorBank.onShiftRightClick(hitResult.getDirection(), player)) {
+                return InteractionResult.SUCCESS;
             }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {
-        if (event.getAdvancement().getId().equals(PLACE_ADVANCEMENT_ID) && event.getEntity() instanceof ServerPlayer serverPlayer) {
-            @Nullable
-            ConnectionData connectionData = NetworkHooks.getConnectionData(serverPlayer.connection.connection);
-            if (connectionData != null && !connectionData.getModList().contains("athena")) {
-                serverPlayer.sendSystemMessage(MachineLang.MULTIBLOCK_CONNECTED_TEXTURES);
-            }
-        }
+            return InteractionResult.PASS;
+        });
     }
 }

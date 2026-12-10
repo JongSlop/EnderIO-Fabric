@@ -1,5 +1,6 @@
 {
   "parent": "forge:item/bucket",
+  "flip_gas": false,
   "fluid": "enderio:xp_juice",
-  "loader": "forge:fluid_container"
+  "loader": "porting_lib:fluid_container"
 }

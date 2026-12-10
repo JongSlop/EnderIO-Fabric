@@ -6,10 +6,10 @@
       "item": "enderio:conduit_binder"
     },
     "C": {
-      "tag": "forge:gems/pulsating_crystal"
+      "tag": "c:pulsating_crystal_gems"
     },
     "I": {
-      "tag": "forge:ingots/iron"
+      "tag": "c:iron_ingots"
     }
   },
   "pattern": [

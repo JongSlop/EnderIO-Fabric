@@ -3,13 +3,13 @@
   "energy": 20000,
   "inputs": [
     {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     },
     {
       "item": "minecraft:skeleton_skull"
     },
     {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     },
     {
       "item": "minecraft:rotten_flesh"

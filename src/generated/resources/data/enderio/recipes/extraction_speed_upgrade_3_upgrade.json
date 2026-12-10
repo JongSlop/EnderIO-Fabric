@@ -6,10 +6,10 @@
       "item": "enderio:extraction_speed_upgrade_3"
     },
     {
-      "tag": "forge:ingots/energetic_alloy"
+      "tag": "c:energetic_alloy_ingots"
     },
     {
-      "tag": "forge:ingots/energetic_alloy"
+      "tag": "c:energetic_alloy_ingots"
     }
   ],
   "result": {

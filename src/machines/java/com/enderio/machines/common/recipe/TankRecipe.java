@@ -1,5 +1,6 @@
 package com.enderio.machines.common.recipe;
 
+import com.enderio.api.transfer.FluidUnits;
 import com.enderio.EnderIO;
 import com.enderio.core.common.recipes.EnderRecipe;
 import com.enderio.core.common.util.JsonUtil;
@@ -17,11 +18,11 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidHandler;
+import com.enderio.api.transfer.IItemHandlerModifiable;
+import com.enderio.core.common.transfer.RecipeWrapper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -124,7 +125,8 @@ public class TankRecipe implements EnderRecipe<TankRecipe.Container> {
 
             JsonObject fluidJson = serializedRecipe.get("fluid").getAsJsonObject();
             ResourceLocation fluidId = new ResourceLocation(fluidJson.get("fluid").getAsString());
-            FluidStack fluid = new FluidStack(ForgeRegistries.FLUIDS.getValue(fluidId), fluidJson.get("amount").getAsInt());
+            // Recipe JSON amounts are millibuckets.
+            FluidStack fluid = new FluidStack(BuiltInRegistries.FLUID.get(fluidId), FluidUnits.fromMb(fluidJson.get("amount").getAsInt()));
 
             boolean isEmptying = serializedRecipe.get("is_emptying").getAsBoolean();
 

@@ -6,10 +6,10 @@
       "item": "minecraft:clay_ball"
     },
     "G": {
-      "tag": "forge:gravel"
+      "tag": "c:gravel"
     },
     "S": {
-      "tag": "forge:sand"
+      "tag": "c:sand"
     }
   },
   "pattern": [

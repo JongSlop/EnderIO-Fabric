@@ -1,4 +1,5 @@
 {
+  "replace": false,
   "values": [
     {
       "id": "mekanism:basic_universal_cable",
@@ -22,6 +23,42 @@
     },
     {
       "id": "pipez:universal_pipe",
+      "required": false
+    },
+    {
+      "id": "techreborn:copper_cable",
+      "required": false
+    },
+    {
+      "id": "techreborn:tin_cable",
+      "required": false
+    },
+    {
+      "id": "techreborn:gold_cable",
+      "required": false
+    },
+    {
+      "id": "techreborn:hv_cable",
+      "required": false
+    },
+    {
+      "id": "techreborn:glassfiber_cable",
+      "required": false
+    },
+    {
+      "id": "techreborn:insulated_copper_cable",
+      "required": false
+    },
+    {
+      "id": "techreborn:insulated_gold_cable",
+      "required": false
+    },
+    {
+      "id": "techreborn:insulated_hv_cable",
+      "required": false
+    },
+    {
+      "id": "techreborn:superconductor_cable",
       "required": false
     }
   ]

@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "A": {
-      "tag": "forge:ingots/energetic_alloy"
+      "tag": "c:energetic_alloy_ingots"
     },
     "I": {
-      "tag": "forge:ingots/dark_steel"
+      "tag": "c:dark_steel_ingots"
     },
     "P": {
       "item": "minecraft:piston"

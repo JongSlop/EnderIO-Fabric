@@ -2,10 +2,10 @@ package com.enderio.machines.common.io;
 
 import com.enderio.api.io.IOMode;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.items.IItemHandler;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.core.common.transfer.FluidUtil;
+import com.enderio.api.transfer.IFluidHandler;
+import com.enderio.api.transfer.IItemHandler;
 
 public class TransferUtil {
 

@@ -9,8 +9,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraftforge.fml.util.thread.EffectiveSide;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import io.github.fabricators_of_create.porting_lib.util.ServerLifecycleHooks;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -124,7 +123,7 @@ public class RecipeInputCache<C extends Container, T extends Recipe<C>> {
     }
 
     private void checkCacheRebuild() {
-        if (isDirty && EffectiveSide.get().isServer()) {
+        if (isDirty && ServerLifecycleHooks.getCurrentServer() != null && ServerLifecycleHooks.getCurrentServer().isSameThread()) {
             rebuildCache(ServerLifecycleHooks.getCurrentServer().getRecipeManager());
             isDirty = false;
         }

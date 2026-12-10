@@ -16,17 +16,23 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.function.Consumer;
 
 public class GlassRecipeProvider extends RecipeProvider {
+
+    // Fabric datagen rejects two providers with the same name.
+    @Override
+    public String getName() {
+        return "Recipes: " + getClass().getName();
+    }
     public GlassRecipeProvider(PackOutput pOutput) {
         super(pOutput);
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> recipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> recipeConsumer) {
         for (GlassBlocks glassBlocks : EIOBlocks.GLASS_BLOCKS.values()) {
             recolor(glassBlocks, recipeConsumer);
             if (glassBlocks.getGlassIdentifier().collisionPredicate() == GlassCollisionPredicate.NONE) {
@@ -47,7 +53,7 @@ public class GlassRecipeProvider extends RecipeProvider {
             }
             builder.requires(color.getTag())
                 .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(blocks.CLEAR.get()))
-                .save(recipeConsumer, EnderIO.loc("recolor_" + ForgeRegistries.BLOCKS.getKey(blocks.COLORS.get(color).get()).getPath()));
+                .save(recipeConsumer, EnderIO.loc("recolor_" + BuiltInRegistries.BLOCK.getKey(blocks.COLORS.get(color).get()).getPath()));
         }
     }
 
@@ -66,7 +72,7 @@ public class GlassRecipeProvider extends RecipeProvider {
             .pattern("GTG")
             .pattern("GGG")
             .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(token))
-            .save(recipeConsumer, EnderIO.loc("collision_token_" + ForgeRegistries.BLOCKS.getKey(output).getPath()));
+            .save(recipeConsumer, EnderIO.loc("collision_token_" + BuiltInRegistries.BLOCK.getKey(output).getPath()));
 
     }
     private static void invert(GlassBlocks blocks, Consumer<FinishedRecipe> recipeConsumer) {
@@ -84,7 +90,7 @@ public class GlassRecipeProvider extends RecipeProvider {
             .pattern("GTG")
             .pattern("GGG")
             .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(blocks.CLEAR.get()))
-            .save(recipeConsumer, EnderIO.loc("invert_" + ForgeRegistries.BLOCKS.getKey(output).getPath()));
+            .save(recipeConsumer, EnderIO.loc("invert_" + BuiltInRegistries.BLOCK.getKey(output).getPath()));
 
     }
 }

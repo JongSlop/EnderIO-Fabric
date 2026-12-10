@@ -1,5 +1,6 @@
 package com.enderio.base.common.block.light;
 
+import io.github.fabricators_of_create.porting_lib.block.ConnectableRedstoneBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -19,7 +20,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Handles shape related code.
  * Holds "inverted" property
  */
-public class Light extends FaceAttachedHorizontalDirectionalBlock{
+public class Light extends FaceAttachedHorizontalDirectionalBlock implements ConnectableRedstoneBlock {
 	public static final BooleanProperty ENABLED = BlockStateProperties.ENABLED;
 	protected static final VoxelShape CEILING_AABB_X = Block.box(6.0D, 14.0D, 5.0D, 10.0D, 16.0D, 11.0D);
 	protected static final VoxelShape CEILING_AABB_Z = Block.box(5.0D, 14.0D, 6.0D, 11.0D, 16.0D, 10.0D);

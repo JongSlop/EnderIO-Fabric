@@ -6,19 +6,19 @@
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:end_stones"
+        "tag": "c:end_stones"
       }
     },
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:ingots/dark_steel"
+        "tag": "c:dark_steel_ingots"
       }
     },
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:obsidian"
+        "tag": "c:obsidian"
       }
     }
   ],

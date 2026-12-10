@@ -1,5 +1,8 @@
 package com.enderio.conduits.common.conduit.type.energy;
 
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import com.enderio.core.common.transfer.TransactionAware;
 import com.enderio.api.conduit.ConduitType;
 import com.enderio.api.conduit.ConduitData;
 import com.enderio.core.CoreNBTKeys;
@@ -8,14 +11,33 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.transfer.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.Map;
 
-public class EnergyConduitData implements ConduitData<EnergyConduitData> {
+public class EnergyConduitData implements ConduitData<EnergyConduitData>, TransactionAware {
+
+    /** Lets the conduit's stored energy roll back when a Team Reborn Energy transaction is aborted. */
+    private final SnapshotParticipant<Integer> participant = new SnapshotParticipant<>() {
+        @Override
+        protected Integer createSnapshot() {
+            return getStored();
+        }
+
+        @Override
+        protected void readSnapshot(Integer snapshot) {
+            setStored(snapshot);
+        }
+    };
+
+    @Override
+    public void updateSnapshots(TransactionContext transaction) {
+        participant.updateSnapshots(transaction);
+    }
+
 
     private final Map<Direction, EnergySidedData> energySidedData = new EnumMap<>(Direction.class);
 
@@ -113,7 +135,12 @@ public class EnergyConduitData implements ConduitData<EnergyConduitData> {
         // endregion
     }
 
-    private record ConduitEnergyStorage(EnergyConduitData data) implements IEnergyStorage {
+    private record ConduitEnergyStorage(EnergyConduitData data) implements IEnergyStorage, TransactionAware {
+
+        @Override
+        public void updateSnapshots(TransactionContext transaction) {
+            data.updateSnapshots(transaction);
+        }
 
         @Override
         public int receiveEnergy(int maxReceive, boolean simulate) {

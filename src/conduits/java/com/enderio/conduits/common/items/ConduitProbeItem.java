@@ -1,5 +1,6 @@
 package com.enderio.conduits.common.items;
 
+import io.github.fabricators_of_create.porting_lib.item.UseFirstBehaviorItem;
 import com.enderio.api.conduit.ConduitType;
 import com.enderio.api.misc.ColorControl;
 import com.enderio.api.misc.RedstoneControl;
@@ -37,7 +38,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-public class ConduitProbeItem extends Item {
+public class ConduitProbeItem extends Item implements UseFirstBehaviorItem {
     public static final String STATE_FIELD = "STATE";
     public static final String CONDUIT_DATA = "CONDUIT_DATA";
     public static final String IS_INSERT = "IS_INSERT";
@@ -86,7 +87,7 @@ public class ConduitProbeItem extends Item {
             return InteractionResult.SUCCESS;
         }
         if (!(block instanceof ConduitBlockEntity conduit)) {
-            return super.onItemUseFirst(stack, context);
+            return UseFirstBehaviorItem.super.onItemUseFirst(stack, context);
         }
 
         switch (getState(stack)) {

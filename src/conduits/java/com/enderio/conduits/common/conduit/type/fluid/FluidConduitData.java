@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -87,7 +87,7 @@ public class FluidConduitData implements ConduitData<FluidConduitData> {
         CompoundTag nbt = new CompoundTag();
         if (!isMultiFluid) {
             if (lockedFluid != null) {
-                nbt.putString(ConduitNBTKeys.FLUID, ForgeRegistries.FLUIDS.getKey(lockedFluid).toString());
+                nbt.putString(ConduitNBTKeys.FLUID, BuiltInRegistries.FLUID.getKey(lockedFluid).toString());
             } else {
                 nbt.putString(ConduitNBTKeys.FLUID, "null");
             }
@@ -106,10 +106,10 @@ public class FluidConduitData implements ConduitData<FluidConduitData> {
     public void deserializeNBT(CompoundTag nbt) {
         if (nbt.contains(ConduitNBTKeys.FLUID) && !isMultiFluid) {
             String fluid = nbt.getString(ConduitNBTKeys.FLUID);
-            if (fluid.equals("null") || ForgeRegistries.FLUIDS.getValue(new ResourceLocation(fluid)) == Fluids.EMPTY) {
+            if (fluid.equals("null") || BuiltInRegistries.FLUID.get(new ResourceLocation(fluid)) == Fluids.EMPTY) {
                 setLockedFluid(null);
             } else {
-                setLockedFluid(ForgeRegistries.FLUIDS.getValue(new ResourceLocation(fluid)));
+                setLockedFluid(BuiltInRegistries.FLUID.get(new ResourceLocation(fluid)));
             }
         } else {
             setLockedFluid(null);

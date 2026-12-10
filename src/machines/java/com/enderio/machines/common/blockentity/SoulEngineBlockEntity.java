@@ -1,5 +1,9 @@
 package com.enderio.machines.common.blockentity;
 
+import net.minecraft.resources.ResourceKey;
+import com.enderio.api.transfer.FluidUnits;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import io.github.fabricators_of_create.porting_lib.event.common.RecipesUpdatedCallback;
 import com.enderio.api.capability.StoredEntityData;
 import com.enderio.api.capacitor.CapacitorModifier;
 import com.enderio.api.capacitor.FixedScalable;
@@ -33,13 +37,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.client.event.RecipesUpdatedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidType;
+import com.enderio.api.transfer.IFluidHandler;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -48,7 +49,6 @@ import java.util.function.Supplier;
 
 import static com.enderio.machines.common.blockentity.PoweredSpawnerBlockEntity.NO_MOB;
 
-@Mod.EventBusSubscriber
 public class SoulEngineBlockEntity extends PoweredMachineBlockEntity {
 
     private static final QuadraticScalable CAPACITY = new QuadraticScalable(CapacitorModifier.ENERGY_CAPACITY, MachinesConfig.COMMON.ENERGY.SOUL_ENGINE_CAPACITY);
@@ -58,7 +58,7 @@ public class SoulEngineBlockEntity extends PoweredMachineBlockEntity {
 
     private static final String BURNED_TICKS = "BurnedTicks";
     private StoredEntityData entityData = StoredEntityData.empty();
-    public static final int FLUID_CAPACITY = 2 * FluidType.BUCKET_VOLUME;
+    public static final long FLUID_CAPACITY = 2 * FluidUnits.BUCKET;
     private static final TankAccess TANK = new TankAccess();
     @Nullable
     private EngineSoul.SoulData soulData;
@@ -117,7 +117,8 @@ public class SoulEngineBlockEntity extends PoweredMachineBlockEntity {
         if (burnedTicks >= soulData.tickpermb()) {
             int energy = (int) (soulData.powerpermb() * getGenerationRate());
             if (!TANK.getFluid(this).isEmpty() && getEnergyStorage().addEnergy(energy, true) == energy) {
-                TANK.drain(this, 1, IFluidHandler.FluidAction.EXECUTE);
+                // Soul data rates are per millibucket.
+                TANK.drain(this, FluidUnits.fromMb(1), IFluidHandler.FluidAction.EXECUTE);
                 getEnergyStorage().addEnergy(energy);
                 burnedTicks -= soulData.tickpermb();
             }
@@ -146,7 +147,7 @@ public class SoulEngineBlockEntity extends PoweredMachineBlockEntity {
             }
 
             @Override
-            public int fill(FluidStack resource, FluidAction action) {
+            public long fill(FluidStack resource, FluidAction action) {
                 // Convert into tagged fluid
                 if (TANK.isFluidValid(this, resource)) {
                     var currentFluid = TANK.getFluid(this).getFluid();
@@ -171,14 +172,14 @@ public class SoulEngineBlockEntity extends PoweredMachineBlockEntity {
             String fluid = soulData.fluid();
             if (fluid.startsWith("#")) { //We have a fluid tag instead
                 TagKey<Fluid> tag = TagKey.create(Registries.FLUID, new ResourceLocation(fluid.substring(1)));
-                Optional<Fluid> optional = ForgeRegistries.FLUIDS.tags().getTag(tag).stream().findFirst();
+                Optional<Fluid> optional = BuiltInRegistries.FLUID.getTag(tag).flatMap(set -> set.stream().findFirst().map(Holder::value));
                 if (optional.isPresent()) {
                     return fluidStack.getFluid().isSame(optional.get());
                 }
             } else {
-                Optional<Holder.Reference<Fluid>> delegate = ForgeRegistries.FLUIDS.getDelegate(new ResourceLocation(fluid));
+                Optional<Holder.Reference<Fluid>> delegate = BuiltInRegistries.FLUID.getHolder(ResourceKey.create(Registries.FLUID, new ResourceLocation(fluid)));
                 if (delegate.isPresent()) {
-                    return fluidStack.getFluid().isSame(delegate.get().get());
+                    return fluidStack.getFluid().isSame(delegate.get().value());
                 }
             }
             return false;
@@ -231,8 +232,12 @@ public class SoulEngineBlockEntity extends PoweredMachineBlockEntity {
         updateMachineState(MachineState.FULL_POWER, (getEnergyStorage().getEnergyStored() >= getEnergyStorage().getMaxEnergyStored()) && isCapacitorInstalled());
     }
 
-    @SubscribeEvent
-    static void onReload(RecipesUpdatedEvent event) {
-        reload = !reload;
+    // Client only: RecipesUpdatedCallback cannot load on a dedicated server.
+    public static void registerClient() {
+        RecipesUpdatedCallback.EVENT.register(manager -> reload = !reload);
+    }
+
+    public static void registerEvents() {
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> reload = !reload);
     }
 }

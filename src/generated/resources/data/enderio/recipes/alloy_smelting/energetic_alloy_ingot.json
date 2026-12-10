@@ -6,19 +6,19 @@
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:dusts/redstone"
+        "tag": "c:redstone_dusts"
       }
     },
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:ingots/gold"
+        "tag": "c:gold_ingots"
       }
     },
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:dusts/glowstone"
+        "tag": "c:glowstone_dusts"
       }
     }
   ],

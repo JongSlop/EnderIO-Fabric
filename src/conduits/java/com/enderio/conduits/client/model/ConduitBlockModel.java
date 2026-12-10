@@ -1,5 +1,7 @@
 package com.enderio.conduits.client.model;
 
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import com.enderio.core.client.model.ModelHelper;
 import com.enderio.api.conduit.ConduitType;
 import com.enderio.api.conduit.ConduitData;
 import com.enderio.api.conduit.model.ConduitCoreModelModifier;
@@ -30,11 +32,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.ChunkRenderTypeSet;
-import net.minecraftforge.client.model.IDynamicBakedModel;
-import net.minecraftforge.client.model.IQuadTransformer;
-import net.minecraftforge.client.model.QuadTransformers;
-import net.minecraftforge.client.model.data.ModelData;
+import com.enderio.core.client.model.ChunkRenderTypeSet;
+import com.enderio.core.client.model.IDynamicBakedModel;
+import com.enderio.core.client.model.IQuadTransformer;
+import com.enderio.core.client.model.QuadTransformers;
+import com.enderio.core.common.model.ModelData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -80,7 +82,7 @@ public class ConduitBlockModel implements IDynamicBakedModel {
                 IQuadTransformer rotation = QuadTransformers.applying(rotateTransformation(direction));
 
                 if (isEnd) {
-                    quads.addAll(rotation.process(modelOf(CONDUIT_CONNECTOR).getQuads(state, preRotation, rand, extraData, renderType)));
+                    quads.addAll(rotation.process(ModelHelper.getQuads(modelOf(CONDUIT_CONNECTOR), state, preRotation, rand, extraData, renderType)));
                 }
 
                 var connectedTypes = conduitBundle.getConnectedTypes(direction);
@@ -94,7 +96,7 @@ public class ConduitBlockModel implements IDynamicBakedModel {
                     IQuadTransformer rotationTranslation = rotation.andThen(QuadTransformers.applying(translateTransformation(offset)));
                     quads.addAll(new ConduitTextureEmissiveQuadTransformer(sprite(conduitBundle, type), 0)
                         .andThen(rotationTranslation)
-                        .process(modelOf(CONDUIT_CONNECTION).getQuads(state, preRotation, rand, extraData, renderType)));
+                        .process(ModelHelper.getQuads(modelOf(CONDUIT_CONNECTION), state, preRotation, rand, extraData, renderType)));
 
                     var conduitCoreModifier = ConduitCoreModelModifiers.getModifier(type);
                     if (conduitCoreModifier != null) {
@@ -102,7 +104,7 @@ public class ConduitBlockModel implements IDynamicBakedModel {
                     }
 
                     if (isEnd) {
-                        quads.addAll(rotationTranslation.process(modelOf(CONDUIT_CONNECTION_BOX).getQuads(state, preRotation, rand, extraData, renderType)));
+                        quads.addAll(rotationTranslation.process(ModelHelper.getQuads(modelOf(CONDUIT_CONNECTION_BOX), state, preRotation, rand, extraData, renderType)));
 
                         ConnectionState connectionState = conduitBundle.getConnectionState(direction, type);
                         if (connectionState instanceof DynamicConnectionState dyn) {
@@ -117,13 +119,13 @@ public class ConduitBlockModel implements IDynamicBakedModel {
                             }
 
                             if (model != null) {
-                                quads.addAll(color.process(model.getQuads(state, preRotation, rand, extraData, renderType)));
+                                quads.addAll(color.process(ModelHelper.getQuads(model, state, preRotation, rand, extraData, renderType)));
                             }
 
                             if (dyn.control() == RedstoneControl.ACTIVE_WITH_SIGNAL || dyn.control() == RedstoneControl.ACTIVE_WITHOUT_SIGNAL) {
                                 quads.addAll(rotationTranslation
                                     .andThen(new ColorQuadTransformer(null, dyn.redstoneChannel()))
-                                    .process(modelOf(CONDUIT_IO_REDSTONE).getQuads(state, preRotation, rand, extraData, renderType)));
+                                    .process(ModelHelper.getQuads(modelOf(CONDUIT_IO_REDSTONE), state, preRotation, rand, extraData, renderType)));
                             }
                         }
                     }
@@ -133,12 +135,12 @@ public class ConduitBlockModel implements IDynamicBakedModel {
                 if (facadeOpt.isPresent()) {
                     BlockState facade = facadeOpt.get();
                     BakedModel facadeModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(facade);
-                    List<BakedQuad> textureQuads = facadeModel.getQuads(state, preRotation, rand, ModelData.EMPTY, renderType);
+                    List<BakedQuad> textureQuads = ModelHelper.getQuads(facadeModel, state, preRotation, rand, ModelData.EMPTY, renderType);
 
                     quads.addAll(rotation
                         .andThen(new BlockColorQuadDataTransformer(pos, Minecraft.getInstance().level, facade))
                         .andThen(new PaintingQuadTransformer(facade, renderType))
-                        .process(modelOf(CONDUIT_FACADE).getQuads(state, preRotation, rand, ModelData.EMPTY, renderType)));
+                        .process(ModelHelper.getQuads(modelOf(CONDUIT_FACADE), state, preRotation, rand, ModelData.EMPTY, renderType)));
                 }
             }
 
@@ -180,7 +182,7 @@ public class ConduitBlockModel implements IDynamicBakedModel {
                 if (box == null || !box.contains(offsetsForType.get(0))) {
                     quads.addAll(new ConduitTextureEmissiveQuadTransformer(sprite(conduitBundle, toRender), 0)
                         .andThen(QuadTransformers.applying(translateTransformation(offsetsForType.get(0))))
-                        .process(modelOf(CONDUIT_CORE).getQuads(state, side, rand, extraData, renderType)));
+                        .process(ModelHelper.getQuads(modelOf(CONDUIT_CORE), state, side, rand, extraData, renderType)));
                 }
             }
 
@@ -191,20 +193,20 @@ public class ConduitBlockModel implements IDynamicBakedModel {
                         quads.addAll(new ConduitTextureEmissiveQuadTransformer(
                             sprite(conduitBundle, notRenderedEntry.getKey()), 0)
                             .andThen(QuadTransformers.applying(translateTransformation(offset)))
-                            .process(modelOf(CONDUIT_CORE).getQuads(state, side, rand, extraData, renderType)));
+                            .process(ModelHelper.getQuads(modelOf(CONDUIT_CORE), state, side, rand, extraData, renderType)));
                     }
                 }
 
                 quads.addAll(new BoxTextureQuadTransformer(box.size())
                     .andThen(QuadTransformers.applying(translateTransformation(box.getMin())))
-                    .process(modelOf(BOX).getQuads(state, side, rand, extraData, renderType)));
+                    .process(ModelHelper.getQuads(modelOf(BOX), state, side, rand, extraData, renderType)));
             } else {
                 for (Map.Entry<ConduitType<?>, Integer> notRenderedEntry : notRendered.entrySet()) {
                     quads.addAll(new ConduitTextureEmissiveQuadTransformer(
                         sprite(conduitBundle, notRenderedEntry.getKey()), 0)
                         .andThen(QuadTransformers.applying(translateTransformation(
                             OffsetHelper.translationFor(axis, OffsetHelper.offsetConduit(notRenderedEntry.getValue(), allTypes.size())))))
-                        .process(modelOf(CONDUIT_CORE).getQuads(state, side, rand, extraData, renderType)));
+                        .process(ModelHelper.getQuads(modelOf(CONDUIT_CORE), state, side, rand, extraData, renderType)));
                 }
             }
         }
@@ -287,6 +289,11 @@ public class ConduitBlockModel implements IDynamicBakedModel {
             return EIOModel.getMissingTexture();
         }
         return sprite(conduitBundle, conduitBundle.getTypes().get(0));
+    }
+
+    @Override
+    public ItemTransforms getTransforms() {
+        return ItemTransforms.NO_TRANSFORMS;
     }
 
     @Override

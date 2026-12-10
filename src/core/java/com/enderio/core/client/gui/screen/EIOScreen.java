@@ -29,6 +29,23 @@ public abstract class EIOScreen<T extends AbstractContainerMenu> extends Abstrac
 
     private final List<LateTooltipData> tooltips = new ArrayList<>();
 
+    // Forge added these getters to every container screen; other EnderIO classes still use them.
+    public int getGuiLeft() {
+        return leftPos;
+    }
+
+    public int getGuiTop() {
+        return topPos;
+    }
+
+    public int getXSize() {
+        return imageWidth;
+    }
+
+    public int getYSize() {
+        return imageHeight;
+    }
+
     protected EIOScreen(T pMenu, Inventory pPlayerInventory, Component pTitle) {
         this(pMenu, pPlayerInventory, pTitle, false);
     }
@@ -81,7 +98,7 @@ public abstract class EIOScreen<T extends AbstractContainerMenu> extends Abstrac
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
         tooltips.clear();
-        guiGraphics.blit(getBackgroundImage(), getGuiLeft(), getGuiTop(), 0, 0, imageWidth, imageHeight);
+        guiGraphics.blit(getBackgroundImage(), leftPos, topPos, 0, 0, imageWidth, imageHeight);
     }
 
     @Override

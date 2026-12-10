@@ -3,25 +3,25 @@
   "category": "misc",
   "key": {
     "A": {
-      "tag": "forge:ingots/redstone_alloy"
+      "tag": "c:redstone_alloy_ingots"
     },
     "B": {
-      "tag": "forge:dyes/blue"
+      "tag": "c:blue_dyes"
     },
     "C": {
       "item": "enderio:void_chassis"
     },
     "G": {
-      "tag": "forge:dyes/green"
+      "tag": "c:green_dyes"
     },
     "I": {
-      "tag": "forge:ingots/copper_alloy"
+      "tag": "c:copper_alloy_ingots"
     },
     "M": {
-      "tag": "forge:gears/iron"
+      "tag": "c:iron_gears"
     },
     "R": {
-      "tag": "forge:dyes/red"
+      "tag": "c:red_dyes"
     }
   },
   "pattern": [

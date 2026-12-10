@@ -1,5 +1,10 @@
 package com.enderio.conduits.common.conduit.block;
 
+import com.enderio.core.common.util.PlayerReach;
+
+import com.enderio.core.common.model.ModelDataBlockEntity;
+import io.github.fabricators_of_create.porting_lib.block.ChunkUnloadListeningBlockEntity;
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.UseOnly;
 import com.enderio.api.conduit.ConduitData;
 import com.enderio.api.conduit.ConduitMenuData;
@@ -45,14 +50,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.client.model.data.ModelProperty;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.ItemHandlerHelper;
+import com.enderio.core.common.model.ModelData;
+import com.enderio.core.common.model.ModelProperty;
+import com.enderio.api.capability.Capability;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.LogicalSide;
+import com.enderio.api.transfer.IItemHandler;
+import com.enderio.api.transfer.IItemHandlerModifiable;
+import com.enderio.core.common.transfer.ItemHandlerHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -65,7 +70,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class ConduitBlockEntity extends EnderBlockEntity {
+public class ConduitBlockEntity extends EnderBlockEntity implements ChunkUnloadListeningBlockEntity, ModelDataBlockEntity {
 
     public static final ModelProperty<ConduitBundle> BUNDLE_MODEL_PROPERTY = new ModelProperty<>();
     public static final ModelProperty<BlockPos> POS = new ModelProperty<>();
@@ -154,12 +159,12 @@ public class ConduitBlockEntity extends EnderBlockEntity {
             return false;
         }
 
-        return pPlayer.canReach(this.worldPosition, 1.5);
+        return PlayerReach.canReach(pPlayer, this.worldPosition, 1.5);
     }
 
     @Override
     public void onChunkUnloaded() {
-        super.onChunkUnloaded();
+        ChunkUnloadListeningBlockEntity.super.onChunkUnloaded();
         if (level instanceof ServerLevel serverLevel) {
             ConduitSavedData savedData = ConduitSavedData.get(serverLevel);
             bundle.getTypes().forEach(type -> onChunkUnloaded(savedData, type));
@@ -680,13 +685,13 @@ public class ConduitBlockEntity extends EnderBlockEntity {
             switch (slotData.slotType()) {
             case FILTER_EXTRACT:
             case FILTER_INSERT:
-                LazyOptional<ResourceFilter> resourceFilter = stack.getCapability(EIOCapabilities.FILTER);
+                LazyOptional<ResourceFilter> resourceFilter = Capabilities.get(stack, EIOCapabilities.FILTER);
 
                 return resourceFilter
                     .map(filter -> conduitType.canApplyFilter(slotData.slotType(), filter))
                     .orElse(false);
             case UPGRADE_EXTRACT:
-                LazyOptional<ConduitUpgrade> conduitUpgrade = stack.getCapability(ConduitCapabilities.CONDUIT_UPGRADE);
+                LazyOptional<ConduitUpgrade> conduitUpgrade = Capabilities.get(stack, ConduitCapabilities.CONDUIT_UPGRADE);
 
                 return conduitUpgrade
                     .map(upgrade -> conduitType.canApplyUpgrade(slotData.slotType(), upgrade))

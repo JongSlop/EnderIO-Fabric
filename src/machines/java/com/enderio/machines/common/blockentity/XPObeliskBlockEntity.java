@@ -1,5 +1,6 @@
 package com.enderio.machines.common.blockentity;
 
+import com.enderio.core.common.network.slot.LongNetworkDataSlot;
 import com.enderio.base.common.init.EIOFluids;
 import com.enderio.base.common.tag.EIOTags;
 import com.enderio.base.common.util.ExperienceUtil;
@@ -20,14 +21,14 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class XPObeliskBlockEntity extends MachineBlockEntity {
 
-    IntegerNetworkDataSlot xpTankDataSlot;
+    LongNetworkDataSlot xpTankDataSlot;
     private static final TankAccess TANK = new TankAccess();
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -35,8 +36,8 @@ public class XPObeliskBlockEntity extends MachineBlockEntity {
     public XPObeliskBlockEntity(BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState) {
         super(type, worldPosition, blockState);
 
-        this.xpTankDataSlot = new IntegerNetworkDataSlot(() -> TANK.getFluidAmount(this),
-            amount -> TANK.setFluid(this, new FluidStack(EIOFluids.XP_JUICE.getSource(), amount)));
+        this.xpTankDataSlot = new LongNetworkDataSlot(() -> TANK.getFluidAmount(this),
+            amount -> TANK.setFluid(this, new FluidStack((Fluid) EIOFluids.XP_JUICE.getSource(), amount)));
         addDataSlot(xpTankDataSlot);
     }
 
@@ -61,7 +62,7 @@ public class XPObeliskBlockEntity extends MachineBlockEntity {
             }
 
             @Override
-            public int fill(FluidStack resource, FluidAction action) {
+            public long fill(FluidStack resource, FluidAction action) {
                 // Convert into XP Juice
                 if (TANK.isFluidValid(this, resource)) {
                     var currentFluid = TANK.getFluid(this).getFluid();
@@ -122,7 +123,7 @@ public class XPObeliskBlockEntity extends MachineBlockEntity {
         // Add the XP to the player
         // Workaround some floating point problems when adding all the exp at once.
         // If we add it all at once, the experienceProgress gets messed up and then the next extract is wonky.
-        int xpToAdd = drained.getAmount() / ExperienceUtil.EXP_TO_FLUID;
+        int xpToAdd = (int) (drained.getAmount() / ExperienceUtil.EXP_TO_FLUID);
         while (xpToAdd > 0) {
             int xp = Mth.clamp((int)Math.floor((1 - player.experienceProgress) * ExperienceUtil.getXpNeededForNextLevel(player.experienceLevel)), 0, xpToAdd);
 
@@ -155,7 +156,7 @@ public class XPObeliskBlockEntity extends MachineBlockEntity {
         cappedVolume = cappedVolume - cappedVolume % ExperienceUtil.EXP_TO_FLUID;
 
         // Determine the fluid to fill with
-        Fluid fillFluid = EIOFluids.XP_JUICE.getSource();
+        Fluid fillFluid = (Fluid) EIOFluids.XP_JUICE.getSource();
         var currentFluid = TANK.getFluid(this);
 
         if (!currentFluid.isEmpty() && !currentFluid.getFluid().isSame(fillFluid)) {
@@ -163,12 +164,12 @@ public class XPObeliskBlockEntity extends MachineBlockEntity {
         }
 
         // Add the fluid
-        int filled = TANK.fill(this, new FluidStack(fillFluid, cappedVolume), IFluidHandler.FluidAction.EXECUTE);
+        long filled = TANK.fill(this, new FluidStack(fillFluid, cappedVolume), IFluidHandler.FluidAction.EXECUTE);
 
         // Remove the XP from the player
         // Workaround some floating point problems when adding all the exp at once.
         // If we add it all at once, the experienceProgress gets messed up and then the next extract is wonky.
-        int xpToRemove = filled / ExperienceUtil.EXP_TO_FLUID;
+        int xpToRemove = (int) (filled / ExperienceUtil.EXP_TO_FLUID);
         while (xpToRemove > 0) {
             int xp = Mth.clamp((int)Math.floor(player.experienceProgress * ExperienceUtil.getXpNeededForNextLevel(player.experienceLevel)), 0, xpToRemove);
 

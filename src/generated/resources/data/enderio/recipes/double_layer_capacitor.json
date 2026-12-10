@@ -6,10 +6,10 @@
       "item": "enderio:basic_capacitor"
     },
     "D": {
-      "tag": "forge:dusts/coal"
+      "tag": "c:coal_dusts"
     },
     "I": {
-      "tag": "forge:ingots/energetic_alloy"
+      "tag": "c:energetic_alloy_ingots"
     }
   },
   "pattern": [

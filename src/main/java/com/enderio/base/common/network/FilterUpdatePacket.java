@@ -1,12 +1,13 @@
 package com.enderio.base.common.network;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.base.common.init.EIOCapabilities;
 import com.enderio.core.common.capability.IFilterCapability;
 import com.enderio.core.common.network.Packet;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import com.enderio.core.common.network.NetworkDirection;
+import com.enderio.core.common.network.NetworkEvent;
 
 import java.util.Optional;
 
@@ -24,7 +25,7 @@ public record FilterUpdatePacket(boolean nbt, boolean inverted) implements Packe
     @Override
     public void handle(NetworkEvent.Context context) {
         ItemStack mainHandItem = context.getSender().getMainHandItem();
-        mainHandItem.getCapability(EIOCapabilities.FILTER)
+        Capabilities.get(mainHandItem, EIOCapabilities.FILTER)
             .ifPresent(filter -> {
                 if (filter instanceof IFilterCapability<?> capability) {
                     capability.setNbt(nbt);

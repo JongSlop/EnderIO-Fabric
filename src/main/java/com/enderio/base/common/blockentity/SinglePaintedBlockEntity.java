@@ -1,5 +1,8 @@
 package com.enderio.base.common.blockentity;
 
+import com.enderio.core.common.model.ModelDataBlockEntity;
+import io.github.fabricators_of_create.porting_lib.block.CustomDataPacketHandlingBlockEntity;
+import io.github.fabricators_of_create.porting_lib.block.CustomUpdateTagHandlingBlockEntity;
 import com.enderio.base.EIONBTKeys;
 import com.enderio.base.common.util.PaintUtils;
 import net.minecraft.core.BlockPos;
@@ -10,14 +13,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.client.model.data.ModelProperty;
-import net.minecraftforge.registries.ForgeRegistries;
+import com.enderio.core.common.model.ModelData;
+import com.enderio.core.common.model.ModelProperty;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-public class SinglePaintedBlockEntity extends BlockEntity implements IPaintableBlockEntity {
+public class SinglePaintedBlockEntity extends BlockEntity implements IPaintableBlockEntity, ModelDataBlockEntity, CustomDataPacketHandlingBlockEntity, CustomUpdateTagHandlingBlockEntity {
 
     @Nullable
     private Block paint;
@@ -96,7 +99,7 @@ public class SinglePaintedBlockEntity extends BlockEntity implements IPaintableB
 
     protected void writePaint(CompoundTag tag) {
         if (paint != null) {
-            tag.putString(EIONBTKeys.PAINT, Objects.requireNonNull(ForgeRegistries.BLOCKS.getKey(paint)).toString());
+            tag.putString(EIONBTKeys.PAINT, Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(paint)).toString());
         }
     }
 }

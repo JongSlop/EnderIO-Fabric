@@ -1,5 +1,6 @@
 package com.enderio.base.common.block.painted;
 
+import com.enderio.core.common.block.PickableBlock;
 import com.enderio.base.common.init.EIOBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
 
-public class PaintedTrapDoorBlock extends TrapDoorBlock implements EntityBlock, IPaintedBlock {
+public class PaintedTrapDoorBlock extends TrapDoorBlock implements EntityBlock, IPaintedBlock, PickableBlock {
 
     public PaintedTrapDoorBlock(Properties properties) {
         super(properties, BlockSetType.OAK);

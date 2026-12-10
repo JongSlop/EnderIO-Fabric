@@ -9,10 +9,10 @@
       "tag": "enderio:clear_glass"
     },
     "G": {
-      "tag": "forge:gears/iron"
+      "tag": "c:iron_gears"
     },
     "I": {
-      "tag": "forge:ingots/copper_alloy"
+      "tag": "c:copper_alloy_ingots"
     },
     "V": {
       "item": "enderio:void_chassis"

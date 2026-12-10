@@ -1,5 +1,6 @@
 package com.enderio.machines.common.blockentity;
 
+import com.enderio.core.common.util.FuelUtil;
 import com.enderio.api.UseOnly;
 import com.enderio.api.io.energy.EnergyIOMode;
 import com.enderio.core.common.network.slot.FloatNetworkDataSlot;
@@ -20,10 +21,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
-import net.minecraftforge.fml.LogicalSide;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.transfer.IEnergyStorage;
+import com.enderio.api.LogicalSide;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
@@ -66,7 +66,7 @@ public class PrimitiveAlloySmelterBlockEntity extends AlloySmelterBlockEntity {
     @Override
     public MachineInventoryLayout createInventoryLayout() {
         return MachineInventoryLayout.builder()
-            .inputSlot((s, i) -> ForgeHooks.getBurnTime(i, RecipeType.SMELTING) > 0)
+            .inputSlot((s, i) -> FuelUtil.getBurnTime(i) > 0)
             .slotAccess(FUEL)
             .inputSlot(3, this::acceptSlotInput)
             .slotAccess(INPUTS)
@@ -101,7 +101,7 @@ public class PrimitiveAlloySmelterBlockEntity extends AlloySmelterBlockEntity {
             ItemStack fuel = FUEL.getItemStack(this);
             if (!fuel.isEmpty()) {
                 // Get the burn time.
-                int burningTime = ForgeHooks.getBurnTime(fuel, RecipeType.SMELTING);
+                int burningTime = FuelUtil.getBurnTime(fuel);
 
                 // If this item can burn, burn it.
                 if (burningTime > 0) {
@@ -109,8 +109,8 @@ public class PrimitiveAlloySmelterBlockEntity extends AlloySmelterBlockEntity {
                     burnDuration = burnTime;
 
                     // Remove the fuel
-                    if (fuel.hasCraftingRemainingItem()) {
-                        FUEL.setStackInSlot(this, fuel.getCraftingRemainingItem());
+                    if (!fuel.getRecipeRemainder().isEmpty()) {
+                        FUEL.setStackInSlot(this, fuel.getRecipeRemainder());
                     } else {
                         fuel.shrink(1);
                     }

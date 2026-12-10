@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "A": {
-      "tag": "forge:ingots/copper_alloy"
+      "tag": "c:copper_alloy_ingots"
     },
     "C": {
-      "tag": "forge:gems/vibrant_crystal"
+      "tag": "c:vibrant_crystal_gems"
     },
     "O": {
       "item": "enderio:octadic_capacitor"

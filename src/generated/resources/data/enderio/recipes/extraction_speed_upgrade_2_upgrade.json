@@ -6,10 +6,10 @@
       "item": "enderio:extraction_speed_upgrade_2"
     },
     {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     },
     {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     }
   ],
   "result": {

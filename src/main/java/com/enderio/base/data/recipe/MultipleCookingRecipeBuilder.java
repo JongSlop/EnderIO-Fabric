@@ -17,7 +17,7 @@ import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
@@ -150,7 +150,7 @@ public class MultipleCookingRecipeBuilder implements RecipeBuilder {
             pJson.add("ingredient", this.ingredient.toJson());
 
             JsonObject resultObj = new JsonObject();
-            resultObj.addProperty("item", ForgeRegistries.ITEMS.getKey(this.result.getItem()).toString());
+            resultObj.addProperty("item", BuiltInRegistries.ITEM.getKey(this.result.getItem()).toString());
             resultObj.addProperty("count", this.result.getCount());
             // TODO: This could support NBT but we likely won't use it.
 

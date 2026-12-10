@@ -1,5 +1,7 @@
 package com.enderio.machines.common.blockentity;
 
+import net.minecraft.world.level.material.Fluid;
+import com.enderio.core.common.network.slot.LongNetworkDataSlot;
 import com.enderio.api.UseOnly;
 import com.enderio.api.capacitor.CapacitorModifier;
 import com.enderio.api.capacitor.QuadraticScalable;
@@ -34,9 +36,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fml.LogicalSide;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidHandler;
+import com.enderio.api.LogicalSide;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -64,12 +66,12 @@ public class SoulBinderBlockEntity extends PoweredMachineBlockEntity {
         super(EnergyIOMode.Input, CAPACITY, USAGE, type, worldPosition, blockState);
 
         // Sync fluid amount to client.
-        addDataSlot(new IntegerNetworkDataSlot(() -> TANK.getFluidAmount(this), i -> TANK.setFluid(this, new FluidStack(EIOFluids.XP_JUICE.get(), i))
+        addDataSlot(new LongNetworkDataSlot(() -> TANK.getFluidAmount(this), i -> TANK.setFluid(this, new FluidStack(EIOFluids.XP_JUICE.get(), i))
         ));
 
         // Create the crafting task host
         craftingTaskHost = new CraftingMachineTaskHost<>(this, this::hasEnergy, MachineRecipes.SOUL_BINDING.type().get(),
-            new SoulBindingRecipe.Container(getInventoryNN(), () -> TANK.getFluidAmount(this)), this::createTask);
+            new SoulBindingRecipe.Container(getInventoryNN(), () -> (int) Math.min(Integer.MAX_VALUE, TANK.getFluidAmount(this))), this::createTask);
     }
 
     @Override
@@ -155,7 +157,7 @@ public class SoulBinderBlockEntity extends PoweredMachineBlockEntity {
             }
 
             @Override
-            public int fill(FluidStack resource, FluidAction action) {
+            public long fill(FluidStack resource, FluidAction action) {
                 // Convert into XP Juice
                 if (TANK.isFluidValid(this, resource)) {
                     var currentFluid = TANK.getFluid(this).getFluid();

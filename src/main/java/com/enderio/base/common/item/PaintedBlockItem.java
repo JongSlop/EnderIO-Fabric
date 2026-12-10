@@ -16,9 +16,4 @@ public class PaintedBlockItem extends BlockItem {
         super(pBlock, pProperties);
     }
 
-    @Override
-    protected SoundEvent getPlaceSound(BlockState state, Level level, BlockPos pos, Player player) {
-        return PaintUtils.getPlaceSound(state, level, pos, player, PaintedBlockItem.class)
-            .orElseGet(() -> super.getPlaceSound(state, level, pos, player));
-    }
 }

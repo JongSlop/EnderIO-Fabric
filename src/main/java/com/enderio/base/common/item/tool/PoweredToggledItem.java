@@ -1,5 +1,7 @@
 package com.enderio.base.common.item.tool;
 
+import io.github.fabricators_of_create.porting_lib.item.ReequipAnimationItem;
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.IMultiCapabilityItem;
 import com.enderio.api.capability.MultiCapabilityProvider;
 import com.enderio.base.common.capability.EnergyStorageItemStack;
@@ -21,13 +23,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public abstract class PoweredToggledItem extends Item implements IMultiCapabilityItem, IAdvancedTooltipProvider, ITabVariants {
+public abstract class PoweredToggledItem extends Item implements IMultiCapabilityItem, IAdvancedTooltipProvider, ITabVariants, ReequipAnimationItem {
 
     public PoweredToggledItem(Properties pProperties) {
         super(pProperties.stacksTo(1));
@@ -108,14 +110,14 @@ public abstract class PoweredToggledItem extends Item implements IMultiCapabilit
     @Override
     public MultiCapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt, MultiCapabilityProvider provider) {
         provider.add(EIOCapabilities.TOGGLED, LazyOptional.of(() -> new Toggled(stack)));
-        provider.add(ForgeCapabilities.ENERGY, LazyOptional.of(() -> new EnergyStorageItemStack(stack, getMaxEnergy())));
+        provider.add(TransferCapabilities.ENERGY, LazyOptional.of(() -> new EnergyStorageItemStack(stack, getMaxEnergy())));
         return provider;
     }
 
     @Override
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         if (slotChanged) {
-            return super.shouldCauseReequipAnimation(oldStack, newStack, true);
+            return ReequipAnimationItem.super.shouldCauseReequipAnimation(oldStack, newStack, true);
         }
         return oldStack.getItem() != newStack.getItem() || Toggled.isEnabled(oldStack) != Toggled.isEnabled(newStack);
     }
@@ -127,8 +129,7 @@ public abstract class PoweredToggledItem extends Item implements IMultiCapabilit
 
     @Override
     public int getBarWidth(ItemStack pStack) {
-        return pStack
-            .getCapability(ForgeCapabilities.ENERGY)
+        return Capabilities.get(pStack, TransferCapabilities.ENERGY)
             .map(energyStorage -> Math.round(energyStorage.getEnergyStored() * 13.0F / energyStorage.getMaxEnergyStored()))
             .orElse(0);
     }

@@ -1,5 +1,6 @@
 package com.enderio.machines.common.blockentity;
 
+import com.enderio.api.transfer.FluidUnits;
 import com.enderio.api.capacitor.CapacitorModifier;
 import com.enderio.api.capacitor.QuadraticScalable;
 import com.enderio.api.io.IIOConfig;
@@ -28,9 +29,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidType;
+import com.enderio.api.transfer.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -41,7 +42,7 @@ public class DrainBlockEntity extends PoweredMachineBlockEntity {
     private static final QuadraticScalable ENERGY_CAPACITY = new QuadraticScalable(CapacitorModifier.ENERGY_CAPACITY, MachinesConfig.COMMON.ENERGY.DRAIN_CAPACITY);
     private static final QuadraticScalable ENERGY_USAGE = new QuadraticScalable(CapacitorModifier.ENERGY_USE, MachinesConfig.COMMON.ENERGY.DRAIN_USAGE);
     private static final TankAccess TANK = new TankAccess();
-    private static final int CAPACITY = 3 * FluidType.BUCKET_VOLUME;
+    private static final long CAPACITY = 3 * FluidUnits.BUCKET;
     private static final int ENERGY_PER_BUCKET = 1_500;
     private List<BlockPos> positions;
     private int currentIndex = 0;
@@ -110,7 +111,7 @@ public class DrainBlockEntity extends PoweredMachineBlockEntity {
         }
         updateMachineState(MachineState.NO_SOURCE, false);
         type = fluidState.getType();
-        return TANK.fill(this, new FluidStack(type, FluidType.BUCKET_VOLUME), IFluidHandler.FluidAction.SIMULATE) == FluidType.BUCKET_VOLUME;
+        return TANK.fill(this, new FluidStack(type, FluidUnits.BUCKET), IFluidHandler.FluidAction.SIMULATE) == FluidUnits.BUCKET;
     }
 
     public void drainFluids() {
@@ -146,10 +147,10 @@ public class DrainBlockEntity extends PoweredMachineBlockEntity {
 
             //Fluid found, try to consume it
             fluidFound = true;
-            if (TANK.fill(this, new FluidStack(fluidState.getType(), FluidType.BUCKET_VOLUME), IFluidHandler.FluidAction.SIMULATE) == FluidType.BUCKET_VOLUME) {
+            if (TANK.fill(this, new FluidStack(fluidState.getType(), FluidUnits.BUCKET), IFluidHandler.FluidAction.SIMULATE) == FluidUnits.BUCKET) {
                 if (consumed >= ENERGY_PER_BUCKET) {
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                    TANK.fill(this, new FluidStack(fluidState.getType(), FluidType.BUCKET_VOLUME), IFluidHandler.FluidAction.EXECUTE);
+                    TANK.fill(this, new FluidStack(fluidState.getType(), FluidUnits.BUCKET), IFluidHandler.FluidAction.EXECUTE);
                     consumed -= ENERGY_PER_BUCKET;
                     currentIndex++;
                 } else {

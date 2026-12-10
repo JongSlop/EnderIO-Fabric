@@ -3,7 +3,7 @@ package com.enderio.core.common.network.slot;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.common.util.INBTSerializable;
+import io.github.fabricators_of_create.porting_lib.core.util.INBTSerializable;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;

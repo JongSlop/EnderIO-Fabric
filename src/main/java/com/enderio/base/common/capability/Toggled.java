@@ -1,5 +1,6 @@
 package com.enderio.base.common.capability;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.IToggled;
 import com.enderio.base.EIONBTKeys;
 import com.enderio.base.common.init.EIOCapabilities;
@@ -15,15 +16,15 @@ public class Toggled implements IToggled {
     }
 
     public static boolean isEnabled(ItemStack itemStack) {
-        return itemStack.getCapability(EIOCapabilities.TOGGLED).map(IToggled::isEnabled).orElse(false);
+        return Capabilities.get(itemStack, EIOCapabilities.TOGGLED).map(IToggled::isEnabled).orElse(false);
     }
 
     public static void toggleEnabled(ItemStack itemStack) {
-        itemStack.getCapability(EIOCapabilities.TOGGLED).ifPresent(IToggled::toggle);
+        Capabilities.get(itemStack, EIOCapabilities.TOGGLED).ifPresent(IToggled::toggle);
     }
 
     public static void setEnabled(ItemStack itemStack, boolean enabled) {
-        itemStack.getCapability(EIOCapabilities.TOGGLED).ifPresent( iToggled -> iToggled.setEnabled(enabled));
+        Capabilities.get(itemStack, EIOCapabilities.TOGGLED).ifPresent( iToggled -> iToggled.setEnabled(enabled));
     }
 
     @Override

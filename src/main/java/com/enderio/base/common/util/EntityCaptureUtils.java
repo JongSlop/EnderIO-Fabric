@@ -10,8 +10,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -29,7 +29,7 @@ public class EntityCaptureUtils {
         if (capturableEntities == null) {
             //noinspection unchecked
             var livingEntities = ImmutableList.copyOf(
-                ForgeRegistries.ENTITY_TYPES.getValues().stream()
+                BuiltInRegistries.ENTITY_TYPE.stream()
                     .filter(DefaultAttributes::hasSupplier)
                     .map(entityType -> (EntityType<? extends LivingEntity>) entityType)
                     .collect(Collectors.toList()));
@@ -37,7 +37,7 @@ public class EntityCaptureUtils {
             List<ResourceLocation> entities = new ArrayList<>();
             for (EntityType<? extends LivingEntity> type : livingEntities) {
                 if (getCapturableStatus(type, null) == CapturableStatus.CAPTURABLE) {
-                    ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(type);
+                    ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
                     if (key != null && !key.equals(DRAGON)) {
                         entities.add(key);
                     }

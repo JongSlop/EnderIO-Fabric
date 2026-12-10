@@ -1,5 +1,6 @@
 package com.enderio.conduits.common.menu;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.filter.ResourceFilter;
 import com.enderio.api.misc.ColorControl;
 import com.enderio.base.common.init.EIOCapabilities;
@@ -16,7 +17,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 import org.jetbrains.annotations.Nullable;
 
 public class RedstoneDoubleChannelFilterMenu extends AbstractContainerMenu {
@@ -29,7 +30,7 @@ public class RedstoneDoubleChannelFilterMenu extends AbstractContainerMenu {
         super(pMenuType, pContainerId);
         this.stack = pStack;
 
-        LazyOptional<ResourceFilter> resourceFilter = stack.getCapability(EIOCapabilities.FILTER);
+        LazyOptional<ResourceFilter> resourceFilter = Capabilities.get(stack, EIOCapabilities.FILTER);
 
         filter = resourceFilter.map(filter -> {
             if (filter instanceof RedstoneInsertFilter cap) {

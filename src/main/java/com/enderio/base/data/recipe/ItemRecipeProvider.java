@@ -13,18 +13,24 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.common.Tags;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 
 import java.util.function.Consumer;
 
 public class ItemRecipeProvider extends RecipeProvider {
+
+    // Fabric datagen rejects two providers with the same name.
+    @Override
+    public String getName() {
+        return "Recipes: " + getClass().getName();
+    }
 
     public ItemRecipeProvider(PackOutput packOutput) {
         super(packOutput);
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> recipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> recipeConsumer) {
         addTools(recipeConsumer);
         addGliders(recipeConsumer);
     }

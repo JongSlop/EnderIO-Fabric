@@ -15,12 +15,18 @@ import net.minecraft.world.item.Items;
 import java.util.function.Consumer;
 
 public class RedstoneFilterRecipes extends RecipeProvider {
+
+    // Fabric datagen rejects two providers with the same name.
+    @Override
+    public String getName() {
+        return "Recipes: " + getClass().getName();
+    }
     public RedstoneFilterRecipes(PackOutput output) {
         super(output);
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> consumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> consumer) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ConduitItems.NOT_FILTER)
             .define('T', Items.REDSTONE_TORCH)
             .define('B', EIOItems.REDSTONE_FILTER_BASE)

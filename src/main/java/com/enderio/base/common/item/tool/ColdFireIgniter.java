@@ -1,5 +1,8 @@
 package com.enderio.base.common.item.tool;
 
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.transfer.FluidUnits;
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.IMultiCapabilityItem;
 import com.enderio.api.capability.MultiCapabilityProvider;
 import com.enderio.base.common.capability.AcceptingFluidItemHandler;
@@ -26,10 +29,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidHandler;
+import com.enderio.api.transfer.IFluidHandlerItem;
 import org.apache.logging.log4j.LogManager;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,8 +51,8 @@ public class ColdFireIgniter extends Item implements IMultiCapabilityItem, ITabV
         Optional<IFluidHandlerItem> fluidCap = getTankCap(itemstack);
         if (fluidCap.isPresent()) {
             IFluidHandlerItem cap = fluidCap.get();
-            if (cap.drain(10, IFluidHandler.FluidAction.SIMULATE).getAmount() == 10) {
-                cap.drain(10, IFluidHandler.FluidAction.EXECUTE);
+            if (cap.drain(FluidUnits.fromMb(10), IFluidHandler.FluidAction.SIMULATE).getAmount() == FluidUnits.fromMb(10)) {
+                cap.drain(FluidUnits.fromMb(10), IFluidHandler.FluidAction.EXECUTE);
                 Player player = context.getPlayer();
                 Level level = context.getLevel();
                 BlockPos blockpos = context.getClickedPos().relative(context.getClickedFace());
@@ -123,13 +126,12 @@ public class ColdFireIgniter extends Item implements IMultiCapabilityItem, ITabV
     @Nullable
     @Override
     public MultiCapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt, MultiCapabilityProvider provider) {
-        provider.add(ForgeCapabilities.FLUID_HANDLER_ITEM,
-            new AcceptingFluidItemHandler(stack, 1000, EIOTags.Fluids.COLD_FIRE_IGNITER_FUEL)
-                .getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM));
+        provider.add(TransferCapabilities.FLUID_HANDLER_ITEM,
+            LazyOptional.of(() -> new AcceptingFluidItemHandler(stack, FluidUnits.fromMb(1000), EIOTags.Fluids.COLD_FIRE_IGNITER_FUEL)));
         return provider;
     }
 
     private Optional<IFluidHandlerItem> getTankCap(ItemStack stack) {
-        return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+        return Capabilities.get(stack, TransferCapabilities.FLUID_HANDLER_ITEM).resolve();
     }
 }

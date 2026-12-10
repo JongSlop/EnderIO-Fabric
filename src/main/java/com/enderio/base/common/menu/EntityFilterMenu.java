@@ -1,5 +1,6 @@
 package com.enderio.base.common.menu;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.StoredEntityData;
 import com.enderio.api.filter.ResourceFilter;
 import com.enderio.base.common.init.EIOCapabilities;
@@ -16,7 +17,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -30,7 +31,7 @@ public class EntityFilterMenu extends AbstractContainerMenu {
         super(pMenuType, pContainerId);
         this.stack = stack;
 
-        LazyOptional<ResourceFilter> resourceFilter = stack.getCapability(EIOCapabilities.FILTER);
+        LazyOptional<ResourceFilter> resourceFilter = Capabilities.get(stack, EIOCapabilities.FILTER);
 
         capability = resourceFilter.map(filter -> {
             if (filter instanceof EntityFilterCapability cap) {

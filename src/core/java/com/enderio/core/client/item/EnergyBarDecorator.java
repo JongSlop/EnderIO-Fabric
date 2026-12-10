@@ -1,11 +1,12 @@
 package com.enderio.core.client.item;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.core.common.util.EnergyUtil;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.IItemDecorator;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import io.github.fabricators_of_create.porting_lib.item.api.client.IItemDecorator;
+import com.enderio.api.transfer.TransferCapabilities;
 
 public class EnergyBarDecorator implements IItemDecorator {
     public static final EnergyBarDecorator INSTANCE = new EnergyBarDecorator();
@@ -21,8 +22,7 @@ public class EnergyBarDecorator implements IItemDecorator {
         }
 
         // Determine fill ratio
-        float fillRatio = stack
-            .getCapability(ForgeCapabilities.ENERGY)
+        float fillRatio = Capabilities.get(stack, TransferCapabilities.ENERGY)
             .map(energyStorage -> 1.0f - (float) energyStorage.getEnergyStored() / (float) energyStorage.getMaxEnergyStored())
             .orElse(0f);
 

@@ -1,5 +1,7 @@
 package com.enderio.machines.common.blockentity;
 
+import net.minecraft.world.level.material.Fluid;
+import com.enderio.core.common.network.slot.LongNetworkDataSlot;
 import com.enderio.base.common.init.EIOFluids;
 import com.enderio.core.common.network.slot.IntegerNetworkDataSlot;
 import com.enderio.machines.common.blockentity.base.VacuumMachineBlockEntity;
@@ -16,8 +18,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidHandler.FluidAction;
 import org.jetbrains.annotations.Nullable;
 
 import static com.enderio.base.common.util.ExperienceUtil.EXP_TO_FLUID;
@@ -29,7 +31,7 @@ public class XPVacuumBlockEntity extends VacuumMachineBlockEntity<ExperienceOrb>
         super(pType, pWorldPosition, pBlockState, ExperienceOrb.class);
 
         // Sync fluid level.
-        addDataSlot(new IntegerNetworkDataSlot(() -> TANK.getFluidAmount(this), i -> TANK.setFluid(this, new FluidStack(EIOFluids.XP_JUICE.getSource(), i))
+        addDataSlot(new LongNetworkDataSlot(() -> TANK.getFluidAmount(this), i -> TANK.setFluid(this, new FluidStack((Fluid) EIOFluids.XP_JUICE.getSource(), i))
         ));
     }
 
@@ -46,11 +48,11 @@ public class XPVacuumBlockEntity extends VacuumMachineBlockEntity<ExperienceOrb>
 
     @Override
     public void handleEntity(ExperienceOrb xpe) {
-        int filled = TANK.fill(this, new FluidStack(EIOFluids.XP_JUICE.getSource(), xpe.getValue() * EXP_TO_FLUID), FluidAction.EXECUTE);
+        long filled = TANK.fill(this, new FluidStack((Fluid) EIOFluids.XP_JUICE.getSource(), xpe.getValue() * EXP_TO_FLUID), FluidAction.EXECUTE);
         if (filled == xpe.getValue() * EXP_TO_FLUID) {
             xpe.discard();
         } else {
-            xpe.value -= filled / ((float) EXP_TO_FLUID);
+            xpe.value -= (int) (filled / EXP_TO_FLUID);
         }
     }
 

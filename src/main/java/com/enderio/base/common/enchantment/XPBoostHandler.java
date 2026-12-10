@@ -2,7 +2,18 @@ package com.enderio.base.common.enchantment;
 
 import com.enderio.base.common.init.EIOEnchantments;
 import com.google.common.base.Throwables;
+import io.github.fabricators_of_create.porting_lib.block.CustomExpBlock;
+import io.github.fabricators_of_create.porting_lib.entity.events.LivingEntityEvents;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.RedStoneOreBlock;
+import net.minecraft.world.level.block.SculkCatalystBlock;
+import net.minecraft.world.level.block.SculkSensorBlock;
+import net.minecraft.world.level.block.SculkShriekerBlock;
+import net.minecraft.world.level.block.SpawnerBlock;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -17,64 +28,82 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
-@EventBusSubscriber
 public class XPBoostHandler {
     private static final String NBT_KEY = "EnderIOXpBoostLevel";
 
-    @SubscribeEvent
-    public static void handleExperienceDropEvent(LivingExperienceDropEvent event) {
-        if (event.getAttackingPlayer() != null) {
-            DamageSource lastDamageSource = event.getEntity().getLastDamageSource();
+    public static void register() {
+        LivingEntityEvents.EXPERIENCE_DROP.register(XPBoostHandler::handleExperienceDrop);
+        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> handleArrowFire(entity));
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> handleBlockBreak(level, player, pos, state));
+    }
+
+    private static int handleExperienceDrop(int droppedExperience, @Nullable Player attackingPlayer, LivingEntity entity) {
+        if (attackingPlayer != null) {
+            DamageSource lastDamageSource = entity.getLastDamageSource();
 
             int xpBoost = 0;
             if (lastDamageSource != null && lastDamageSource.getDirectEntity() instanceof Arrow arrow) {
-                CompoundTag tag = arrow.getPersistentData();
+                CompoundTag tag = arrow.getCustomData();
                 if (tag.contains(NBT_KEY) && tag.getInt(NBT_KEY) >= 0) {
                     int level = tag.getInt(NBT_KEY);
 
                     // This makes the safe assumption that the attacking player is the one who dealt the last bow shot.
-                    xpBoost = getXPBoost(event.getEntity(), level);
+                    xpBoost = getXPBoost(entity, level);
                 }
             } else {
-                xpBoost = getXPBoost(event.getEntity(), event.getAttackingPlayer());
+                xpBoost = getXPBoost(entity, attackingPlayer);
             }
 
             if (xpBoost > 0) {
-                event.setDroppedExperience(event.getDroppedExperience() + xpBoost);
+                return droppedExperience + xpBoost;
             }
         }
+        return droppedExperience;
     }
 
-    @SubscribeEvent
-    public static void handleArrowFire(EntityJoinLevelEvent event) {
-        if (event.getEntity() instanceof Arrow arrow && arrow.getOwner() != null) {
-            arrow.getPersistentData().putInt(NBT_KEY, getXPBoostLevel(arrow.getOwner()));
+    private static void handleArrowFire(Entity entity) {
+        if (entity instanceof Arrow arrow && arrow.getOwner() != null && !arrow.getCustomData().contains(NBT_KEY)) {
+            arrow.getCustomData().putInt(NBT_KEY, getXPBoostLevel(arrow.getOwner()));
         }
     }
 
-    @SubscribeEvent
-    public static void handleBlockBreak(BlockEvent.BreakEvent event) {
-        int boostLevel = getXPBoostLevel(event.getPlayer());
+    private static void handleBlockBreak(Level level, Player player, BlockPos pos, BlockState state) {
+        int boostLevel = getXPBoostLevel(player);
 
         if (boostLevel >= 0) {
-            BlockState state = event.getState();
-            Level level = (Level) event.getLevel();
-            BlockPos pos = event.getPos();
-            final int fortune = event.getPlayer().getMainHandItem().getEnchantmentLevel(Enchantments.BLOCK_FORTUNE);
-            final int xp = state.getBlock().getExpDrop(state, level, RandomSource.create(), pos, fortune, 0);
+            final int fortune = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, player.getMainHandItem());
+            final int xp = getExpDrop(state, level, RandomSource.create(), pos, fortune);
             if (xp > 0) {
                 level.addFreshEntity(new ExperienceOrb(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, getXPBoost(xp, boostLevel)));
             }
         }
+    }
+
+    /**
+     * The experience a block drops when mined without silk touch (Forge had this on every block).
+     */
+    private static int getExpDrop(BlockState state, Level level, RandomSource random, BlockPos pos, int fortune) {
+        if (state.getBlock() instanceof CustomExpBlock custom) {
+            return custom.getExpDrop(state, level, random, pos, fortune, 0);
+        }
+        if (state.getBlock() instanceof DropExperienceBlock dropExperience) {
+            return dropExperience.xpRange.sample(random);
+        }
+        if (state.getBlock() instanceof RedStoneOreBlock) {
+            return 1 + random.nextInt(5);
+        }
+        if (state.getBlock() instanceof SpawnerBlock) {
+            return 15 + random.nextInt(15) + random.nextInt(15);
+        }
+        if (state.getBlock() instanceof SculkSensorBlock || state.getBlock() instanceof SculkCatalystBlock || state.getBlock() instanceof SculkShriekerBlock) {
+            return 5;
+        }
+        return 0;
     }
 
     private static int getXPBoost(LivingEntity killed, Player player) {

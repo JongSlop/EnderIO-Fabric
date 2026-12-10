@@ -22,8 +22,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.EntityTeleportEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
@@ -284,11 +282,7 @@ public class TravelHandler {
     }
 
     private static Optional<Vec3> teleportEvent(Player player, Vec3 target) {
-        EntityTeleportEvent event = new EntityTeleportEvent(player, target.x(), target.y(), target.z());
-        if (MinecraftForge.EVENT_BUS.post(event)) {
-            return Optional.empty();
-        }
-
-        return Optional.of(new Vec3(event.getTargetX(), event.getTargetY(), event.getTargetZ()));
+        // Forge let other mods veto or redirect this through EntityTeleportEvent; Fabric has no common equivalent.
+        return Optional.of(target);
     }
 }

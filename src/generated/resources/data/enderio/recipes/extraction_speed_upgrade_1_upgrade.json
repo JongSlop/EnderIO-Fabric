@@ -6,10 +6,10 @@
       "item": "enderio:extraction_speed_upgrade_1"
     },
     {
-      "tag": "forge:ingots/conductive_alloy"
+      "tag": "c:conductive_alloy_ingots"
     },
     {
-      "tag": "forge:ingots/conductive_alloy"
+      "tag": "c:conductive_alloy_ingots"
     }
   ],
   "result": {

@@ -13,12 +13,8 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.conditions.ICondition;
 import org.slf4j.Logger;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -34,10 +30,6 @@ import java.util.function.BiFunction;
 public class RecipeManagerMixin {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-
-    @Final
-    @Shadow
-    private ICondition.IContext context;
 
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At("HEAD"))
     private void onRecipeReload(Map<ResourceLocation, JsonElement> recipes, ResourceManager resourceManager, ProfilerFiller profiler, CallbackInfo ci) {
@@ -68,8 +60,9 @@ public class RecipeManagerMixin {
         }
 
         try {
-            if (!recipeJson.isJsonObject() || CraftingHelper.processConditions(recipeJson.getAsJsonObject(), "conditions", this.context)) {
-                var recipe = RecipeManager.fromJson(recipeId, GsonHelper.convertToJsonObject(recipeJson, "top element"), this.context);
+            // Recipes whose fabric:load_conditions failed were already removed by Fabric before apply().
+            {
+                var recipe = RecipeManager.fromJson(recipeId, GsonHelper.convertToJsonObject(recipeJson, "top element"));
 
                 if (recipe != null && recipe instanceof SmeltingRecipe smeltingRecipe) {
                     var convertedRecipe = enderio$convert(recipeId, smeltingRecipe);

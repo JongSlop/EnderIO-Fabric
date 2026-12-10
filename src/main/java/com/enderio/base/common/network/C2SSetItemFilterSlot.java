@@ -4,8 +4,8 @@ import com.enderio.core.common.menu.FilterSlot;
 import com.enderio.core.common.network.Packet;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import com.enderio.core.common.network.NetworkDirection;
+import com.enderio.core.common.network.NetworkEvent;
 
 import java.util.Optional;
 

@@ -29,7 +29,7 @@
     "plinth",
     "book"
   ],
-  "loader": "forge:composite",
+  "loader": "porting_lib:composite",
   "textures": {
     "particle": "enderio:block/dark_steel_pressure_plate"
   }

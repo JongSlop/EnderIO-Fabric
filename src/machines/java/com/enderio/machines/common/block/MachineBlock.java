@@ -1,5 +1,8 @@
 package com.enderio.machines.common.block;
 
+import io.github.fabricators_of_create.porting_lib.block.NeighborChangeListeningBlock;
+import io.github.fabricators_of_create.porting_lib.block.LightEmissiveBlock;
+import io.github.fabricators_of_create.porting_lib.block.ConnectableRedstoneBlock;
 import com.enderio.base.common.tag.EIOTags;
 import com.enderio.core.common.compat.FlywheelCompat;
 import com.enderio.machines.common.blockentity.base.MachineBlockEntity;
@@ -29,11 +32,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.network.NetworkHooks;
+import net.fabricmc.loader.api.FabricLoader;
+import io.github.fabricators_of_create.porting_lib.util.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
-public class MachineBlock extends BaseEntityBlock {
+public class MachineBlock extends BaseEntityBlock implements ConnectableRedstoneBlock, LightEmissiveBlock, NeighborChangeListeningBlock {
     private final BlockEntityEntry<? extends MachineBlockEntity> blockEntityType;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape DEFAULT_SHAPE = Shapes.box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0); // Full block shape
@@ -86,7 +89,6 @@ public class MachineBlock extends BaseEntityBlock {
 
     @Override
     public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
-        super.onNeighborChange(state, level, pos, neighbor);
         updateBlockEntityCache(level, pos);
         if (level.getBlockEntity(pos) instanceof MachineBlockEntity machineBlock) {
             machineBlock.neighborChanged(state, level, pos, neighbor);
@@ -145,27 +147,19 @@ public class MachineBlock extends BaseEntityBlock {
         if (level.getBlockEntity(pos) instanceof MachineBlockEntity machineBlock) {
             return machineBlock.supportsRedstoneControl();
         }
-        return super.canConnectRedstone(state, level, pos, direction);
+        return ConnectableRedstoneBlock.super.canConnectRedstone(state, level, pos, direction);
     }
 
     @Override
     public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
         BlockEntity existingBlockEntity;
 
-        // Using IForgeBlockGetter#getExistingBlockEntity() with Starlight causes chunk-loading deadlocks
-        // Credit: https://github.com/XFactHD/FramedBlocks/blob/1.20/src/main/java/xfacthd/framedblocks/common/util/InternalApiImpl.java#L13-L20
-        if (ModList.get().isLoaded("starlight")) {
-            existingBlockEntity = level.getBlockEntity(pos);
-        } else if (ModList.get().isLoaded("flywheel")) {
-            existingBlockEntity = FlywheelCompat.getExistingBlockEntity(level, pos);
-        } else {
-            existingBlockEntity = level.getExistingBlockEntity(pos);
-        }
+        existingBlockEntity = FlywheelCompat.getExistingBlockEntity(level, pos);
 
         if (existingBlockEntity instanceof MachineBlockEntity machineBlock) {
             return machineBlock.getLightEmission();
         }
-        return super.getLightEmission(state, level, pos);
+        return LightEmissiveBlock.super.getLightEmission(state, level, pos);
     }
 
     @Override

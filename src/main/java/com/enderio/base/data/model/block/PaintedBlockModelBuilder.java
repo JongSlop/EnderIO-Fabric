@@ -4,10 +4,10 @@ import com.enderio.EnderIO;
 import com.google.gson.JsonObject;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.client.model.generators.CustomLoaderBuilder;
-import net.minecraftforge.client.model.generators.ModelBuilder;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.models.generators.CustomLoaderBuilder;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelBuilder;
+import io.github.fabricators_of_create.porting_lib.data.ExistingFileHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -39,7 +39,7 @@ public class PaintedBlockModelBuilder<T extends ModelBuilder<T>> extends CustomL
     @Override
     public JsonObject toJson(JsonObject json) {
         json = super.toJson(json);
-        json.addProperty("reference", Objects.requireNonNull(ForgeRegistries.BLOCKS.getKey(
+        json.addProperty("reference", Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(
             Objects.requireNonNull(referenceBlock, "Reference block was null!")
         ), "Reference block resource location was null!").toString());
         if (itemTextureRotation != null && itemTextureRotation != Direction.NORTH) {

@@ -2,7 +2,7 @@ package com.enderio.api.travel;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.common.util.Lazy;
+import io.github.fabricators_of_create.porting_lib.common.util.Lazy;
 
 import java.util.function.Function;
 import java.util.function.Supplier;

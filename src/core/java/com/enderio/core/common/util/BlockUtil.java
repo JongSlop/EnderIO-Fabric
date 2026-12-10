@@ -1,18 +1,18 @@
 package com.enderio.core.common.util;
 
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.level.BlockEvent;
 
 public final class BlockUtil {
 
     /**
-     * Removes a block as if mined by the player. All events, drops etc are triggered but Item#mineBlock is not called on the provided tool.
+     * Removes a block as if mined by the player. Break events, drops and experience are triggered but Item#mineBlock is
+     * not called on the provided tool.
      * @param level the level containing the block to be removed
      * @param player the player mining the block
      * @param tool the tool being used
@@ -21,18 +21,20 @@ public final class BlockUtil {
      */
     public static boolean removeBlock(Level level, Player player, ItemStack tool, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(level, pos, state, player);
-        MinecraftForge.EVENT_BUS.post(event);
-        if (event.isCanceled()) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, blockEntity)) {
+            PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(level, player, pos, state, blockEntity);
             return false;
         }
-        boolean removed = state.onDestroyedByPlayer(level, pos, player, true, level.getFluidState(pos));
+
+        // Same order as ServerPlayerGameMode#destroyBlock.
+        state.getBlock().playerWillDestroy(level, pos, state, player);
+        boolean removed = level.removeBlock(pos, false);
         if (removed) {
             state.getBlock().destroy(level, pos, state);
-            state.getBlock().playerDestroy(level, player, pos, state, null, tool);
-            if (level instanceof ServerLevel serverLevel) {
-                state.getBlock().popExperience(serverLevel, pos, event.getExpToDrop());
-            }
+            // Drops the items and, through spawnAfterBreak, the experience.
+            state.getBlock().playerDestroy(level, player, pos, state, blockEntity, tool);
+            PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(level, player, pos, state, blockEntity);
         }
         return removed;
     }

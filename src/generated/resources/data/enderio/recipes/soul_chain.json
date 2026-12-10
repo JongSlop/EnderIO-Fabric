@@ -3,13 +3,13 @@
   "category": "building",
   "key": {
     "I": {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     },
     "N": {
-      "tag": "forge:nuggets/soularium"
+      "tag": "c:soularium_nuggets"
     },
     "Q": {
-      "tag": "forge:dusts/quartz"
+      "tag": "c:quartz_dusts"
     }
   },
   "pattern": [

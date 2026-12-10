@@ -33,8 +33,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
-import net.minecraftforge.registries.ForgeRegistries;
+import com.enderio.core.common.transfer.RecipeWrapper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -155,7 +155,7 @@ public class PaintingMachineBlockEntity extends PoweredMachineBlockEntity {
                     .filter(nbt -> nbt.contains(EIONBTKeys.PAINT, Tag.TAG_STRING))
                     .map(nbt -> nbt.getString(EIONBTKeys.PAINT));
                 if (s.isPresent()) {
-                    Block paint = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(s.get()));
+                    Block paint = BuiltInRegistries.BLOCK.get(new ResourceLocation(s.get()));
                     for (Player player : getLevel().players()) {
                         if (player instanceof ServerPlayer serverPlayer && area.contains(player.getX(), player.getY(), player.getZ())) {
                             PaintingTrigger.PAINTING_TRIGGER.trigger(serverPlayer, paint);

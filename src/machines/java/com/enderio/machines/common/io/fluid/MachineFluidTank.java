@@ -1,36 +1,36 @@
 package com.enderio.machines.common.io.fluid;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.IFluidTank;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidTank;
+import com.enderio.api.transfer.IFluidHandler;
 import org.jetbrains.annotations.NotNull;
 
 public class MachineFluidTank implements IFluidTank {
 
     public static final String Capacity = "Capacity";
 
-    private final int capacity;
+    private final long capacity;
     @NotNull private FluidStack fluid = FluidStack.EMPTY;
     public static final MachineFluidTank EMPTY = new MachineFluidTank(0);
 
-    public MachineFluidTank(int capacity) {
+    public MachineFluidTank(long capacity) {
         this.capacity = capacity;
     }
 
-    public MachineFluidTank(FluidStack stack, int capacity) {
+    public MachineFluidTank(FluidStack stack, long capacity) {
         this(capacity);
         this.fluid = stack.copy();
     }
 
     public static MachineFluidTank from(CompoundTag tag) {
         FluidStack stack = FluidStack.loadFluidStackFromNBT(tag);
-        int capacity = tag.getInt(Capacity);
+        long capacity = tag.getLong(Capacity);
         return new MachineFluidTank(stack, capacity);
     }
 
     @Override
-    public int getCapacity() {
+    public long getCapacity() {
         return capacity;
     }
 
@@ -44,7 +44,7 @@ public class MachineFluidTank implements IFluidTank {
     }
 
     @Override
-    public int getFluidAmount() {
+    public long getFluidAmount() {
         return fluid.getAmount();
     }
 
@@ -57,7 +57,7 @@ public class MachineFluidTank implements IFluidTank {
         return getFluid().isEmpty();
     }
 
-    public int fill(FluidStack resource, IFluidHandler.FluidAction action) {
+    public long fill(FluidStack resource, IFluidHandler.FluidAction action) {
         if (resource.isEmpty())
             return 0;
 
@@ -78,7 +78,7 @@ public class MachineFluidTank implements IFluidTank {
         if (!fluid.isFluidEqual(resource)) {
             return 0;
         }
-        int filled = capacity - fluid.getAmount();
+        long filled = capacity - fluid.getAmount();
 
         if (resource.getAmount() < filled) {
             fluid.grow(resource.getAmount());
@@ -102,8 +102,8 @@ public class MachineFluidTank implements IFluidTank {
 
     @NotNull
     @Override
-    public FluidStack drain(int maxDrain, IFluidHandler.FluidAction action) {
-        int drained = maxDrain;
+    public FluidStack drain(long maxDrain, IFluidHandler.FluidAction action) {
+        long drained = maxDrain;
         if (fluid.getAmount() < drained) {
             drained = fluid.getAmount();
         }
@@ -119,7 +119,7 @@ public class MachineFluidTank implements IFluidTank {
 
     public CompoundTag save(CompoundTag compoundTag) {
         getFluid().writeToNBT(compoundTag);
-        compoundTag.putInt(Capacity, getCapacity());
+        compoundTag.putLong(Capacity, getCapacity());
         return compoundTag;
     }
 

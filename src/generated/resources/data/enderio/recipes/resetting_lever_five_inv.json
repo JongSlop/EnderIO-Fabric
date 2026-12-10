@@ -6,7 +6,7 @@
       "item": "minecraft:lever"
     },
     {
-      "tag": "forge:dusts/redstone"
+      "tag": "c:redstone_dusts"
     },
     {
       "item": "minecraft:redstone_torch"

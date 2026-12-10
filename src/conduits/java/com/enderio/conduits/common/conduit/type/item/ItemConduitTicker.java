@@ -8,10 +8,10 @@ import com.enderio.api.filter.ItemStackFilter;
 import com.enderio.conduits.common.capability.ExtractionSpeedUpgrade;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import com.enderio.api.capability.Capability;
+import com.enderio.api.transfer.TransferCapabilities;
+import com.enderio.api.transfer.IItemHandler;
+import com.enderio.core.common.transfer.ItemHandlerHelper;
 
 import java.util.Comparator;
 import java.util.List;
@@ -119,7 +119,7 @@ public class ItemConduitTicker extends CapabilityAwareConduitTicker<ItemConduitD
 
     @Override
     protected Capability<IItemHandler> getCapability() {
-        return ForgeCapabilities.ITEM_HANDLER;
+        return TransferCapabilities.ITEM_HANDLER;
     }
 
     @Override

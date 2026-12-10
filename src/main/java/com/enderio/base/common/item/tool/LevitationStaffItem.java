@@ -1,5 +1,8 @@
 package com.enderio.base.common.item.tool;
 
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.transfer.FluidUnits;
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.MultiCapabilityProvider;
 import com.enderio.base.common.capability.AcceptingFluidItemHandler;
 import com.enderio.base.common.config.BaseConfig;
@@ -12,10 +15,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidHandler;
+import com.enderio.api.transfer.IFluidHandlerItem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -38,14 +41,14 @@ public class LevitationStaffItem extends PoweredToggledItem {
     @Override
     protected boolean hasCharge(ItemStack pStack) {
         //TODO: Config for consumption amount
-        return getTankCap(pStack).map(handler -> !handler.drain(1, IFluidHandler.FluidAction.SIMULATE).isEmpty()).orElse(false) && super.hasCharge(pStack);
+        return getTankCap(pStack).map(handler -> !handler.drain(FluidUnits.fromMb(1), IFluidHandler.FluidAction.SIMULATE).isEmpty()).orElse(false) && super.hasCharge(pStack);
     }
 
     @Override
     protected void consumeCharge(ItemStack pStack) {
         super.consumeCharge(pStack);
         // TODO: Consumption config
-        getTankCap(pStack).ifPresent(handler -> handler.drain(1, IFluidHandler.FluidAction.EXECUTE));
+        getTankCap(pStack).ifPresent(handler -> handler.drain(FluidUnits.fromMb(1), IFluidHandler.FluidAction.EXECUTE));
     }
 
     @Override
@@ -66,13 +69,12 @@ public class LevitationStaffItem extends PoweredToggledItem {
     @Nullable
     @Override
     public MultiCapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt, MultiCapabilityProvider provider) {
-        provider.add(ForgeCapabilities.FLUID_HANDLER_ITEM,
-            new AcceptingFluidItemHandler(stack, 1000, EIOTags.Fluids.STAFF_OF_LEVITY_FUEL).getCapability(
-                ForgeCapabilities.FLUID_HANDLER_ITEM));
+        provider.add(TransferCapabilities.FLUID_HANDLER_ITEM,
+            LazyOptional.of(() -> new AcceptingFluidItemHandler(stack, FluidUnits.fromMb(1000), EIOTags.Fluids.STAFF_OF_LEVITY_FUEL)));
         return super.initCapabilities(stack, nbt, provider);
     }
 
     private Optional<IFluidHandlerItem> getTankCap(ItemStack stack) {
-        return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+        return Capabilities.get(stack, TransferCapabilities.FLUID_HANDLER_ITEM).resolve();
     }
 }

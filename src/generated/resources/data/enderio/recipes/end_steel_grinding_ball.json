@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "I": {
-      "tag": "forge:ingots/end_steel"
+      "tag": "c:end_steel_ingots"
     }
   },
   "pattern": [

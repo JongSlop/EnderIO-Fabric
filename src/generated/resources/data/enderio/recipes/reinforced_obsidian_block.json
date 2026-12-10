@@ -6,10 +6,10 @@
       "item": "enderio:dark_steel_bars"
     },
     "G": {
-      "tag": "forge:dusts/grains_of_infinity"
+      "tag": "c:grains_of_infinity_dusts"
     },
     "O": {
-      "tag": "forge:obsidian"
+      "tag": "c:obsidian"
     }
   },
   "pattern": [

@@ -1,8 +1,8 @@
 package com.enderio.machines.common.io.fluid;
 
 import com.enderio.machines.common.blockentity.base.MachineBlockEntity;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidHandler;
 
 public class TankAccess {
 
@@ -16,11 +16,11 @@ public class TankAccess {
         return fluidHandler.getTank(index);
     }
 
-    public int getCapacity(MachineBlockEntity machine) {
+    public long getCapacity(MachineBlockEntity machine) {
         return getCapacity(machine.getFluidHandler());
     }
 
-    public int getCapacity(MachineFluidHandler fluidHandler) {
+    public long getCapacity(MachineFluidHandler fluidHandler) {
         return fluidHandler.getTankCapacity(index);
     }
 
@@ -32,11 +32,11 @@ public class TankAccess {
         return handler.getFluidInTank(index);
     }
 
-    public int getFluidAmount(MachineBlockEntity machine) {
+    public long getFluidAmount(MachineBlockEntity machine) {
         return getFluid(machine).getAmount();
     }
 
-    public int getFluidAmount(MachineFluidHandler handler) {
+    public long getFluidAmount(MachineFluidHandler handler) {
         return getFluid(handler).getAmount();
     }
 
@@ -64,11 +64,11 @@ public class TankAccess {
         return getFluid(handler).isEmpty();
     }
 
-    public int fill(MachineFluidHandler handler, FluidStack stack, IFluidHandler.FluidAction action) {
+    public long fill(MachineFluidHandler handler, FluidStack stack, IFluidHandler.FluidAction action) {
         return handler.fill(stack, action);
     }
 
-    public int fill(MachineBlockEntity machine, FluidStack stack, IFluidHandler.FluidAction action) {
+    public long fill(MachineBlockEntity machine, FluidStack stack, IFluidHandler.FluidAction action) {
         return fill(machine.getFluidHandler(), stack, action);
     }
 
@@ -80,11 +80,11 @@ public class TankAccess {
         return drain(machine.getFluidHandler(), resource, action);
     }
 
-    public FluidStack drain(MachineFluidHandler handler, int maxDrain, IFluidHandler.FluidAction action) {
+    public FluidStack drain(MachineFluidHandler handler, long maxDrain, IFluidHandler.FluidAction action) {
         return handler.drain(maxDrain, action);
     }
 
-    public FluidStack drain(MachineBlockEntity machine, int maxDrain, IFluidHandler.FluidAction action) {
+    public FluidStack drain(MachineBlockEntity machine, long maxDrain, IFluidHandler.FluidAction action) {
         return drain(machine.getFluidHandler(), maxDrain, action);
     }
 

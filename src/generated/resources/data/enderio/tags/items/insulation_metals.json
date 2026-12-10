@@ -1,6 +1,7 @@
 {
+  "replace": false,
   "values": [
-    "#forge:dusts/iron",
-    "#forge:dusts/tin"
+    "#c:iron_dusts",
+    "#c:tin_dusts"
   ]
 }

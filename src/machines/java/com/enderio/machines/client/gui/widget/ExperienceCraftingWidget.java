@@ -46,11 +46,11 @@ public class ExperienceCraftingWidget extends EIOWidget {
 
         var font = Minecraft.getInstance().font;
         String s = "" + maxXP.get();
-        guiGraphics.drawString(font, s, (this.x + this.width/2 + 1), (float)this.y - this.height - 3, 0, false);
-        guiGraphics.drawString(font, s, (this.x + this.width/2 - 1), (float)this.y - this.height - 3, 0, false);
-        guiGraphics.drawString(font, s, this.x + this.width/2, (float)(this.y - this.height - 3 + 1), 0, false);
-        guiGraphics.drawString(font, s, this.x + this.width/2, (float)(this.y - this.height - 3 - 1), 0, false);
-        guiGraphics.drawString(font, s, this.x + this.width/2, (float)this.y - this.height - 3, 8453920, false);
+        guiGraphics.drawString(font, s, (int) ((this.x + this.width/2 + 1)), (int) ((float)this.y - this.height - 3), 0, false);
+        guiGraphics.drawString(font, s, (int) ((this.x + this.width/2 - 1)), (int) ((float)this.y - this.height - 3), 0, false);
+        guiGraphics.drawString(font, s, (int) (this.x + this.width/2), (int) ((float)(this.y - this.height - 3 + 1)), 0, false);
+        guiGraphics.drawString(font, s, (int) (this.x + this.width/2), (int) ((float)(this.y - this.height - 3 - 1)), 0, false);
+        guiGraphics.drawString(font, s, (int) (this.x + this.width/2), (int) ((float)this.y - this.height - 3), 8453920, false);
 
         if (isHovered(pMouseX, pMouseY)) {
             setTooltip(Tooltip.create(Component.literal(getFluid.get().getFluidAmount() + " mb / " + ExperienceUtil.getFluidFromLevel(maxXP.get()) + " mb")));

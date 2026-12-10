@@ -1,5 +1,7 @@
 package com.enderio.base.client.renderer.travel;
 
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import com.enderio.api.travel.ITravelTarget;
 import com.enderio.api.travel.TravelRegistry;
 import com.enderio.base.common.handler.TravelHandler;
@@ -10,20 +12,19 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
 public class RenderTravelTargets {
 
-    @SubscribeEvent
-    public static void renderLevel(RenderLevelStageEvent event) {
+    public static void register() {
+        // Forge rendered this after the tripwire layer, which comes after translucent blocks.
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(RenderTravelTargets::renderLevel);
+    }
+
+    private static void renderLevel(WorldRenderContext context) {
         ClientLevel level = Minecraft.getInstance().level;
         LocalPlayer player = Minecraft.getInstance().player;
-        if (level == null || player == null || event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS) {
+        if (level == null || player == null) {
             return;
         }
 
@@ -44,14 +45,14 @@ public class RenderTravelTargets {
                 continue;
             }
 
-            PoseStack poseStack = event.getPoseStack();
+            PoseStack poseStack = context.matrixStack();
             poseStack.pushPose();
             Camera mainCamera = Minecraft.getInstance().gameRenderer.getMainCamera();
             Vec3 projectedView = mainCamera.getPosition();
             poseStack.translate(-projectedView.x, -projectedView.y, -projectedView.z);
 
             boolean active = activeTarget == target;
-            TravelRegistry.getRenderer(target).render(target, event.getLevelRenderer(), poseStack, distanceSquared, active);
+            TravelRegistry.getRenderer(target).render(target, context.worldRenderer(), poseStack, distanceSquared, active);
             poseStack.popPose();
         }
     }

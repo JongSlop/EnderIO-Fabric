@@ -1,5 +1,6 @@
 package com.enderio.base.client.gui.screen;
 
+import com.enderio.core.client.FluidRenderUtil;
 import com.enderio.EnderIO;
 import com.enderio.api.misc.Vector2i;
 import com.enderio.base.common.lang.EIOLang;
@@ -18,8 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 import org.apache.commons.lang3.NotImplementedException;
 
 public class FluidFilterScreen extends EIOScreen<FluidFilterMenu> {
@@ -57,14 +57,12 @@ public class FluidFilterScreen extends EIOScreen<FluidFilterMenu> {
         }
 
         FluidStack fluidStack = filterCapability.getEntry(pSlot.index);
-        IClientFluidTypeExtensions props = IClientFluidTypeExtensions.of(fluidStack.getFluid());
-        ResourceLocation still = props.getStillTexture(fluidStack);
-        if (still != null) {
-            AbstractTexture texture = minecraft.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
-            if (texture instanceof TextureAtlas atlas) {
-                TextureAtlasSprite sprite = atlas.getSprite(still);
+        TextureAtlasSprite stillSprite = FluidRenderUtil.getStillSprite(fluidStack);
+        if (stillSprite != null) {
+            {
+                TextureAtlasSprite sprite = stillSprite;
 
-                int color = props.getTintColor();
+                int color = FluidRenderUtil.getTintColor(fluidStack);
                 RenderSystem.setShaderColor(FastColor.ARGB32.red(color) / 255.0F, FastColor.ARGB32.green(color) / 255.0F,
                     FastColor.ARGB32.blue(color) / 255.0F, FastColor.ARGB32.alpha(color) / 255.0F);
                 RenderSystem.enableBlend();

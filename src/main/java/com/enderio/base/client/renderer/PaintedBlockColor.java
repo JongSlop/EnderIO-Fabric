@@ -84,7 +84,7 @@ public class PaintedBlockColor implements BlockColor, ItemColor {
                     return 0;
                 }
 
-                return Minecraft.getInstance().getItemColors().getColor(paint.asItem().getDefaultInstance(), tintIndex);
+                return Minecraft.getInstance().itemColors.getColor(paint.asItem().getDefaultInstance(), tintIndex);
             }
         }
 

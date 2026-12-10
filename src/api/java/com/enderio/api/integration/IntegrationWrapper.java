@@ -1,10 +1,8 @@
 package com.enderio.api.integration;
 
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.common.util.NonNullConsumer;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.common.util.NonNullConsumer;
+import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
@@ -19,10 +17,10 @@ public class IntegrationWrapper<T extends Integration> {
 
     public IntegrationWrapper(String modid, Supplier<Supplier<T>> supplier) {
         this.modid = modid;
-        value = ModList.get().isLoaded(modid) ? supplier.get().get() : null;
+        value = FabricLoader.getInstance().isModLoaded(modid) ? supplier.get().get() : null;
         ifPresent(integration -> {
             IntegrationManager.addIntegration(integration);
-            integration.addEventListener(FMLJavaModLoadingContext.get().getModEventBus(), MinecraftForge.EVENT_BUS);
+            integration.addEventListener();
         });
     }
 

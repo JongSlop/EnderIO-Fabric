@@ -22,17 +22,23 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.Tags;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 
 import java.util.function.Consumer;
 
 public class MaterialRecipeProvider extends RecipeProvider {
+
+    // Fabric datagen rejects two providers with the same name.
+    @Override
+    public String getName() {
+        return "Recipes: " + getClass().getName();
+    }
     public MaterialRecipeProvider(PackOutput packOutput) {
         super(packOutput);
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> recipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> recipeConsumer) {
         addVanilla(recipeConsumer);
         addAlloys(recipeConsumer);
         addIngots(recipeConsumer);

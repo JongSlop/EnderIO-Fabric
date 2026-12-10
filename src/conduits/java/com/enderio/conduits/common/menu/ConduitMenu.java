@@ -21,7 +21,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.IItemHandler;
+import com.enderio.api.transfer.IItemHandler;
 import org.apache.logging.log4j.LogManager;
 import org.jetbrains.annotations.Nullable;
 

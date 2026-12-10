@@ -6,8 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 
 import java.util.Optional;
 
@@ -17,7 +16,10 @@ import java.util.Optional;
  */
 public interface Integration {
 
-    default void addEventListener(IEventBus modEventBus, IEventBus forgeEventBus) {
+    /**
+     * Register Fabric event callbacks here.
+     */
+    default void addEventListener() {
     }
 
     /**
@@ -58,7 +60,7 @@ public interface Integration {
         return ClientIntegration.NOOP;
     }
 
-    default void createData(GatherDataEvent event) {
+    default void createData(FabricDataGenerator.Pack pack) {
     }
 
     default void onModConstruct() {

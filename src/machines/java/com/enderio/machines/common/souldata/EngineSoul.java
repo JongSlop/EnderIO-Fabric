@@ -1,13 +1,11 @@
 package com.enderio.machines.common.souldata;
 
+import net.minecraft.server.packs.PackType;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class EngineSoul {
 
     public record SoulData(ResourceLocation entitytype, String fluid, int powerpermb, int tickpermb) implements ISoulData {
@@ -27,8 +25,7 @@ public class EngineSoul {
     public static final String NAME = "engine";
     public static final SoulDataReloadListener<SoulData> ENGINE = new SoulDataReloadListener<>(NAME, CODEC);
 
-    @SubscribeEvent
-    static void addResource(AddReloadListenerEvent event) {
-        event.addListener(ENGINE);
+    public static void register() {
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(ENGINE);
     }
 }

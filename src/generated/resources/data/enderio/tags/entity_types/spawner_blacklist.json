@@ -1,6 +1,10 @@
 {
+  "replace": false,
   "values": [
-    "#forge:bosses",
+    {
+      "id": "#c:bosses",
+      "required": false
+    },
     "minecraft:warden"
   ]
 }

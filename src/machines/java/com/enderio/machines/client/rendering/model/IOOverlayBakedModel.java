@@ -1,5 +1,7 @@
 package com.enderio.machines.client.rendering.model;
 
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.block.model.BlockModel;
 import com.enderio.EnderIO;
 import com.enderio.api.io.IIOConfig;
 import com.enderio.api.io.IOMode;
@@ -22,12 +24,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.ChunkRenderTypeSet;
-import net.minecraftforge.client.model.IDynamicBakedModel;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.client.model.geometry.IGeometryBakingContext;
-import net.minecraftforge.client.model.geometry.IGeometryLoader;
-import net.minecraftforge.client.model.geometry.IUnbakedGeometry;
+import com.enderio.core.client.model.ChunkRenderTypeSet;
+import com.enderio.core.client.model.IDynamicBakedModel;
+import com.enderio.core.common.model.ModelData;
+import io.github.fabricators_of_create.porting_lib.models.geometry.IGeometryLoader;
+import io.github.fabricators_of_create.porting_lib.models.geometry.IUnbakedGeometry;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -120,7 +121,12 @@ public class IOOverlayBakedModel implements IDynamicBakedModel {
 
     @Override
     public TextureAtlasSprite getParticleIcon() {
-        return null;
+        return getTexture(IOMode.DISABLED);
+    }
+
+    @Override
+    public ItemTransforms getTransforms() {
+        return ItemTransforms.NO_TRANSFORMS;
     }
 
     @Override
@@ -130,8 +136,8 @@ public class IOOverlayBakedModel implements IDynamicBakedModel {
 
     public static class Geometry implements IUnbakedGeometry<Geometry> {
         @Override
-        public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState,
-            ItemOverrides overrides, ResourceLocation modelLocation) {
+        public BakedModel bake(BlockModel owner, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState,
+            ItemOverrides overrides, ResourceLocation modelLocation, boolean isGui3d) {
             return new IOOverlayBakedModel(modelState);
         }
     }

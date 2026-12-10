@@ -1,5 +1,6 @@
 package com.enderio.conduits.common.conduit.type.fluid;
 
+import com.enderio.api.transfer.FluidUnits;
 import com.enderio.api.conduit.ColoredRedstoneProvider;
 import com.enderio.api.conduit.ConduitGraph;
 import com.enderio.api.conduit.ConduitNode;
@@ -10,11 +11,11 @@ import com.enderio.conduits.common.capability.ExtractionSpeedUpgrade;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import com.enderio.api.capability.Capability;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.core.common.transfer.FluidUtil;
+import com.enderio.api.transfer.IFluidHandler;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,18 +30,21 @@ public class FluidConduitTicker extends CapabilityAwareConduitTicker<FluidCondui
         this.baseFluidRate = baseFluidRate;
     }
 
-    private int getScaledFluidRate(CapabilityConnection extractingConnection) {
+    /**
+     * Droplets moved per operation; the conduit's base rate is in mB per tick.
+     */
+    private long getScaledFluidRate(CapabilityConnection extractingConnection) {
         // Adjust for tick rate. Always flow up so we are at minimum meeting the required rate.
-        int rate = (int)Math.ceil(baseFluidRate * (20.0 / getTickRate()));
+        long rate = FluidUnits.fromMb((long) Math.ceil(baseFluidRate * (20.0 / getTickRate())));
 
         if (extractingConnection.upgrade instanceof ExtractionSpeedUpgrade speedUpgrade) {
             // TODO: Review scaling.
-            rate *= (int) Math.pow(2, speedUpgrade.tier());
+            rate *= (long) Math.pow(2, speedUpgrade.tier());
         }
         return rate;
     }
 
-    private int doFluidTransfer(FluidStack fluid, CapabilityConnection extract, List<CapabilityConnection> inserts) {
+    private long doFluidTransfer(FluidStack fluid, CapabilityConnection extract, List<CapabilityConnection> inserts) {
         FluidStack extractedFluid = extract.capability.drain(fluid, IFluidHandler.FluidAction.SIMULATE);
 
         if (extractedFluid.isEmpty()) {
@@ -111,12 +115,12 @@ public class FluidConduitTicker extends CapabilityAwareConduitTicker<FluidCondui
             IFluidHandler extractHandler = extract.capability;
             FluidConduitData fluidConduitData = extract.data.castTo(FluidConduitData.class);
 
-            final int fluidRate = getScaledFluidRate(extract);
+            final long fluidRate = getScaledFluidRate(extract);
 
             if (fluidConduitData.lockedFluid() != null) {
                 doFluidTransfer(new FluidStack(fluidConduitData.lockedFluid(), fluidRate), extract, inserts);
             } else {
-                int remaining = fluidRate;
+                long remaining = fluidRate;
 
                 for (int i = 0; i < extractHandler.getTanks() && remaining > 0; i++) {
 
@@ -144,6 +148,6 @@ public class FluidConduitTicker extends CapabilityAwareConduitTicker<FluidCondui
 
     @Override
     protected Capability<IFluidHandler> getCapability() {
-        return ForgeCapabilities.FLUID_HANDLER;
+        return TransferCapabilities.FLUID_HANDLER;
     }
 }

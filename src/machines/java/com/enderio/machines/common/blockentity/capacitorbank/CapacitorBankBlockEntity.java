@@ -1,5 +1,6 @@
 package com.enderio.machines.common.blockentity.capacitorbank;
 
+import io.github.fabricators_of_create.porting_lib.block.CustomRenderBoundingBoxBlockEntity;
 import com.enderio.api.capacitor.FixedScalable;
 import com.enderio.api.io.energy.EnergyIOMode;
 import com.enderio.base.common.tag.EIOTags;
@@ -42,7 +43,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-public class CapacitorBankBlockEntity extends PoweredMachineBlockEntity implements MultiConfigurable {
+public class CapacitorBankBlockEntity extends PoweredMachineBlockEntity implements MultiConfigurable, CustomRenderBoundingBoxBlockEntity {
 
     public final ICapacityTier tier;
 

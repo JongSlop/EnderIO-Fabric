@@ -1,5 +1,6 @@
 package com.enderio.conduits.common.network;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import com.enderio.EnderIO;
 import com.enderio.api.conduit.ConduitType;
 import com.enderio.api.conduit.ConduitData;
@@ -25,9 +26,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
@@ -37,7 +35,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-@Mod.EventBusSubscriber
 public class ConduitSavedData extends SavedData {
 
     private final Map<ConduitType<?>, List<Graph<Mergeable.Dummy>>> networks = new HashMap<>();
@@ -69,7 +66,7 @@ public class ConduitSavedData extends SavedData {
             ResourceLocation type = new ResourceLocation(typedGraphTag.getString(KEY_TYPE));
 
             if (EIOConduitTypes.REGISTRY.get().containsKey(type)) {
-                ConduitType<?> value = Objects.requireNonNull(EIOConduitTypes.REGISTRY.get().getValue(type));
+                ConduitType<?> value = Objects.requireNonNull(EIOConduitTypes.REGISTRY.get().get(type));
                 ListTag graphsForTypeTag = typedGraphTag.getList(KEY_GRAPHS, Tag.TAG_COMPOUND);
                 for (Tag tag1 : graphsForTypeTag) {
                     CompoundTag graphTag = (CompoundTag) tag1;
@@ -285,15 +282,8 @@ public class ConduitSavedData extends SavedData {
         return connections.contains(connection) || connections.contains(connection.swap());
     }
 
-    @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase == TickEvent.Phase.START) {
-            return;
-        }
-
-        if (event.level instanceof ServerLevel serverLevel) {
-            get(serverLevel).tick(serverLevel);
-        }
+    public static void register() {
+        ServerTickEvents.END_WORLD_TICK.register(serverLevel -> get(serverLevel).tick(serverLevel));
     }
 
     private void tick(ServerLevel serverLevel) {

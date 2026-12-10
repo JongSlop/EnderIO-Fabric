@@ -1,5 +1,6 @@
 package com.enderio.conduits.common.init;
 
+import net.minecraft.core.Registry;
 import com.enderio.EnderIO;
 import com.enderio.api.conduit.ConduitType;
 import com.enderio.api.registry.EnderIORegistries;
@@ -7,29 +8,23 @@ import com.enderio.conduits.common.conduit.type.energy.EnergyConduitType;
 import com.enderio.conduits.common.conduit.type.fluid.FluidConduitType;
 import com.enderio.conduits.common.conduit.type.item.ItemConduitType;
 import com.enderio.conduits.common.conduit.type.redstone.RedstoneConduitType;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistry;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.RegistryBuilder;
-import net.minecraftforge.registries.RegistryObject;
+import io.github.fabricators_of_create.porting_lib.util.LazyRegistrar;
+import io.github.fabricators_of_create.porting_lib.util.RegistryObject;
 
 import java.util.function.Supplier;
 
 public class EIOConduitTypes {
-    public static final DeferredRegister<ConduitType<?>> CONDUIT_TYPES = DeferredRegister.create(EnderIORegistries.Keys.CONDUIT_TYPES, EnderIO.MODID);
+    public static final LazyRegistrar<ConduitType<?>> CONDUIT_TYPES = LazyRegistrar.create(EnderIORegistries.Keys.CONDUIT_TYPES, EnderIO.MODID);
 
-    public static final Supplier<IForgeRegistry<ConduitType<?>>> REGISTRY = CONDUIT_TYPES.makeRegistry(RegistryBuilder::new);
+    public static final Supplier<Registry<ConduitType<?>>> REGISTRY = CONDUIT_TYPES.makeRegistry();
 
     // TODO: 1.20.1: Remove these and just use the ResourceLocations instead.
     public static int getConduitId(ConduitType<?> type) {
-        //noinspection UnstableApiUsage
-        return ((ForgeRegistry<ConduitType<?>>)REGISTRY.get()).getID(type);
+        return REGISTRY.get().getId(type);
     }
 
     public static ConduitType<?> getById(int id) {
-        //noinspection UnstableApiUsage
-        return ((ForgeRegistry<ConduitType<?>>)REGISTRY.get()).getValue(id);
+        return REGISTRY.get().byId(id);
     }
 
     public static final RegistryObject<EnergyConduitType> ENERGY =
@@ -55,7 +50,7 @@ public class EIOConduitTypes {
             () -> new FluidConduitType(EnderIO.loc(name), tier, isMultiFluid));
     }
 
-    public static void register(IEventBus bus) {
-        CONDUIT_TYPES.register(bus);
+    public static void register() {
+        CONDUIT_TYPES.register();
     }
 }

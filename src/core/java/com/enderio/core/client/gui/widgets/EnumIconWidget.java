@@ -1,5 +1,6 @@
 package com.enderio.core.client.gui.widgets;
 
+import com.enderio.core.client.gui.GuiLayers;
 import com.enderio.api.misc.IIcon;
 import com.enderio.api.misc.Vector2i;
 import com.enderio.core.EnderCore;
@@ -108,7 +109,7 @@ public class EnumIconWidget<T extends Enum<T> & IIcon, U extends Screen & IEnder
         selectNext(mouseButton != InputConstants.MOUSE_BUTTON_RIGHT);
         if (!isExpanded) {
             isExpanded = true;
-            Minecraft.getInstance().pushGuiLayer(selection);
+            GuiLayers.push(selection);
         }
     }
 
@@ -131,7 +132,7 @@ public class EnumIconWidget<T extends Enum<T> & IIcon, U extends Screen & IEnder
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int pMouseX, int pMouseY, float pPartialTicks) {
         if (expandNext && Minecraft.getInstance().screen == addedOn) {
-            Minecraft.getInstance().pushGuiLayer(selection);
+            GuiLayers.push(selection);
             expandNext = false;
             isExpanded = true;
         }
@@ -167,7 +168,7 @@ public class EnumIconWidget<T extends Enum<T> & IIcon, U extends Screen & IEnder
         if (isExpanded && !(expandTopLeft.x() <= mouseX && expandBottomRight.x() >= mouseX && expandTopLeft.y() <= mouseY && expandBottomRight.y() >= mouseY
             || isMouseOver(mouseX, mouseY))) {
             isExpanded = false;
-            Minecraft.getInstance().popGuiLayer();
+            GuiLayers.pop();
         }
     }
 
@@ -200,6 +201,7 @@ public class EnumIconWidget<T extends Enum<T> & IIcon, U extends Screen & IEnder
 
         @Override
         public void render(GuiGraphics guiGraphics, int pMouseX, int pMouseY, float pPartialTicks) {
+            GuiLayers.renderBelow(guiGraphics, pPartialTicks);
             RenderSystem.disableDepthTest();
             tooltips.clear();
             renderSimpleArea(guiGraphics, expandTopLeft, expandBottomRight);
@@ -235,12 +237,12 @@ public class EnumIconWidget<T extends Enum<T> & IIcon, U extends Screen & IEnder
         public void onClose() {
             EnumIconWidget.this.setFocused(false);
             EnumIconWidget.this.isExpanded = false;
-            super.onClose();
+            GuiLayers.pop();
         }
 
         @Override
         public void resize(Minecraft minecraft, int width, int height) {
-            minecraft.popGuiLayer();
+            GuiLayers.pop();
         }
     }
 

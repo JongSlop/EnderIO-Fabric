@@ -1,22 +1,19 @@
 package com.enderio.base.common.util;
 
+import net.minecraft.server.MinecraftServer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import io.github.fabricators_of_create.porting_lib.event.common.RecipesUpdatedCallback;
 import com.enderio.api.grindingball.IGrindingBallData;
 import com.enderio.base.common.init.EIORecipes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraftforge.client.event.RecipesUpdatedEvent;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.util.thread.EffectiveSide;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import io.github.fabricators_of_create.porting_lib.util.ServerLifecycleHooks;
 
 import java.util.HashMap;
 import java.util.List;
 
-@Mod.EventBusSubscriber
 public class GrindingBallManager {
     private static final HashMap<Item, IGrindingBallData> ITEM_TO_DATA = new HashMap<>();
     private static final HashMap<ResourceLocation, IGrindingBallData> ID_TO_DATA = new HashMap<>();
@@ -46,19 +43,22 @@ public class GrindingBallManager {
     }
 
 
-    @SubscribeEvent
-    public static void registerReloadListener(AddReloadListenerEvent event) {
-        //Fired on datapack reload
-        clearCache = true;
+    // Client only: RecipesUpdatedCallback cannot load on a dedicated server.
+    public static void registerClient() {
+        RecipesUpdatedCallback.EVENT.register(GrindingBallManager::rebuildCache);
     }
-    @SubscribeEvent
-    public static void onRecipesUpdated(RecipesUpdatedEvent event) {
-        rebuildCache(event.getRecipeManager());
+
+    public static void register() {
+        // Datapacks (re)loaded on the server
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> clearCache = true);
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> clearCache = true);
+        // Recipes received on the client
     }
 
     private static void checkCacheRebuild() {
-        if (clearCache && EffectiveSide.get().isServer()) {
-            rebuildCache(ServerLifecycleHooks.getCurrentServer().getRecipeManager());
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (clearCache && server != null && server.isSameThread()) {
+            rebuildCache(server.getRecipeManager());
             clearCache = false;
         }
     }

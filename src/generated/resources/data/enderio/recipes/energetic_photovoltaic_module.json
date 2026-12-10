@@ -9,10 +9,10 @@
       "item": "minecraft:redstone"
     },
     "E": {
-      "tag": "forge:ingots/gold"
+      "tag": "c:gold_ingots"
     },
     "F": {
-      "tag": "forge:glass"
+      "tag": "c:glass_blocks"
     },
     "P": {
       "item": "enderio:photovoltaic_plate"

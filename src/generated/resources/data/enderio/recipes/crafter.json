@@ -6,13 +6,13 @@
       "item": "enderio:void_chassis"
     },
     "G": {
-      "tag": "forge:gears/iron"
+      "tag": "c:iron_gears"
     },
     "I": {
-      "tag": "forge:ingots/iron"
+      "tag": "c:iron_ingots"
     },
     "S": {
-      "tag": "forge:silicon"
+      "tag": "c:silicon"
     },
     "T": {
       "item": "minecraft:crafting_table"

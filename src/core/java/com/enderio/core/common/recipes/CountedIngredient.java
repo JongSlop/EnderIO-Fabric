@@ -59,7 +59,7 @@ public record CountedIngredient(Ingredient ingredient, int count) implements Pre
     }
 
     public static CountedIngredient of(int count, TagKey<Item> tag) {
-        return new CountedIngredient(Ingredient.fromValues(Stream.of(new Ingredient.TagValue(tag))), count);
+        return new CountedIngredient(Ingredient.of(tag), count);
     }
 
     public static CountedIngredient of(Ingredient ingredient) {

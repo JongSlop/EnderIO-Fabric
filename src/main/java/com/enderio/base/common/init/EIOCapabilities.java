@@ -1,6 +1,5 @@
 package com.enderio.base.common.init;
 
-import com.enderio.EnderIO;
 import com.enderio.api.capability.ICoordinateSelectionHolder;
 import com.enderio.api.capability.IDarkSteelUpgradable;
 import com.enderio.api.capability.IEntityStorage;
@@ -11,39 +10,22 @@ import com.enderio.api.capacitor.ICapacitorData;
 import com.enderio.api.filter.FluidStackFilter;
 import com.enderio.api.filter.ItemStackFilter;
 import com.enderio.api.filter.ResourceFilter;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import com.enderio.api.capability.Capability;
 
-@Mod.EventBusSubscriber(modid = EnderIO.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class EIOCapabilities {
-    public static final Capability<IEntityStorage> ENTITY_STORAGE = CapabilityManager.get(new CapabilityToken<>() {});
+    public static final Capability<IEntityStorage> ENTITY_STORAGE = Capability.create("enderio:entity_storage");
 
-    public static final Capability<IToggled> TOGGLED = CapabilityManager.get(new CapabilityToken<>() {});
+    public static final Capability<IToggled> TOGGLED = Capability.create("enderio:toggled");
 
-    public static final Capability<IOwner> OWNER = CapabilityManager.get(new CapabilityToken<>() {});
+    public static final Capability<IOwner> OWNER = Capability.create("enderio:owner");
 
-    public static final Capability<ICapacitorData> CAPACITOR = CapabilityManager.get(new CapabilityToken<>() {});
+    public static final Capability<ICapacitorData> CAPACITOR = Capability.create("enderio:capacitor");
 
-    public static final Capability<ICoordinateSelectionHolder> COORDINATE_SELECTION_HOLDER = CapabilityManager.get(new CapabilityToken<>() {});
+    public static final Capability<ICoordinateSelectionHolder> COORDINATE_SELECTION_HOLDER = Capability.create("enderio:coordinate_selection_holder");
 
-    public static final Capability<IDarkSteelUpgradable> DARK_STEEL_UPGRADABLE = CapabilityManager.get(new CapabilityToken<>() {});
+    public static final Capability<IDarkSteelUpgradable> DARK_STEEL_UPGRADABLE = Capability.create("enderio:dark_steel_upgradable");
 
-    public static final Capability<ISideConfig> SIDE_CONFIG = CapabilityManager.get(new CapabilityToken<>() {});
+    public static final Capability<ISideConfig> SIDE_CONFIG = Capability.create("enderio:side_config");
 
-    public static final Capability<ResourceFilter> FILTER = CapabilityManager.get(new CapabilityToken<>() {});
-
-    @SubscribeEvent
-    public static void register(RegisterCapabilitiesEvent event) {
-        event.register(IEntityStorage.class);
-        event.register(IToggled.class);
-        event.register(IOwner.class);
-        event.register(ICapacitorData.class);
-        event.register(IDarkSteelUpgradable.class);
-        event.register(ICoordinateSelectionHolder.class);
-        event.register(ISideConfig.class);
-    }
+    public static final Capability<ResourceFilter> FILTER = Capability.create("enderio:filter");
 }

@@ -4,10 +4,10 @@ import com.enderio.machines.common.blockentity.base.MachineBlockEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.core.common.transfer.FluidUtil;
+import com.enderio.api.transfer.IFluidHandler;
+import com.enderio.api.transfer.IFluidHandlerItem;
 
 import java.util.Optional;
 
@@ -35,7 +35,7 @@ public interface IFluidItemInteractive {
             }
             if (fluidInItem.isEmpty()) {
                 if (!tankAccess.isEmpty(machine)) {
-                    int filled = handler.fill(tankAccess.getFluid(machine),
+                    long filled = handler.fill(tankAccess.getFluid(machine),
                         player.isCreative() ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE);
                     ItemStack container = handler.getContainer();
                     if (filled > 0) {
@@ -52,7 +52,7 @@ public interface IFluidItemInteractive {
                     }
                 }
             } else {
-                int filledAmount = tankAccess.fill(machine, fluidInItem, IFluidHandler.FluidAction.SIMULATE);
+                long filledAmount = tankAccess.fill(machine, fluidInItem, IFluidHandler.FluidAction.SIMULATE);
                 if (filledAmount > 0) {
                     boolean filled = false;
                     FluidStack fluidToFill = handler.drain(new FluidStack(fluidInItem, filledAmount),

@@ -1,5 +1,8 @@
 package com.enderio.base.common.item.tool;
 
+import net.minecraft.world.level.material.Fluid;
+import io.github.fabricators_of_create.porting_lib.item.UseFirstBehaviorItem;
+import com.enderio.api.capability.Capabilities;
 import com.enderio.base.common.init.EIOFluids;
 import com.enderio.base.common.lang.EIOLang;
 import com.enderio.base.common.tag.EIOTags;
@@ -18,11 +21,11 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidHandler;
 
-public class ExperienceRodItem extends Item {
+public class ExperienceRodItem extends Item implements UseFirstBehaviorItem {
     public ExperienceRodItem(Properties pProperties) {
         super(pProperties.stacksTo(1));
     }
@@ -54,16 +57,12 @@ public class ExperienceRodItem extends Item {
         return InteractionResult.PASS;
     }
 
-    @Override
-    public boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
-        return false;
-    }
 
     private static boolean transferFromBlockToPlayer(Player player, Level level, BlockPos pos) {
         try {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity != null) {
-                return blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER).map(fluidHandler -> {
+                return Capabilities.get(blockEntity, TransferCapabilities.FLUID_HANDLER).map(fluidHandler -> {
 
                     FluidStack availableFluid = fluidHandler.getFluidInTank(0);
                     if (availableFluid.getFluid().is(EIOTags.Fluids.EXPERIENCE) && availableFluid.getAmount() > 0) {
@@ -73,7 +72,7 @@ public class ExperienceRodItem extends Item {
                         FluidStack drained = fluidHandler.drain(fluidVolume, IFluidHandler.FluidAction.EXECUTE);
 
                         if (!drained.isEmpty()) {
-                            player.giveExperiencePoints(drained.getAmount() / ExperienceUtil.EXP_TO_FLUID);
+                            player.giveExperiencePoints((int) (drained.getAmount() / ExperienceUtil.EXP_TO_FLUID));
                             return true;
                         }
                     }
@@ -96,13 +95,13 @@ public class ExperienceRodItem extends Item {
 
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity != null) {
-                return blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER).map(fluidHandler -> {
+                return Capabilities.get(blockEntity, TransferCapabilities.FLUID_HANDLER).map(fluidHandler -> {
                     long fluidVolume = ExperienceUtil.getPlayerTotalXp(player) * ExperienceUtil.EXP_TO_FLUID;
                     int cappedVolume = (int) Math.min(Integer.MAX_VALUE, fluidVolume);
-                    FluidStack fs = new FluidStack(EIOFluids.XP_JUICE.getSource(), cappedVolume);
-                    int takenVolume = fluidHandler.fill(fs, IFluidHandler.FluidAction.EXECUTE);
+                    FluidStack fs = new FluidStack((Fluid) EIOFluids.XP_JUICE.getSource(), cappedVolume);
+                    long takenVolume = fluidHandler.fill(fs, IFluidHandler.FluidAction.EXECUTE);
                     if (takenVolume > 0) {
-                        player.giveExperiencePoints(-takenVolume / ExperienceUtil.EXP_TO_FLUID);
+                        player.giveExperiencePoints((int) (-takenVolume / ExperienceUtil.EXP_TO_FLUID));
                         return true;
                     }
 

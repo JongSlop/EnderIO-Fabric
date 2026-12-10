@@ -3,8 +3,8 @@ package com.enderio.core.common.network;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import com.enderio.core.common.network.NetworkDirection;
+import com.enderio.core.common.network.NetworkEvent;
 
 import java.util.ArrayList;
 import java.util.List;

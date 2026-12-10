@@ -9,7 +9,7 @@
       "item": "minecraft:furnace"
     },
     "G": {
-      "tag": "forge:dusts/grains_of_infinity"
+      "tag": "c:grains_of_infinity_dusts"
     }
   },
   "pattern": [

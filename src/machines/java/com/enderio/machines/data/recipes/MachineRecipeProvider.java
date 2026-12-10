@@ -18,18 +18,24 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.Tags;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 
 import java.util.function.Consumer;
 
 public class MachineRecipeProvider extends RecipeProvider {
+
+    // Fabric datagen rejects two providers with the same name.
+    @Override
+    public String getName() {
+        return "Recipes: " + getClass().getName();
+    }
 
     public MachineRecipeProvider(PackOutput pOutput) {
         super(pOutput);
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> finishedRecipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> finishedRecipeConsumer) {
         ShapedRecipeBuilder
             .shaped(RecipeCategory.MISC, MachineBlocks.CAPACITOR_BANKS.get(CapacitorTier.BASIC).get())
             .define('I', Tags.Items.INGOTS_IRON)

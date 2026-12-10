@@ -1,5 +1,6 @@
 package com.enderio.machines.common.item;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.IMultiCapabilityItem;
 import com.enderio.api.capability.MultiCapabilityProvider;
 import com.enderio.base.common.capability.EntityStorageItemStack;
@@ -14,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -27,8 +28,7 @@ public class BoundSoulBlockItem extends BlockItem implements IMultiCapabilityIte
 
     @Override
     public void addCommonTooltips(ItemStack itemStack, @Nullable Player player, List<Component> tooltips) {
-        itemStack
-            .getCapability(EIOCapabilities.ENTITY_STORAGE)
+        Capabilities.get(itemStack, EIOCapabilities.ENTITY_STORAGE)
             .ifPresent(entityStorage -> entityStorage
                 .getStoredEntityData()
                 .getEntityType()

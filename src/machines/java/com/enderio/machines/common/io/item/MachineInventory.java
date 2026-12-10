@@ -1,5 +1,7 @@
 package com.enderio.machines.common.io.item;
 
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import com.enderio.core.common.transfer.TransactionAware;
 import com.enderio.api.capability.IEnderCapabilityProvider;
 import com.enderio.api.io.IIOConfig;
 import com.enderio.machines.common.blockentity.MachineState;
@@ -8,11 +10,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
+import com.enderio.api.capability.Capability;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.transfer.IItemHandler;
+import com.enderio.core.common.transfer.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -74,7 +76,7 @@ public class MachineInventory extends ItemStackHandler implements IEnderCapabili
 
     @Override
     public Capability<IItemHandler> getCapabilityType() {
-        return ForgeCapabilities.ITEM_HANDLER;
+        return TransferCapabilities.ITEM_HANDLER;
     }
 
     @Override
@@ -186,7 +188,12 @@ public class MachineInventory extends ItemStackHandler implements IEnderCapabili
         onLoad();
     }
 
-    private record Wrapped(MachineInventory master, @Nullable Direction side) implements IItemHandler {
+    private record Wrapped(MachineInventory master, @Nullable Direction side) implements IItemHandler, TransactionAware {
+        @Override
+        public void updateSnapshots(TransactionContext transaction) {
+            master.updateSnapshots(transaction);
+        }
+
 
         @Override
         public int getSlots() {

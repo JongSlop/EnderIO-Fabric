@@ -9,10 +9,10 @@
       "item": "enderio:ensouled_chassis"
     },
     "I": {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     },
     "V": {
-      "tag": "forge:gems/vibrant_crystal"
+      "tag": "c:vibrant_crystal_gems"
     },
     "Z": {
       "item": "enderio:z_logic_controller"

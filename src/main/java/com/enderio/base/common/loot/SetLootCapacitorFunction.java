@@ -1,5 +1,6 @@
 package com.enderio.base.common.loot;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.base.common.capacitor.CapacitorUtil;
 import com.enderio.base.common.capacitor.LootCapacitorData;
 import com.enderio.base.common.init.EIOCapabilities;
@@ -30,7 +31,7 @@ public class SetLootCapacitorFunction extends LootItemConditionalFunction {
 
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
-        stack.getCapability(EIOCapabilities.CAPACITOR).ifPresent(cap -> {
+        Capabilities.get(stack, EIOCapabilities.CAPACITOR).ifPresent(cap -> {
             if (cap instanceof LootCapacitorData lootCap) {
                 lootCap.setBase(range.getFloat(context));
                 lootCap.addNewModifier(CapacitorUtil.getRandomModifier(context.getRandom()), range.getFloat(context));

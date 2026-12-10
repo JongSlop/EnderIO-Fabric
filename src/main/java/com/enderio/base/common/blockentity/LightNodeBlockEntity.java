@@ -1,5 +1,6 @@
 package com.enderio.base.common.blockentity;
 
+import com.enderio.core.common.network.CoreNetwork;
 import com.enderio.base.EIONBTKeys;
 import com.enderio.base.common.block.light.LightNode;
 import com.enderio.base.common.network.EIONetwork;
@@ -16,7 +17,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.network.PacketDistributor;
 
 public class LightNodeBlockEntity extends BlockEntity {
 	public BlockPos masterpos;
@@ -42,14 +42,14 @@ public class LightNodeBlockEntity extends BlockEntity {
 		}
 		if (!(level.getBlockEntity(e.masterpos) instanceof PoweredLightBlockEntity)) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_NEIGHBORS);
-            EIONetwork.INSTANCE.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(pos)), new ServerToClientLightUpdate(pos, Blocks.AIR.defaultBlockState())); //custom setblock packet to update light
+            CoreNetwork.sendToTracking(level.getChunkAt(pos), new ServerToClientLightUpdate(pos, Blocks.AIR.defaultBlockState())); //custom setblock packet to update light
 			return;
 		}
 		if (PoweredLightBlockEntity.inSpreadZone(fromPos, e.masterpos)) {
 			PoweredLightBlockEntity master = (PoweredLightBlockEntity) level.getBlockEntity(e.masterpos);
 			if (!master.isActive()) {
 				level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_NEIGHBORS);
-				EIONetwork.INSTANCE.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(pos)), new ServerToClientLightUpdate(pos, Blocks.AIR.defaultBlockState())); //custom setblock packet to update light
+				CoreNetwork.sendToTracking(level.getChunkAt(pos), new ServerToClientLightUpdate(pos, Blocks.AIR.defaultBlockState())); //custom setblock packet to update light
 				return;
 			}
 			if (level.getBlockEntity(fromPos) instanceof LightNodeBlockEntity light) {
@@ -66,14 +66,16 @@ public class LightNodeBlockEntity extends BlockEntity {
 	
 	@Override
 	protected void saveAdditional(CompoundTag tag) {
-		tag.put(EIONBTKeys.BLOCK_POS, NbtUtils.writeBlockPos(this.masterpos));
+		if (this.masterpos != null) {
+			tag.put(EIONBTKeys.BLOCK_POS, NbtUtils.writeBlockPos(this.masterpos));
+		}
 		super.saveAdditional(tag);
 	}
 	
 	@Override
 	public void load(CompoundTag tag) {
 		super.load(tag);
-		this.masterpos = NbtUtils.readBlockPos(tag.getCompound(EIONBTKeys.BLOCK_POS));
+		this.masterpos = tag.contains(EIONBTKeys.BLOCK_POS) ? NbtUtils.readBlockPos(tag.getCompound(EIONBTKeys.BLOCK_POS)) : null;
 	}
 	
 	@Override

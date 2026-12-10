@@ -21,9 +21,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.util.CraftingHelper;
+import com.enderio.core.common.transfer.RecipeWrapper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -63,7 +63,7 @@ public class PaintingRecipe implements MachineRecipe<RecipeWrapper> {
         CompoundTag tag = outputStack.getOrCreateTag();
         CompoundTag beTag = new CompoundTag();
         tag.put(BlockItem.BLOCK_ENTITY_TAG, beTag);
-        beTag.putString(MachineNBTKeys.PAINT, ForgeRegistries.ITEMS.getKey(PaintingMachineBlockEntity.PAINT.getItemStack(container).getItem()).toString());
+        beTag.putString(MachineNBTKeys.PAINT, BuiltInRegistries.ITEM.getKey(PaintingMachineBlockEntity.PAINT.getItemStack(container).getItem()).toString());
         outputs.add(OutputStack.of(outputStack));
         return outputs;
     }

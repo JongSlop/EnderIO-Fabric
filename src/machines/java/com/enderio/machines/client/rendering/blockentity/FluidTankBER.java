@@ -1,5 +1,7 @@
 package com.enderio.machines.client.rendering.blockentity;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import com.enderio.core.client.RenderUtil;
 import com.enderio.machines.common.blockentity.FluidTankBlockEntity;
 import com.enderio.machines.common.io.fluid.MachineFluidTank;
@@ -15,8 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
@@ -45,15 +46,17 @@ public class FluidTankBER implements BlockEntityRenderer<FluidTankBlockEntity> {
     }
 
     private static void renderFluid(Matrix4f pose, Matrix3f normal, VertexConsumer consumer, BlockEntity entity, Fluid fluid, float fillAmount, int packedLight) {
-        int color = IClientFluidTypeExtensions.of(fluid).getTintColor(fluid.defaultFluidState(), entity.getLevel(), entity.getBlockPos());
+        int color = FluidVariantRendering.getColor(FluidVariant.of(fluid), entity.getLevel(), entity.getBlockPos());
         //if (color == -1) color = 0xffffff;
         renderFluid(pose, normal, consumer, fluid, fillAmount, color, packedLight);
     }
 
     public static void renderFluid(Matrix4f pose, Matrix3f normal, VertexConsumer consumer, Fluid fluid, float fillAmount, int color, int packedLight) {
         // Get fluid texture
-        IClientFluidTypeExtensions props = IClientFluidTypeExtensions.of(fluid);
-        TextureAtlasSprite texture = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(props.getStillTexture());
+        TextureAtlasSprite texture = FluidVariantRendering.getSprite(FluidVariant.of(fluid));
+        if (texture == null) {
+            return;
+        }
 
         // Get sizes
         float fluidHeight = (14 * fillAmount) / 16.0f;

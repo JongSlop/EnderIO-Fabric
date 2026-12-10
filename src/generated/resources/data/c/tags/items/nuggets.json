@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#c:conductive_alloy_nuggets",
+    "#c:copper_alloy_nuggets",
+    "#c:dark_steel_nuggets",
+    "#c:end_steel_nuggets",
+    "#c:energetic_alloy_nuggets",
+    "#c:pulsating_alloy_nuggets",
+    "#c:redstone_alloy_nuggets",
+    "#c:soularium_nuggets",
+    "#c:vibrant_alloy_nuggets"
+  ]
+}

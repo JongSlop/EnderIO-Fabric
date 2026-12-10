@@ -1,6 +1,6 @@
 package com.enderio.machines.common.io.fluid;
 
-import net.minecraftforge.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +28,7 @@ public class MachineTankLayout {
         return tanks.size();
     }
 
-    public int getTankCapacity(int slot) {
+    public long getTankCapacity(int slot) {
         return tanks.get(slot).capacity();
     }
 
@@ -55,14 +55,14 @@ public class MachineTankLayout {
     public static class Builder {
         private final ArrayList<TankConfig> tanks = new ArrayList<>();
 
-        public Builder tank(TankAccess access, int capacity) {
+        public Builder tank(TankAccess access, long capacity) {
             return tank(access, capacity, t -> true);
         }
 
-        public Builder tank(TankAccess access, int capacity, Predicate<FluidStack> filter) {
+        public Builder tank(TankAccess access, long capacity, Predicate<FluidStack> filter) {
             return tank(access, capacity, true, true, filter);
         }
-        public Builder tank(TankAccess access, int capacity, boolean canInsert, boolean canExtract, Predicate<FluidStack> filter) {
+        public Builder tank(TankAccess access, long capacity, boolean canInsert, boolean canExtract, Predicate<FluidStack> filter) {
             tanks.add(new TankConfig(capacity, canInsert, canExtract, filter));
             access.init(tanks.size() - 1);
             return this;
@@ -73,6 +73,6 @@ public class MachineTankLayout {
         }
     }
 
-    private record TankConfig(int capacity, boolean insert, boolean extract, Predicate<FluidStack> filter) {}
+    private record TankConfig(long capacity, boolean insert, boolean extract, Predicate<FluidStack> filter) {}
 
 }

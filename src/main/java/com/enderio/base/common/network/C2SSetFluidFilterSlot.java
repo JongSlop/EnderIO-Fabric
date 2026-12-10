@@ -3,15 +3,15 @@ package com.enderio.base.common.network;
 import com.enderio.core.common.menu.FluidFilterSlot;
 import com.enderio.core.common.network.Packet;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.core.common.network.NetworkDirection;
+import com.enderio.core.common.network.NetworkEvent;
 
 import java.util.Optional;
 
 public record C2SSetFluidFilterSlot(int containerId, int slotIndex, FluidStack fluidStack) implements Packet {
     public C2SSetFluidFilterSlot(FriendlyByteBuf buf) {
-        this(buf.readInt(), buf.readInt(), buf.readFluidStack());
+        this(buf.readInt(), buf.readInt(), FluidStack.readFromPacket(buf));
     }
 
     @Override
@@ -38,7 +38,7 @@ public record C2SSetFluidFilterSlot(int containerId, int slotIndex, FluidStack f
     protected void write(FriendlyByteBuf writeInto) {
         writeInto.writeInt(containerId);
         writeInto.writeInt(slotIndex);
-        writeInto.writeFluidStack(fluidStack);
+        fluidStack.writeToPacket(writeInto);
     }
 
     public static class Handler extends PacketHandler<C2SSetFluidFilterSlot> {

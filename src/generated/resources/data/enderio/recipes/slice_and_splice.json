@@ -9,13 +9,13 @@
       "item": "enderio:ensouled_chassis"
     },
     "G": {
-      "tag": "forge:gears/energized"
+      "tag": "c:energized_gears"
     },
     "H": {
-      "tag": "forge:heads"
+      "tag": "c:heads"
     },
     "I": {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     }
   },
   "pattern": [

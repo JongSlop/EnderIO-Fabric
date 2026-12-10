@@ -1,5 +1,8 @@
 package com.enderio.machines.common.blockentity;
 
+import net.minecraft.server.MinecraftServer;
+import io.github.fabricators_of_create.porting_lib.event.common.RecipesUpdatedCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import com.enderio.machines.common.init.MachineRecipes;
 import com.enderio.machines.common.recipe.SlicingRecipe;
 import net.minecraft.Util;
@@ -7,12 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraftforge.client.event.RecipesUpdatedEvent;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.util.thread.EffectiveSide;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import io.github.fabricators_of_create.porting_lib.util.ServerLifecycleHooks;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,7 +18,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-@Mod.EventBusSubscriber
 public class SlicerRecipeManager {
     private static final List<Set<Item>> ITEMS = Util.make(() -> {
         List<Set<Item>> tempList = new ArrayList<>();
@@ -54,19 +51,20 @@ public class SlicerRecipeManager {
         return false;
     }
 
-    @SubscribeEvent
-    public static void registerReloadListener(AddReloadListenerEvent event) {
-        //Fired on datapack reload
-        clearCache = true;
+    // Client only: RecipesUpdatedCallback cannot load on a dedicated server.
+    public static void registerClient() {
+        RecipesUpdatedCallback.EVENT.register(SlicerRecipeManager::rebuildCache);
     }
-    @SubscribeEvent
-    public static void onRecipesUpdated(RecipesUpdatedEvent event) {
-        rebuildCache(event.getRecipeManager());
+
+    public static void register() {
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> clearCache = true);
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> clearCache = true);
     }
 
     private static void checkCacheRebuild() {
-        if (clearCache && EffectiveSide.get().isServer()) {
-            rebuildCache(ServerLifecycleHooks.getCurrentServer().getRecipeManager());
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (clearCache && server != null && server.isSameThread()) {
+            rebuildCache(server.getRecipeManager());
             clearCache = false;
         }
     }
@@ -84,7 +82,7 @@ public class SlicerRecipeManager {
         for (SlicingRecipe slicingRecipe : manager.getAllRecipesFor(MachineRecipes.SLICING.type().get())) {
             for (int i = 0; i < 6; i++) {
                 Ingredient ingredient = slicingRecipe.getInputs().get(i);
-                if (ingredient.isSimple()) {
+                if (!ingredient.requiresTesting()) {
                     Set<Item> itemset = ITEMS.get(i);
                     Arrays.stream(ingredient.getItems()).map(ItemStack::getItem).forEach(itemset::add);
                 } else {

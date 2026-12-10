@@ -1,5 +1,6 @@
 package com.enderio.base.common.block.painted;
 
+import com.enderio.core.common.block.PickableBlock;
 import com.enderio.base.common.init.EIOBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -12,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
 
-public class PaintedWallBlock extends WallBlock implements EntityBlock, IPaintedBlock {
+public class PaintedWallBlock extends WallBlock implements EntityBlock, IPaintedBlock, PickableBlock {
 
     public PaintedWallBlock(Properties p_57964_) {
         super(p_57964_);

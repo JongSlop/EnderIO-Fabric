@@ -4,8 +4,8 @@ import com.enderio.core.common.network.Packet;
 import com.enderio.machines.common.menu.CrafterMenu;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import com.enderio.core.common.network.NetworkDirection;
+import com.enderio.core.common.network.NetworkEvent;
 
 import java.util.List;
 import java.util.Optional;
@@ -41,7 +41,7 @@ public class UpdateCrafterTemplatePacket implements Packet {
 
         @Override
         public void toNetwork(UpdateCrafterTemplatePacket packet, FriendlyByteBuf buf) {
-            buf.writeCollection(packet.recipeInputs, (b, s) -> b.writeItemStack(s, false));
+            buf.writeCollection(packet.recipeInputs, (b, s) -> b.writeItem(s));
         }
 
         @Override

@@ -1,5 +1,6 @@
 package com.enderio.base.common.recipe;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.IEntityStorage;
 import com.enderio.base.common.init.EIOCapabilities;
 import com.enderio.base.common.init.EIORecipes;
@@ -12,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashSet;
@@ -26,7 +27,7 @@ public class ShapedEntityStorageRecipe extends ShapedRecipe {
     public static final Set<ResourceLocation> REGISTERED_RECIPES = new LinkedHashSet<>();
 
     public ShapedEntityStorageRecipe(ShapedRecipe recipe) {
-        super(recipe.getId(), recipe.getGroup(), recipe.category(), recipe.getRecipeWidth(), recipe.getRecipeHeight(), recipe.getIngredients(),
+        super(recipe.getId(), recipe.getGroup(), recipe.category(), recipe.getWidth(), recipe.getHeight(), recipe.getIngredients(),
             recipe.result); // Gross, but better than always passing null
 
         REGISTERED_RECIPES.add(recipe.getId());
@@ -41,7 +42,7 @@ public class ShapedEntityStorageRecipe extends ShapedRecipe {
     public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
         ItemStack result = super.assemble(container, registryAccess);
         getInputEntityStorage(container).ifPresent(inputStorage -> {
-            result.getCapability(EIOCapabilities.ENTITY_STORAGE).ifPresent(resultStorage -> {
+            Capabilities.get(result, EIOCapabilities.ENTITY_STORAGE).ifPresent(resultStorage -> {
                 resultStorage.setStoredEntityData(inputStorage.getStoredEntityData());
             });
         });
@@ -58,7 +59,7 @@ public class ShapedEntityStorageRecipe extends ShapedRecipe {
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             ItemStack stack = container.getItem(slot);
 
-            LazyOptional<IEntityStorage> storage = stack.getCapability(EIOCapabilities.ENTITY_STORAGE);
+            LazyOptional<IEntityStorage> storage = Capabilities.get(stack, EIOCapabilities.ENTITY_STORAGE);
             if (storage.isPresent()) {
                 return storage;
             }

@@ -1,5 +1,6 @@
 package com.enderio.machines.common.recipe;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.EnderIO;
 import com.enderio.api.capability.IEntityStorage;
 import com.enderio.base.common.init.EIOCapabilities;
@@ -23,10 +24,10 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.transfer.IItemHandlerModifiable;
+import com.enderio.core.common.transfer.RecipeWrapper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -102,8 +103,8 @@ public class SoulBindingRecipe implements MachineRecipe<SoulBindingRecipe.Contai
         ItemStack vial = SoulBinderBlockEntity.INPUT_SOUL.getItemStack(container);
         List<OutputStack> results = getResultStacks(registryAccess);
         ItemStack result = results.get(0).getItem();
-        vial.getCapability(EIOCapabilities.ENTITY_STORAGE)
-            .ifPresent(inputEntity -> result.getCapability(EIOCapabilities.ENTITY_STORAGE)
+        Capabilities.get(vial, EIOCapabilities.ENTITY_STORAGE)
+            .ifPresent(inputEntity -> Capabilities.get(result, EIOCapabilities.ENTITY_STORAGE)
                 .ifPresent(resultEntity -> resultEntity.setStoredEntityData(inputEntity.getStoredEntityData())));
         return results;
     }
@@ -128,14 +129,14 @@ public class SoulBindingRecipe implements MachineRecipe<SoulBindingRecipe.Contai
             return false;
         }
 
-        LazyOptional<IEntityStorage> capability = container.getItem(0).getCapability(EIOCapabilities.ENTITY_STORAGE);
+        LazyOptional<IEntityStorage> capability = Capabilities.get(container.getItem(0), EIOCapabilities.ENTITY_STORAGE);
         if (!capability.isPresent()) { //vial (or other entity storage)
             return false;
         }
 
         if (souldata != null) { //is in the selected souldata
             if (SoulDataReloadListener.fromString(souldata).matches(
-                container.getItem(0).getCapability(EIOCapabilities.ENTITY_STORAGE).resolve().get()
+                Capabilities.get(container.getItem(0), EIOCapabilities.ENTITY_STORAGE).resolve().get()
                     .getStoredEntityData().getEntityType().get()).isEmpty()) {
                 return false;
             }
@@ -154,7 +155,7 @@ public class SoulBindingRecipe implements MachineRecipe<SoulBindingRecipe.Contai
                 return false;
             }
 
-            var entityType = ForgeRegistries.ENTITY_TYPES.getValue(type.get());
+            var entityType = BuiltInRegistries.ENTITY_TYPE.get(type.get());
             if (entityType == null) {
                 return false;
             }
@@ -214,7 +215,7 @@ public class SoulBindingRecipe implements MachineRecipe<SoulBindingRecipe.Contai
 
             MobCategory mobCategory = null;
             if (serializedRecipe.has("mob_category")) {
-                mobCategory = MobCategory.byName(serializedRecipe.get("mob_category").getAsString());
+                mobCategory = mobCategoryByName(serializedRecipe.get("mob_category").getAsString());
             }
 
             String souldata = null;
@@ -242,7 +243,7 @@ public class SoulBindingRecipe implements MachineRecipe<SoulBindingRecipe.Contai
 
                 MobCategory mobCategory = null;
                 if (mode == 2) {
-                    mobCategory = MobCategory.byName(buffer.readUtf());
+                    mobCategory = mobCategoryByName(buffer.readUtf());
                 }
 
                 String souldata = null;
@@ -282,5 +283,18 @@ public class SoulBindingRecipe implements MachineRecipe<SoulBindingRecipe.Contai
                 throw ex;
             }
         }
+    }
+
+    /**
+     * Forge's MobCategory.byName: null for unknown names.
+     */
+    @Nullable
+    private static MobCategory mobCategoryByName(String name) {
+        for (MobCategory category : MobCategory.values()) {
+            if (category.getName().equals(name)) {
+                return category;
+            }
+        }
+        return null;
     }
 }

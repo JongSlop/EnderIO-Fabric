@@ -6,13 +6,13 @@
       "item": "minecraft:lever"
     },
     {
-      "tag": "forge:dusts/redstone"
+      "tag": "c:redstone_dusts"
     },
     {
-      "tag": "forge:dusts/redstone"
+      "tag": "c:redstone_dusts"
     },
     {
-      "tag": "forge:dusts/redstone"
+      "tag": "c:redstone_dusts"
     }
   ],
   "result": {

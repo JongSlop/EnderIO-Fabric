@@ -6,13 +6,13 @@
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:ingots/iron"
+        "tag": "c:iron_ingots"
       }
     },
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:ender_pearls"
+        "tag": "c:ender_pearls"
       }
     }
   ],

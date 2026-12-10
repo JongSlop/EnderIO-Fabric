@@ -5,7 +5,7 @@
   "input": {
     "count": 8,
     "ingredient": {
-      "tag": "forge:gems/prismarine"
+      "tag": "c:prismarine"
     }
   }
 }

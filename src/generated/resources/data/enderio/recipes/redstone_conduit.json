@@ -6,7 +6,7 @@
       "item": "enderio:conduit_binder"
     },
     "I": {
-      "tag": "forge:ingots/redstone_alloy"
+      "tag": "c:redstone_alloy_ingots"
     }
   },
   "pattern": [

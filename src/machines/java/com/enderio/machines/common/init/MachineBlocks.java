@@ -1,5 +1,7 @@
 package com.enderio.machines.common.init;
 
+import com.enderio.machines.common.blockentity.FluidTankBlockEntity;
+
 import com.enderio.EnderIO;
 import com.enderio.base.client.renderer.PaintedBlockColor;
 import com.enderio.base.common.init.EIOCreativeTabs;
@@ -38,7 +40,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.client.model.generators.loaders.CompositeModelBuilder;
+import com.enderio.core.data.model.CompositeModelBuilder;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -62,7 +64,7 @@ public class MachineBlocks {
             .end()
             .texture("particle", EnderIO.loc("block/machine_side"))
         ))
-        .item((MachineBlock block, Item.Properties props) -> new FluidTankItem(block, props, 16000))
+        .item((MachineBlock block, Item.Properties props) -> new FluidTankItem(block, props, FluidTankBlockEntity.Standard.CAPACITY))
         .model((ctx, prov) -> {})
         .tab(EIOCreativeTabs.MACHINES)
         .build()
@@ -81,7 +83,7 @@ public class MachineBlocks {
                 .end()
                 .texture("particle", EnderIO.loc("block/machine_side"))
         ))
-        .item((MachineBlock block, Item.Properties props) -> new FluidTankItem(block, props, 32000))
+        .item((MachineBlock block, Item.Properties props) -> new FluidTankItem(block, props, FluidTankBlockEntity.Enhanced.CAPACITY))
         .model((ctx, prov) -> {})
         .tab(EIOCreativeTabs.MACHINES)
         .build()

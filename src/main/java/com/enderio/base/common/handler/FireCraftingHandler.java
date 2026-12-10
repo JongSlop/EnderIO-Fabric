@@ -1,5 +1,9 @@
 package com.enderio.base.common.handler;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import io.github.fabricators_of_create.porting_lib.event.common.RecipesUpdatedCallback;
+import io.github.fabricators_of_create.porting_lib.event.common.BlockEvents;
 import com.enderio.EnderIO;
 import com.enderio.base.common.config.BaseConfig;
 import com.enderio.base.common.init.EIORecipes;
@@ -23,11 +27,6 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraftforge.client.event.RecipesUpdatedEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +36,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 @SuppressWarnings("unused")
-@Mod.EventBusSubscriber(modid = EnderIO.MODID)
 public class FireCraftingHandler {
     private static final Random RANDOM = new Random();
     private static final ConcurrentMap<FireIndex, Long> FIRE_TRACKER = new ConcurrentHashMap<>();
@@ -47,13 +45,18 @@ public class FireCraftingHandler {
 
     private record FireIndex(BlockPos pos, ResourceKey<Level> dimension) {}
 
-    @SubscribeEvent
-    public static void onRecipeUpdate(RecipesUpdatedEvent event) {
-        recipesCached = false;
+    // Client only: RecipesUpdatedCallback cannot load on a dedicated server.
+    public static void registerClient() {
+        RecipesUpdatedCallback.EVENT.register(manager -> recipesCached = false);
     }
 
-    @SubscribeEvent
-    public static void on(BlockEvent.NeighborNotifyEvent event) {
+    public static void register() {
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> recipesCached = false);
+        BlockEvents.NEIGHBORS_NOTIFY.register(FireCraftingHandler::on);
+        ServerTickEvents.END_WORLD_TICK.register(FireCraftingHandler::onWorldTick);
+    }
+
+    public static void on(BlockEvents.NeighborNotifyEvent event) {
         if (event.getLevel() instanceof ServerLevel level) {
             // Finish early if we're not tracking any fires and this is a fire removal.
             boolean isFire = event.getState().getBlock() instanceof FireBlock;
@@ -139,22 +142,21 @@ public class FireCraftingHandler {
     }
 
     // Support worlds where firetick is disabled:
-    @SubscribeEvent
-    public static void onWorldTick(TickEvent.LevelTickEvent event) {
-        if (!FIRE_TRACKER.isEmpty() && !event.level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
+    public static void onWorldTick(ServerLevel level) {
+        if (!FIRE_TRACKER.isEmpty() && !level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
             // Create a list of positions that need to be turned to air. Fixes issues with the fire tracker being modified while we iterate
             List<BlockPos> blocksToClear = new ArrayList<>();
 
             // Search for any fires that are due to spawn drops.
-            long gameTime = event.level.getGameTime();
+            long gameTime = level.getGameTime();
             for (Map.Entry<FireIndex, Long> fire : FIRE_TRACKER.entrySet()) {
-                if (!fire.getKey().dimension().equals(event.level.dimension())) {
+                if (!fire.getKey().dimension().equals(level.dimension())) {
                     continue;
                 }
 
                 BlockPos pos = fire.getKey().pos();
                 if (gameTime > fire.getValue()) {
-                    if (event.level.getBlockState(pos).getBlock() instanceof FireBlock) {
+                    if (level.getBlockState(pos).getBlock() instanceof FireBlock) {
                         blocksToClear.add(pos);
                     } else {
                         FIRE_TRACKER.remove(fire.getKey());
@@ -164,7 +166,7 @@ public class FireCraftingHandler {
 
             // Turn them to air to trigger the usual event.
             for (BlockPos pos : blocksToClear) {
-                event.level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
         }
     }

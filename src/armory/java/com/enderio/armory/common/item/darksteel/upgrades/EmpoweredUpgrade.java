@@ -7,7 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.energy.EnergyStorage;
+import com.enderio.core.common.transfer.EnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;

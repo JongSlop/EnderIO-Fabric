@@ -16,9 +16,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.entity.IEntityAdditionalSpawnData;
+import io.github.fabricators_of_create.porting_lib.entity.PortingLibEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -35,7 +35,7 @@ public class PaintedSandEntity extends FallingBlockEntity implements IEntityAddi
 
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+        return PortingLibEntity.getEntitySpawningPacket(this);
     }
 
     @Override
@@ -56,19 +56,19 @@ public class PaintedSandEntity extends FallingBlockEntity implements IEntityAddi
             blockData = new CompoundTag();
         }
 
-        blockData.putString(EIONBTKeys.PAINT, Objects.requireNonNull(ForgeRegistries.BLOCKS.getKey(block)).toString());
+        blockData.putString(EIONBTKeys.PAINT, Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(block)).toString());
     }
 
     @Override
     public void writeSpawnData(FriendlyByteBuf buffer) {
         Block block = getPaint();
-        buffer.writeResourceLocation(block != null ? Objects.requireNonNull(ForgeRegistries.BLOCKS.getKey(block)) : new ResourceLocation(""));
+        buffer.writeResourceLocation(block != null ? Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(block)) : new ResourceLocation(""));
     }
 
     @Override
     public void readSpawnData(FriendlyByteBuf additionalData) {
         ResourceLocation rl = additionalData.readResourceLocation();
-        Block block = ForgeRegistries.BLOCKS.getValue(rl);
+        Block block = BuiltInRegistries.BLOCK.get(rl);
         if (block != null && block != Blocks.AIR) {
             setPaint(block);
         }

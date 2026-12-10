@@ -1,5 +1,6 @@
 package com.enderio.base.common.recipe;
 
+import net.minecraft.core.registries.Registries;
 import com.enderio.EnderIO;
 import com.enderio.base.common.init.EIORecipes;
 import com.enderio.core.common.recipes.EnderRecipe;
@@ -20,8 +21,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITag;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,8 +56,7 @@ public class FireCraftingRecipe implements EnderRecipe<Container> {
     public List<Block> getBases() {
         List<Block> blocks = new ArrayList<>(bases);
         for (TagKey<Block> blockTagKey : baseTags) {
-            ITag<Block> tag = ForgeRegistries.BLOCKS.tags().getTag(blockTagKey);
-            blocks.addAll(tag.stream().toList());
+            BuiltInRegistries.BLOCK.getTagOrEmpty(blockTagKey).forEach(holder -> blocks.add(holder.value()));
         }
         return blocks;
     }
@@ -123,14 +122,14 @@ public class FireCraftingRecipe implements EnderRecipe<Container> {
                 if (baseBlock instanceof JsonObject obj) {
                     if (obj.has("block")) {
                         String id = obj.get("block").getAsString();
-                        Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(id));
+                        Block block = BuiltInRegistries.BLOCK.get(new ResourceLocation(id));
                         if (block == null) {
                             throw new ResourceLocationException("Missing block " + id + " for fire crafting recipe " + recipeId);
                         } else {
                             baseBlocks.add(block);
                         }
                     } else if (obj.has("tag")) {
-                        baseTags.add(BlockTags.create(new ResourceLocation(obj.get("tag").getAsString())));
+                        baseTags.add(TagKey.create(Registries.BLOCK, new ResourceLocation(obj.get("tag").getAsString())));
                     } else {
                         throw new UnsupportedOperationException("Unknown block entry for fire crafting recipe " + recipeId);
                     }
@@ -151,8 +150,8 @@ public class FireCraftingRecipe implements EnderRecipe<Container> {
             try {
                 ResourceLocation lootTable = buffer.readResourceLocation();
                 int maxItemDrops = buffer.readInt();
-                List<Block> baseBlocks = buffer.readList(buf -> ForgeRegistries.BLOCKS.getValue(buf.readResourceLocation()));
-                List<TagKey<Block>> baseTags = buffer.readList(buf -> BlockTags.create(buf.readResourceLocation()));
+                List<Block> baseBlocks = buffer.readList(buf -> BuiltInRegistries.BLOCK.get(buf.readResourceLocation()));
+                List<TagKey<Block>> baseTags = buffer.readList(buf -> TagKey.create(Registries.BLOCK, buf.readResourceLocation()));
                 List<ResourceLocation> dimensions = buffer.readList(FriendlyByteBuf::readResourceLocation);
                 return new FireCraftingRecipe(recipeId, lootTable, maxItemDrops, baseBlocks, baseTags, dimensions);
             } catch (Exception e) {
@@ -166,7 +165,7 @@ public class FireCraftingRecipe implements EnderRecipe<Container> {
             try {
                 buffer.writeResourceLocation(recipe.lootTable);
                 buffer.writeInt(recipe.maxItemDrops);
-                buffer.writeCollection(recipe.bases, (buf, block) -> buf.writeResourceLocation(Objects.requireNonNull(ForgeRegistries.BLOCKS.getKey(block))));
+                buffer.writeCollection(recipe.bases, (buf, block) -> buf.writeResourceLocation(Objects.requireNonNull(BuiltInRegistries.BLOCK.getKey(block))));
                 buffer.writeCollection(recipe.baseTags, (buf, tag) -> buf.writeResourceLocation(tag.location()));
                 buffer.writeCollection(recipe.dimensions, FriendlyByteBuf::writeResourceLocation);
             } catch (Exception ex) {

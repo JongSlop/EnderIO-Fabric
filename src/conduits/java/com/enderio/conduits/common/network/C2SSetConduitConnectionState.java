@@ -10,8 +10,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import com.enderio.core.common.network.NetworkDirection;
+import com.enderio.core.common.network.NetworkEvent;
 
 import java.util.Optional;
 
@@ -32,7 +32,7 @@ public class C2SSetConduitConnectionState implements Packet {
     public C2SSetConduitConnectionState(FriendlyByteBuf buf) {
         pos = buf.readBlockPos();
         direction = buf.readEnum(Direction.class);
-        conduitType = EIOConduitTypes.REGISTRY.get().getValue(buf.readResourceLocation());
+        conduitType = EIOConduitTypes.REGISTRY.get().get(buf.readResourceLocation());
         connectionState = DynamicConnectionState.fromNetwork(buf);
     }
 

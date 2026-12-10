@@ -20,6 +20,8 @@ SOFTWARE.
 
 package com.enderio.machines.common.souldata;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import com.enderio.EnderIO;
 import com.enderio.core.common.network.CoreNetwork;
 import com.enderio.core.common.network.Packet;
@@ -32,9 +34,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.network.PacketDistributor;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,7 +48,7 @@ import java.util.function.Function;
  * to the forge events necessary for syncing datapack data to clients.
  * @param <T> The type of the objects that the codec is parsing jsons as
  */
-public class SoulDataReloadListener<T extends ISoulData> extends SimpleJsonResourceReloadListener {
+public class SoulDataReloadListener<T extends ISoulData> extends SimpleJsonResourceReloadListener implements IdentifiableResourceReloadListener {
     private static final Gson GSON = new Gson();
     public Map<ResourceLocation,T> map = new HashMap<>();
     private final Codec<T> codec;
@@ -106,20 +105,14 @@ public class SoulDataReloadListener<T extends ISoulData> extends SimpleJsonResou
      * @return this manager object
      */
     public <P extends Packet> SoulDataReloadListener<T> subscribeAsSyncable(final Function<Map<ResourceLocation, T>, P> packetFactory) {
-        MinecraftForge.EVENT_BUS.addListener(this.getDatapackSyncListener(packetFactory));
+        // Sent to each player on join and after every datapack reload.
+        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> CoreNetwork.sendToPlayer(player, packetFactory.apply(this.map)));
         return this;
     }
 
-    /** Generate an event listener function for the on-datapack-sync event **/
-    private <P extends Packet> Consumer<OnDatapackSyncEvent> getDatapackSyncListener(final Function<Map<ResourceLocation, T>, P> packetFactory) {
-        return event -> {
-            ServerPlayer player = event.getPlayer();
-            P packet = packetFactory.apply(this.map);
-            PacketDistributor.PacketTarget target = player == null
-                ? PacketDistributor.ALL.noArg()
-                : PacketDistributor.PLAYER.with(() -> player);
-            CoreNetwork.send(target, packet);
-        };
+    @Override
+    public ResourceLocation getFabricId() {
+        return new ResourceLocation("enderio", "soul_data/" + folderName);
     }
 
     /**

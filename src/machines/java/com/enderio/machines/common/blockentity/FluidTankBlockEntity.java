@@ -1,5 +1,9 @@
 package com.enderio.machines.common.blockentity;
 
+import io.github.fabricators_of_create.porting_lib.item.XpRepairItem;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import com.enderio.api.transfer.FluidUnits;
+import com.enderio.api.capability.Capabilities;
 import com.enderio.base.common.tag.EIOTags;
 import com.enderio.base.common.util.ExperienceUtil;
 import com.enderio.core.common.network.slot.FluidStackNetworkDataSlot;
@@ -29,11 +33,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidType;
+import com.enderio.api.transfer.IFluidHandler;
+import com.enderio.api.transfer.IFluidHandlerItem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -46,7 +50,7 @@ public abstract class FluidTankBlockEntity extends MachineBlockEntity implements
     private static final TankAccess TANK = new TankAccess();
 
     public static class Standard extends FluidTankBlockEntity {
-        public static final int CAPACITY = 16 * FluidType.BUCKET_VOLUME;
+        public static final long CAPACITY = 16 * FluidUnits.BUCKET;
 
         public Standard(BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState) {
             super(type, worldPosition, blockState);
@@ -59,7 +63,7 @@ public abstract class FluidTankBlockEntity extends MachineBlockEntity implements
     }
 
     public static class Enhanced extends FluidTankBlockEntity {
-        public static final int CAPACITY = 32 * FluidType.BUCKET_VOLUME;
+        public static final long CAPACITY = 32 * FluidUnits.BUCKET;
 
         public Enhanced(BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState) {
             super(type, worldPosition, blockState);
@@ -106,7 +110,7 @@ public abstract class FluidTankBlockEntity extends MachineBlockEntity implements
 
     public boolean acceptItemFill(ItemStack item) {
         // bucket types
-        Optional<IFluidHandlerItem> fluidHandlerCap = item.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+        Optional<IFluidHandlerItem> fluidHandlerCap = Capabilities.get(item, TransferCapabilities.FLUID_HANDLER_ITEM).resolve();
 
         if (fluidHandlerCap.isPresent()) {
             return true;
@@ -125,7 +129,7 @@ public abstract class FluidTankBlockEntity extends MachineBlockEntity implements
 
     public boolean acceptItemDrain(ItemStack item) {
         // bucket types
-        Optional<IFluidHandlerItem> fluidHandlerCap = item.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+        Optional<IFluidHandlerItem> fluidHandlerCap = Capabilities.get(item, TransferCapabilities.FLUID_HANDLER_ITEM).resolve();
 
         if (fluidHandlerCap.isPresent()) {
             return true;
@@ -135,7 +139,7 @@ public abstract class FluidTankBlockEntity extends MachineBlockEntity implements
         FluidStack fluid = TANK.getFluid(this);
 
         if (item.isDamageableItem() && !fluid.isEmpty() && fluid.getFluid().is(EIOTags.Fluids.EXPERIENCE)) {
-            if (item.getEnchantmentLevel(Enchantments.MENDING) > 0) {
+            if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MENDING, item) > 0) {
                 return true;
             }
         }
@@ -206,19 +210,19 @@ public abstract class FluidTankBlockEntity extends MachineBlockEntity implements
         if (!inputItem.isEmpty()) {
             if (inputItem.getItem() instanceof BucketItem filledBucket) {
                 if (outputItem.isEmpty() || (outputItem.getItem() == Items.BUCKET && outputItem.getCount() < outputItem.getMaxStackSize())) {
-                    int filled = TANK.fill(this, new FluidStack(filledBucket.getFluid(), FluidType.BUCKET_VOLUME), IFluidHandler.FluidAction.SIMULATE);
-                    if (filled == FluidType.BUCKET_VOLUME) {
-                        TANK.fill(this, new FluidStack(filledBucket.getFluid(), FluidType.BUCKET_VOLUME), IFluidHandler.FluidAction.EXECUTE);
+                    long filled = TANK.fill(this, new FluidStack(filledBucket.content, FluidUnits.BUCKET), IFluidHandler.FluidAction.SIMULATE);
+                    if (filled == FluidUnits.BUCKET) {
+                        TANK.fill(this, new FluidStack(filledBucket.content, FluidUnits.BUCKET), IFluidHandler.FluidAction.EXECUTE);
                         inputItem.shrink(1);
                         FLUID_FILL_OUTPUT.insertItem(this, Items.BUCKET.getDefaultInstance(), false);
                     }
                 }
             } else {
-                Optional<IFluidHandlerItem> fluidHandlerCap = inputItem.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+                Optional<IFluidHandlerItem> fluidHandlerCap = Capabilities.get(inputItem, TransferCapabilities.FLUID_HANDLER_ITEM).resolve();
                 if (fluidHandlerCap.isPresent() && outputItem.isEmpty()) {
                     IFluidHandlerItem itemFluid = fluidHandlerCap.get();
 
-                    int filled = moveFluids(itemFluid, getFluidHandler(), TANK.getCapacity(this));
+                    long filled = moveFluids(itemFluid, getFluidHandler(), TANK.getCapacity(this));
                     if (filled > 0) {
                         FLUID_FILL_OUTPUT.setStackInSlot(this, itemFluid.getContainer());
                         FLUID_FILL_INPUT.setStackInSlot(this, ItemStack.EMPTY);
@@ -245,10 +249,10 @@ public abstract class FluidTankBlockEntity extends MachineBlockEntity implements
         if (!inputItem.isEmpty()) {
             if (inputItem.getItem() == Items.BUCKET) {
                 if (!TANK.getFluid(this).isEmpty()) {
-                    FluidStack stack = TANK.drain(this, FluidType.BUCKET_VOLUME, IFluidHandler.FluidAction.SIMULATE);
-                    if (stack.getAmount() == FluidType.BUCKET_VOLUME && (outputItem.isEmpty() || (outputItem.getItem() == stack.getFluid().getBucket()
+                    FluidStack stack = TANK.drain(this, FluidUnits.BUCKET, IFluidHandler.FluidAction.SIMULATE);
+                    if (stack.getAmount() == FluidUnits.BUCKET && (outputItem.isEmpty() || (outputItem.getItem() == stack.getFluid().getBucket()
                         && outputItem.getCount() < outputItem.getMaxStackSize()))) {
-                        TANK.drain(this, FluidType.BUCKET_VOLUME, IFluidHandler.FluidAction.EXECUTE);
+                        TANK.drain(this, FluidUnits.BUCKET, IFluidHandler.FluidAction.EXECUTE);
                         inputItem.shrink(1);
                         if (outputItem.isEmpty()) {
                             FLUID_DRAIN_OUTPUT.setStackInSlot(this, stack.getFluid().getBucket().getDefaultInstance());
@@ -258,10 +262,10 @@ public abstract class FluidTankBlockEntity extends MachineBlockEntity implements
                     }
                 }
             } else {
-                Optional<IFluidHandlerItem> fluidHandlerCap = inputItem.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+                Optional<IFluidHandlerItem> fluidHandlerCap = Capabilities.get(inputItem, TransferCapabilities.FLUID_HANDLER_ITEM).resolve();
                 if (fluidHandlerCap.isPresent() && outputItem.isEmpty()) {
                     IFluidHandlerItem itemFluid = fluidHandlerCap.get();
-                    int filled = moveFluids(getFluidHandler(), itemFluid, TANK.getFluidAmount(this));
+                    long filled = moveFluids(getFluidHandler(), itemFluid, TANK.getFluidAmount(this));
                     if (filled > 0) {
                         FLUID_DRAIN_OUTPUT.setStackInSlot(this, itemFluid.getContainer());
                         FLUID_DRAIN_INPUT.setStackInSlot(this, ItemStack.EMPTY);
@@ -312,16 +316,16 @@ public abstract class FluidTankBlockEntity extends MachineBlockEntity implements
 
         if (!fluid.isEmpty() && fluid.getFluid().is(EIOTags.Fluids.EXPERIENCE)) {
             ItemStack tool = FLUID_DRAIN_INPUT.getItemStack(this);
-            if (tool.isDamageableItem() && tool.getEnchantmentLevel(Enchantments.MENDING) > 0) {
+            if (tool.isDamageableItem() && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MENDING, tool) > 0) {
 
                 ItemStack repairedTool = tool.copy();
 
                 int damage = tool.getDamageValue();
-                int xpAmount = (int) Math.floor(damage / tool.getXpRepairRatio());
+                int xpAmount = (int) Math.floor(damage / xpRepairRatio(tool));
                 int fluidAmount = xpAmount * ExperienceUtil.EXP_TO_FLUID;
 
                 FluidStack drainedXp = TANK.drain(this, fluidAmount, IFluidHandler.FluidAction.EXECUTE);
-                int repairAmount = (int) Math.floor(drainedXp.getAmount() * tool.getXpRepairRatio() / ExperienceUtil.EXP_TO_FLUID);
+                int repairAmount = (int) Math.floor(drainedXp.getAmount() * xpRepairRatio(tool) / ExperienceUtil.EXP_TO_FLUID);
                 repairedTool.setDamageValue(Math.max(0, damage - repairAmount));
 
                 FLUID_DRAIN_INPUT.setStackInSlot(this, ItemStack.EMPTY);
@@ -362,4 +366,9 @@ public abstract class FluidTankBlockEntity extends MachineBlockEntity implements
     }
 
     // endregion
+
+    /** Durability repaired per experience point (vanilla mending: 2). */
+    private static float xpRepairRatio(ItemStack tool) {
+        return tool.getItem() instanceof XpRepairItem repairItem ? repairItem.getXpRepairRatio(tool) : 2.0f;
+    }
 }

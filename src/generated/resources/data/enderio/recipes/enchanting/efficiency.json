@@ -5,7 +5,7 @@
   "input": {
     "count": 12,
     "ingredient": {
-      "tag": "forge:dusts/redstone"
+      "tag": "c:redstone_dusts"
     }
   }
 }

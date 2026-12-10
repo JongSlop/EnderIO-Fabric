@@ -6,13 +6,13 @@
     {
       "count": 4,
       "ingredient": {
-        "tag": "forge:gems/quartz"
+        "tag": "c:quartz"
       }
     },
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:storage_blocks/amethyst"
+        "tag": "c:amethyst_blocks"
       }
     }
   ],

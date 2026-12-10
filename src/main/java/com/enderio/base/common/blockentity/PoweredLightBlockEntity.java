@@ -1,5 +1,6 @@
 package com.enderio.base.common.blockentity;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.base.EIONBTKeys;
 import com.enderio.base.common.block.light.Light;
 import com.enderio.base.common.block.light.PoweredLight;
@@ -16,9 +17,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.transfer.IEnergyStorage;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -85,8 +86,10 @@ public class PoweredLightBlockEntity extends BlockEntity{
 				next.add(relative);
 				if (level.getBlockState(relative).isAir()) {
 					level.setBlock(relative, EIOBlocks.LIGHT_NODE.get().defaultBlockState(), Block.UPDATE_ALL);
-					if (level.getBlockEntity(relative) instanceof LightNodeBlockEntity light) {
-						light.setMaster((PoweredLightBlockEntity) level.getBlockEntity(center));
+					// The light can be popped off by the node's own block update, so the master may be gone already.
+					if (level.getBlockEntity(relative) instanceof LightNodeBlockEntity light
+						&& level.getBlockEntity(center) instanceof PoweredLightBlockEntity master) {
+						light.setMaster(master);
 					}
 				}
 				boolean bl = false;
@@ -155,7 +158,7 @@ public class PoweredLightBlockEntity extends BlockEntity{
 	private static void consumePower(Level level, BlockPos pos, BlockState state, PoweredLightBlockEntity e) {
 		BlockEntity be = level.getBlockEntity(pos.relative(state.getValue(Light.FACING).getOpposite()));
 		if (be != null) {
-			LazyOptional<IEnergyStorage> energy = be.getCapability(ForgeCapabilities.ENERGY, state.getValue(Light.FACING));
+			LazyOptional<IEnergyStorage> energy = Capabilities.get(be, TransferCapabilities.ENERGY, state.getValue(Light.FACING));
 			if (energy.isPresent()) {
 				if (energy.resolve().get().extractEnergy(RF_USE_TICK, true) == RF_USE_TICK) {
 					boolean powered = level.hasNeighborSignal(pos);

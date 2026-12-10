@@ -3,13 +3,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "tag": "forge:dusts/lapis"
+      "tag": "c:lapis_dusts"
     },
     {
-      "tag": "forge:dusts/coal"
+      "tag": "c:coal_dusts"
     },
     {
-      "tag": "forge:silicon"
+      "tag": "c:silicon"
     }
   ],
   "result": {

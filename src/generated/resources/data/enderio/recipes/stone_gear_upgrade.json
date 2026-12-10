@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "G": {
-      "tag": "forge:gears/wood"
+      "tag": "c:wood_gears"
     },
     "I": {
-      "tag": "forge:cobblestone"
+      "tag": "c:cobblestone"
     }
   },
   "pattern": [

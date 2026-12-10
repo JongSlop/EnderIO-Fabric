@@ -1,5 +1,12 @@
 package com.enderio.conduits.common.conduit.block;
 
+import com.enderio.core.common.util.PlayerReach;
+
+import io.github.fabricators_of_create.porting_lib.block.PlayerDestroyBlock;
+import io.github.fabricators_of_create.porting_lib.block.ConnectableRedstoneBlock;
+import com.enderio.core.common.block.PickableBlock;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.conduit.ConduitType;
 import com.enderio.api.integration.IntegrationManager;
 import com.enderio.base.common.init.EIOCapabilities;
@@ -57,30 +64,22 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.NetworkHooks;
+import io.github.fabricators_of_create.porting_lib.util.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-@Mod.EventBusSubscriber
-public class ConduitBlock extends Block implements EntityBlock, SimpleWaterloggedBlock {
+public class ConduitBlock extends Block implements EntityBlock, SimpleWaterloggedBlock, PickableBlock, ConnectableRedstoneBlock, PlayerDestroyBlock {
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     private static final boolean ENABLE_FACADES = false;
 
     public ConduitBlock(Properties properties) {
-        super(properties);
+        super(properties.pushReaction(PushReaction.BLOCK));
         registerDefaultState(getStateDefinition().any().setValue(WATERLOGGED, false));
     }
 
-    @Override
-    public PushReaction getPistonPushReaction(BlockState pState) {
-        return PushReaction.BLOCK;
-    }
 
     @SuppressWarnings("deprecation")
     @Override
@@ -228,7 +227,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
             BlockPos blockpos = conduit.getBlockPos();
 
             BlockState blockState = level.getBlockState(blockpos);
-            SoundType soundtype = blockState.getSoundType(level, blockpos, player);
+            SoundType soundtype = blockState.getSoundType();
             level.playSound(player, blockpos, soundtype.getPlaceSound(), SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F,
                 soundtype.getPitch() * 0.8F);
             level.gameEvent(GameEvent.BLOCK_PLACE, blockpos, GameEvent.Context.of(player, blockState));
@@ -299,18 +298,21 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
         return Optional.empty();
     }
 
-    @SubscribeEvent
-    public static void handleShiftYeta(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getItemStack().is(EIOTags.Items.WRENCH)
-            && event.getLevel().getBlockEntity(event.getPos()) instanceof ConduitBlockEntity conduit
-            && event.getEntity().isSteppingCarefully()) {
+    public static void registerEvents() {
+        // Sneak + wrench removes the clicked conduit, before the block's own use.
+        UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+            if (player.getItemInHand(hand).is(EIOTags.Items.WRENCH)
+                && level.getBlockEntity(hitResult.getBlockPos()) instanceof ConduitBlockEntity conduit
+                && player.isSteppingCarefully()) {
 
-            @Nullable ConduitType<?> type = conduit.getShape().getConduit(event.getPos(), event.getHitVec());
-            if (type != null) {
-                conduit.removeTypeAndDelete(event.getEntity(), type);
-                event.setCanceled(true);
+                @Nullable ConduitType<?> type = conduit.getShape().getConduit(hitResult.getBlockPos(), hitResult);
+                if (type != null) {
+                    conduit.removeTypeAndDelete(player, type);
+                    return InteractionResult.sidedSuccess(level.isClientSide());
+                }
             }
-        }
+            return InteractionResult.PASS;
+        });
     }
 
     private Optional<InteractionResult> handleFacade(ConduitBlockEntity conduit, Player player, ItemStack stack, BlockHitResult hit, boolean isClientSide) {
@@ -424,7 +426,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
             if (hitResult.getBlockPos().equals(pos)) {
                 target = hitResult;
             } else {
-                return level.getBlockState(hitResult.getBlockPos()).getCloneItemStack(hitResult, level, hitResult.getBlockPos(), player);
+                return PickableBlock.pick(level.getBlockState(hitResult.getBlockPos()), hitResult, level, hitResult.getBlockPos(), player);
             }
         }
 
@@ -434,7 +436,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
                 return type.getConduitItem().getDefaultInstance();
             }
         }
-        return super.getCloneItemStack(state, target, level, pos, player);
+        return PickableBlock.super.getCloneItemStack(state, target, level, pos, player);
     }
 
     @Nullable
@@ -476,7 +478,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
 
     @Override
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
-        HitResult hit = player.pick(player.getBlockReach() + 5, 1, false);
+        HitResult hit = player.pick(PlayerReach.blockReach(player) + 5, 1, false);
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof ConduitBlockEntity conduit) {
             @Nullable ConduitType<?> conduitType = conduit.getShape().getConduit(((BlockHitResult) hit).getBlockPos(), hit);
@@ -488,11 +490,11 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
                 return true;
             }
 
-            SoundType soundtype = state.getSoundType(level, pos, player);
+            SoundType soundtype = state.getSoundType();
             level.playSound(player, pos, soundtype.getBreakSound(), SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F, soundtype.getPitch() * 0.8F);
 
             if (conduit.removeType(conduitType, !player.getAbilities().instabuild)) {
-                return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+                return PlayerDestroyBlock.super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
             }
 
             level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(player, state));
@@ -528,7 +530,7 @@ public class ConduitBlock extends Block implements EntityBlock, SimpleWaterlogge
     //@formatter:on
 
     private int getSignalOutput(DynamicConnectionState dyn, RedstoneConduitData data) {
-        return dyn.filterInsert().getCapability(EIOCapabilities.FILTER)
+        return Capabilities.get(dyn.filterInsert(), EIOCapabilities.FILTER)
             .filter(filter -> filter instanceof RedstoneInsertFilter)
             .map(filter -> ((RedstoneInsertFilter) filter).getOutputSignal(data, dyn.insertChannel()))
             .orElse(data.getSignal(dyn.insertChannel()));

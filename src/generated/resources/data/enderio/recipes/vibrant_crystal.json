@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "D": {
-      "tag": "forge:gems/emerald"
+      "tag": "c:emeralds"
     },
     "P": {
-      "tag": "forge:nuggets/vibrant_alloy"
+      "tag": "c:vibrant_alloy_nuggets"
     }
   },
   "pattern": [

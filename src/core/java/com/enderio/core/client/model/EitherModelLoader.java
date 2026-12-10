@@ -14,10 +14,9 @@ import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraftforge.client.model.geometry.IGeometryBakingContext;
-import net.minecraftforge.client.model.geometry.IGeometryLoader;
-import net.minecraftforge.client.model.geometry.IUnbakedGeometry;
-import net.minecraftforge.fml.ModList;
+import io.github.fabricators_of_create.porting_lib.models.geometry.IGeometryLoader;
+import io.github.fabricators_of_create.porting_lib.models.geometry.IUnbakedGeometry;
+import net.fabricmc.loader.api.FabricLoader;
 
 import java.util.function.Function;
 
@@ -26,22 +25,22 @@ import java.util.function.Function;
  */
 public class EitherModelLoader implements IGeometryLoader<EitherModelLoader.Unbaked> {
 
-        @Override
+    @Override
     public Unbaked read(JsonObject json, JsonDeserializationContext context) throws JsonParseException {
         final String id = GsonHelper.getAsString(json, "mod");
-        final JsonElement element = GsonHelper.getAsJsonObject(json, ModList.get().isLoaded(id) ? "if" : "else");
+        final JsonElement element = GsonHelper.getAsJsonObject(json, FabricLoader.getInstance().isModLoaded(id) ? "if" : "else");
         return new Unbaked(context.deserialize(element, BlockModel.class));
     }
 
     public record Unbaked(BlockModel model) implements IUnbakedGeometry<Unbaked> {
 
         @Override
-        public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides, ResourceLocation id) {
+        public BakedModel bake(BlockModel owner, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides, ResourceLocation id, boolean isGui3d) {
             return model.bake(baker, model, spriteGetter, modelState, id, true);
         }
 
         @Override
-        public void resolveParents(Function<ResourceLocation, UnbakedModel> modelGetter, IGeometryBakingContext context) {
+        public void resolveParents(Function<ResourceLocation, UnbakedModel> modelGetter, BlockModel owner) {
             model.resolveParents(modelGetter);
         }
     }

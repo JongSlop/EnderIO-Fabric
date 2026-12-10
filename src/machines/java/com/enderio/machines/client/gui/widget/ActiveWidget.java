@@ -1,5 +1,6 @@
 package com.enderio.machines.client.gui.widget;
 
+import net.minecraft.client.Minecraft;
 import com.enderio.EnderIO;
 import com.enderio.core.client.gui.widgets.EIOWidget;
 import com.enderio.machines.common.blockentity.MachineState;
@@ -51,7 +52,7 @@ public class ActiveWidget extends EIOWidget {
             if (list.isEmpty()){
                 list = List.of(MachineLang.TOOLTIP_IDLE);
             }
-            guiGraphics.renderTooltip(displayOn.getMinecraft().font, list, Optional.empty(), mouseX, mouseY);
+            guiGraphics.renderTooltip(Minecraft.getInstance().font, list, Optional.empty(), mouseX, mouseY);
         }
     }
 

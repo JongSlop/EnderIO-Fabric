@@ -3,13 +3,13 @@
   "category": "misc",
   "key": {
     "A": {
-      "tag": "forge:ingots/copper_alloy"
+      "tag": "c:copper_alloy_ingots"
     },
     "C": {
       "item": "enderio:double_layer_capacitor"
     },
     "R": {
-      "tag": "forge:storage_blocks/redstone"
+      "tag": "c:redstone_blocks"
     }
   },
   "pattern": [

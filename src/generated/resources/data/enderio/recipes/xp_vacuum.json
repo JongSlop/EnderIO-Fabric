@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "I": {
-      "tag": "forge:ingots/iron"
+      "tag": "c:iron_ingots"
     },
     "P": {
-      "tag": "forge:gems/pulsating_crystal"
+      "tag": "c:pulsating_crystal_gems"
     },
     "R": {
       "item": "enderio:experience_rod"

@@ -1,5 +1,6 @@
 package com.enderio.base.common.item.misc;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.CoordinateSelection;
 import com.enderio.api.capability.ICoordinateSelectionHolder;
 import com.enderio.api.capability.IMultiCapabilityItem;
@@ -24,8 +25,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.network.NetworkHooks;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.util.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -86,13 +87,13 @@ public class LocationPrintoutItem extends Item implements IMultiCapabilityItem {
     }
 
     public static Optional<CoordinateSelection> getSelection(ItemStack stack) {
-        return stack.getCapability(EIOCapabilities.COORDINATE_SELECTION_HOLDER)
+        return Capabilities.get(stack, EIOCapabilities.COORDINATE_SELECTION_HOLDER)
             .filter(ICoordinateSelectionHolder::hasSelection)
             .map(ICoordinateSelectionHolder::getSelection);
     }
 
     public static void setSelection(ItemStack stack, CoordinateSelection selection) {
-        stack.getCapability(EIOCapabilities.COORDINATE_SELECTION_HOLDER).ifPresent(selectionHolder -> selectionHolder.setSelection(selection));
+        Capabilities.get(stack, EIOCapabilities.COORDINATE_SELECTION_HOLDER).ifPresent(selectionHolder -> selectionHolder.setSelection(selection));
     }
 
     @Override

@@ -6,8 +6,8 @@ import com.enderio.core.common.util.TooltipUtil;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import com.enderio.core.common.network.NetworkDirection;
+import com.enderio.core.common.network.NetworkEvent;
 import com.enderio.base.common.lang.EIOLang;
 
 import java.util.Optional;

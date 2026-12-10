@@ -1,26 +1,31 @@
 package com.enderio.base.data.tags;
 
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import com.enderio.EnderIO;
 import com.enderio.base.common.init.EIOFluids;
 import com.enderio.base.common.tag.EIOTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.FluidTagsProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-public class EIOFluidTagsProvider extends FluidTagsProvider {
+public class EIOFluidTagsProvider extends FabricTagProvider.FluidTagProvider {
 
-    public EIOFluidTagsProvider(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pProvider,
-        @Nullable ExistingFileHelper existingFileHelper) {
-        super(pOutput, pProvider, EnderIO.MODID, existingFileHelper);
+    // Fabric datagen rejects two providers with the same name, and several modules add tags for one registry.
+    @Override
+    public String getName() {
+        return "Tags: " + getClass().getName();
+    }
+
+    public EIOFluidTagsProvider(FabricDataOutput pOutput, CompletableFuture<HolderLookup.Provider> pProvider) {
+        super(pOutput, pProvider);
     }
 
     @Override
     protected void addTags(HolderLookup.Provider pProvider) {
-        tag(EIOTags.Fluids.COLD_FIRE_IGNITER_FUEL).add(EIOFluids.VAPOR_OF_LEVITY.get().getSource());
-        tag(EIOTags.Fluids.STAFF_OF_LEVITY_FUEL).add(EIOFluids.VAPOR_OF_LEVITY.get().getSource());
+        getOrCreateTagBuilder(EIOTags.Fluids.COLD_FIRE_IGNITER_FUEL).add(EIOFluids.VAPOR_OF_LEVITY.get().getSource());
+        getOrCreateTagBuilder(EIOTags.Fluids.STAFF_OF_LEVITY_FUEL).add(EIOFluids.VAPOR_OF_LEVITY.get().getSource());
     }
 }

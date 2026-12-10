@@ -1,5 +1,6 @@
 package com.enderio.base.common.block.painted;
 
+import com.enderio.core.common.block.PickableBlock;
 import com.enderio.base.common.blockentity.SinglePaintedBlockEntity;
 import com.enderio.base.common.init.EIOBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -16,10 +17,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
 
-public class PaintedStairBlock extends StairBlock implements EntityBlock, IPaintedBlock {
+public class PaintedStairBlock extends StairBlock implements EntityBlock, IPaintedBlock, PickableBlock {
 
     public PaintedStairBlock(Properties properties) {
-        super(Blocks.OAK_PLANKS::defaultBlockState, properties);
+        super(Blocks.OAK_PLANKS.defaultBlockState(), properties);
     }
 
     @Nullable

@@ -17,7 +17,7 @@
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:ingots/gold"
+        "tag": "c:gold_ingots"
       }
     }
   ],

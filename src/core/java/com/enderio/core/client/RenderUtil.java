@@ -5,15 +5,28 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraftforge.client.model.IQuadTransformer;
+import com.enderio.core.client.model.IQuadTransformer;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import static net.minecraftforge.client.model.IQuadTransformer.COLOR;
-import static net.minecraftforge.client.model.IQuadTransformer.STRIDE;
+import static com.enderio.core.client.model.IQuadTransformer.COLOR;
+import static com.enderio.core.client.model.IQuadTransformer.STRIDE;
 
 public class RenderUtil {
+    /**
+     * The entity-sheet render type that draws a block model the way its chunk layer would (Forge's RenderTypeHelper).
+     */
+    public static net.minecraft.client.renderer.RenderType getEntityRenderType(net.minecraft.client.renderer.RenderType chunkRenderType) {
+        if (chunkRenderType == net.minecraft.client.renderer.RenderType.translucent()) {
+            return net.minecraft.client.renderer.Sheets.translucentCullBlockSheet();
+        }
+        if (chunkRenderType == net.minecraft.client.renderer.RenderType.solid()) {
+            return net.minecraft.client.renderer.Sheets.solidBlockSheet();
+        }
+        return net.minecraft.client.renderer.Sheets.cutoutBlockSheet();
+    }
+
     /**
      * Render a face with its texture with local face coordinates.
      * Note: Up and Down UVs may not be accurate, please PR with a fix (and test all uses of this method) to modify it.
@@ -69,7 +82,6 @@ public class RenderUtil {
     }
 
     /**
-     * {@see net.minecraftforge.client.model.pipeline.QuadBakingVertexConsumer}
      * @return packedUV Data
      */
     public static int[] packUV(float u, float v) {

@@ -5,8 +5,7 @@ import com.enderio.api.conduit.ConduitData;
 import com.enderio.api.conduit.ConduitType;
 import com.enderio.api.conduit.screen.ConduitScreenExtension;
 import com.enderio.api.conduit.screen.RegisterConduitScreenExtensionsEvent;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.ModLoader;
+import com.enderio.api.LogicalSide;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -18,7 +17,7 @@ public class ConduitScreenExtensions {
     @UseOnly(LogicalSide.CLIENT)
     public static void init() {
         var event = new RegisterConduitScreenExtensionsEvent();
-        ModLoader.get().postEvent(event);
+        RegisterConduitScreenExtensionsEvent.EVENT.invoker().register(event);
         var factories = event.getExtensions();
 
         EXTENSIONS = new HashMap<>();

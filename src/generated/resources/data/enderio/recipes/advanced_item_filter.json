@@ -11,7 +11,7 @@
       }
     ],
     "R": {
-      "tag": "forge:dusts/redstone"
+      "tag": "c:redstone_dusts"
     },
     "Z": {
       "item": "enderio:z_logic_controller"

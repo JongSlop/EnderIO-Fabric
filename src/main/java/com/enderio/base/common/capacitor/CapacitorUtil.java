@@ -1,5 +1,6 @@
 package com.enderio.base.common.capacitor;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.EnderIO;
 import com.enderio.api.capacitor.CapacitorModifier;
 import com.enderio.api.capacitor.ICapacitorData;
@@ -9,8 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fml.common.Mod;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +18,6 @@ import java.util.Optional;
 /**
  * Helper class for Capacitors
  */
-@Mod.EventBusSubscriber(modid = EnderIO.MODID)
 public class CapacitorUtil {
     /**
      * Adds a tooltip for loot capacitors based on it's stats.
@@ -28,7 +27,7 @@ public class CapacitorUtil {
      */
     public static void getTooltip(ItemStack stack, List<Component> tooltipComponents) {
         // TODO: Revisit in future
-//        stack.getCapability(EIOCapabilities.CAPACITOR).ifPresent(cap -> {
+//        Capabilities.get(stack, EIOCapabilities.CAPACITOR).ifPresent(cap -> {
 //            if (cap.getSpecializations().size() > 0) {
 //                TranslatableComponent t = new TranslatableComponent(getFlavor(cap.getFlavor()),
 //                    getGradeText(cap.getSpecializations().values().iterator().next()),
@@ -67,7 +66,7 @@ public class CapacitorUtil {
 
     public static Optional<ICapacitorData> getCapacitorData(ItemStack itemStack) {
         // Search for an ICapacitorData capability
-        LazyOptional<ICapacitorData> capacitorDataCap = itemStack.getCapability(EIOCapabilities.CAPACITOR);
+        LazyOptional<ICapacitorData> capacitorDataCap = Capabilities.get(itemStack, EIOCapabilities.CAPACITOR);
         if (capacitorDataCap.isPresent()) {
             return Optional.of(capacitorDataCap.orElseThrow(NullPointerException::new));
         }
@@ -76,7 +75,7 @@ public class CapacitorUtil {
     }
 
     public static boolean isCapacitor(ItemStack itemStack) {
-        LazyOptional<ICapacitorData> capacitorDataCap = itemStack.getCapability(EIOCapabilities.CAPACITOR);
+        LazyOptional<ICapacitorData> capacitorDataCap = Capabilities.get(itemStack, EIOCapabilities.CAPACITOR);
         return capacitorDataCap.isPresent();
     }
 

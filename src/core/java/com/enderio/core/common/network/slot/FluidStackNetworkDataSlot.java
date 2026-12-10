@@ -3,7 +3,7 @@ package com.enderio.core.common.network.slot;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -32,7 +32,7 @@ public class FluidStackNetworkDataSlot extends NetworkDataSlot<FluidStack> {
     protected int hashCode(FluidStack value) {
         // Basically just re-adds what was removed in
         // https://github.com/MinecraftForge/MinecraftForge/pull/9602
-        return value.hashCode() * 31 + value.getAmount();
+        return value.hashCode() * 31 + Long.hashCode(value.getAmount());
     }
 
     @Override

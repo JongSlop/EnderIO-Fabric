@@ -1,5 +1,6 @@
 package com.enderio.base.data.recipe;
 
+import com.enderio.base.common.tag.CommonTags;
 import com.enderio.base.common.init.EIOItems;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.data.PackOutput;
@@ -9,18 +10,24 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.Tags;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 
 import java.util.function.Consumer;
 
 public class FilterRecipeProvider extends RecipeProvider {
+
+    // Fabric datagen rejects two providers with the same name.
+    @Override
+    public String getName() {
+        return "Recipes: " + getClass().getName();
+    }
 
     public FilterRecipeProvider(PackOutput output) {
         super(output);
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> consumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> consumer) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, EIOItems.BASIC_ITEM_FILTER.get())
             .define('P', Ingredient.of(Items.PAPER, EIOItems.BLACK_PAPER)) // TODO: forge:paper?
             .define('H', Items.HOPPER)
@@ -33,7 +40,7 @@ public class FilterRecipeProvider extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, EIOItems.ADVANCED_ITEM_FILTER.get())
             .define('P', Ingredient.of(Items.PAPER, EIOItems.BLACK_PAPER)) // TODO: forge:paper?
             .define('Z', EIOItems.Z_LOGIC_CONTROLLER)
-            .define('R', Tags.Items.DUSTS_REDSTONE)
+            .define('R', CommonTags.REDSTONE_DUSTS)
             .pattern("RPR")
             .pattern("PZP")
             .pattern("RPR")

@@ -1,5 +1,7 @@
 package com.enderio.machines.common.item;
 
+import com.enderio.api.capability.MultiCapabilityProvider;
+import com.enderio.api.capability.IMultiCapabilityItem;
 import com.enderio.core.CoreNBTKeys;
 import com.enderio.machines.common.block.CapacitorBankBlock;
 import net.minecraft.core.Direction;
@@ -7,25 +9,27 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
+import com.enderio.api.capability.Capability;
+import com.enderio.api.transfer.TransferCapabilities;
+import com.enderio.api.capability.ICapabilityProvider;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.transfer.IEnergyStorage;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class CapacitorBankItem extends BlockItem {
+public class CapacitorBankItem extends BlockItem implements IMultiCapabilityItem {
 
     public CapacitorBankItem(CapacitorBankBlock pBlock, Properties pProperties) {
         super(pBlock, pProperties);
     }
 
     @Override
-    public @Nullable ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new BlockEntityEnergyStorage(stack, ((CapacitorBankBlock)getBlock()).getTier().getStorageCapacity());
+    public MultiCapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt, MultiCapabilityProvider provider) {
+        int capacity = ((CapacitorBankBlock) getBlock()).getTier().getStorageCapacity();
+        provider.add(TransferCapabilities.ENERGY, LazyOptional.of(() -> new BlockEntityEnergyStorage(stack, capacity)));
+        return provider;
     }
 
     private static class BlockEntityEnergyStorage implements IEnergyStorage, ICapabilityProvider {
@@ -109,7 +113,7 @@ public class CapacitorBankItem extends BlockItem {
 
         @Override
         public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-            if (cap == ForgeCapabilities.ENERGY) {
+            if (cap == TransferCapabilities.ENERGY) {
                 return LazyOptional.of(() -> this).cast();
             }
 

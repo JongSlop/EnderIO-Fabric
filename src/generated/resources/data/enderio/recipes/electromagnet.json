@@ -3,13 +3,13 @@
   "category": "equipment",
   "key": {
     "C": {
-      "tag": "forge:ingots/conductive_alloy"
+      "tag": "c:conductive_alloy_ingots"
     },
     "E": {
-      "tag": "forge:ingots/copper_alloy"
+      "tag": "c:copper_alloy_ingots"
     },
     "V": {
-      "tag": "forge:gems/vibrant_crystal"
+      "tag": "c:vibrant_crystal_gems"
     }
   },
   "pattern": [

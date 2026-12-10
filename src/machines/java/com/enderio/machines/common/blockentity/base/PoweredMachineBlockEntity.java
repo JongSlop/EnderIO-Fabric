@@ -27,8 +27,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.energy.IEnergyStorage;
+import com.enderio.api.transfer.TransferCapabilities;
+import com.enderio.api.transfer.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -178,9 +178,9 @@ public abstract class PoweredMachineBlockEntity extends MachineBlockEntity imple
             }
 
             // Get our energy handler, this will handle all sidedness tests for us.
-            getCapability(ForgeCapabilities.ENERGY, side).resolve().ifPresent(selfHandler -> {
+            getCapability(TransferCapabilities.ENERGY, side).resolve().ifPresent(selfHandler -> {
                 // Get the other energy handler
-                Optional<IEnergyStorage> otherHandler = getNeighbouringCapability(ForgeCapabilities.ENERGY, side).resolve();
+                Optional<IEnergyStorage> otherHandler = getNeighbouringCapability(TransferCapabilities.ENERGY, side).resolve();
                 if (otherHandler.isPresent()) {
                     // Don't insert into self. (Solar panels)
                     if (selfHandler == otherHandler.get()) {

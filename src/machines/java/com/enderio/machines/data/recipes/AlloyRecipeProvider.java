@@ -1,5 +1,6 @@
 package com.enderio.machines.data.recipes;
 
+import com.enderio.base.common.tag.CommonTags;
 import com.enderio.EnderIO;
 import com.enderio.base.common.block.glass.FusedQuartzBlock;
 import com.enderio.base.common.block.glass.GlassBlocks;
@@ -25,8 +26,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -42,17 +43,17 @@ public class AlloyRecipeProvider extends EnderRecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
         // TODO: Review all recipes and alloy compositions
         // TODO: Experience values need set properly, i just used a filler value off the top of my head
 
         // region Metal Alloys
 
-        build(new ItemStack(EIOItems.ENERGETIC_ALLOY_INGOT.get()), List.of(CountedIngredient.of(Tags.Items.DUSTS_REDSTONE), CountedIngredient.of(Tags.Items.INGOTS_GOLD), CountedIngredient.of(Tags.Items.DUSTS_GLOWSTONE)), 4800, 0.3f, pFinishedRecipeConsumer);
+        build(new ItemStack(EIOItems.ENERGETIC_ALLOY_INGOT.get()), List.of(CountedIngredient.of(CommonTags.REDSTONE_DUSTS), CountedIngredient.of(Tags.Items.INGOTS_GOLD), CountedIngredient.of(CommonTags.GLOWSTONE_DUSTS)), 4800, 0.3f, pFinishedRecipeConsumer);
         build(new ItemStack(EIOItems.COPPER_ALLOY_INGOT.get()), List.of(CountedIngredient.of(Tags.Items.INGOTS_COPPER), CountedIngredient.of(EIOTags.Items.SILICON)), 3200, 0.3f, pFinishedRecipeConsumer);
         build(new ItemStack(EIOItems.VIBRANT_ALLOY_INGOT.get()), List.of(CountedIngredient.of(EIOTags.Items.INGOTS_ENERGETIC_ALLOY), CountedIngredient.of(Tags.Items.ENDER_PEARLS)), 4800, 0.3f, pFinishedRecipeConsumer);
-        build(new ItemStack(EIOItems.REDSTONE_ALLOY_INGOT.get()), List.of(CountedIngredient.of(Tags.Items.DUSTS_REDSTONE), CountedIngredient.of(EIOTags.Items.SILICON)), 3200, 0.3f, pFinishedRecipeConsumer);
-        build(new ItemStack(EIOItems.CONDUCTIVE_ALLOY_INGOT.get()), List.of(CountedIngredient.of(EIOTags.Items.INGOTS_COPPER_ALLOY), CountedIngredient.of(Tags.Items.INGOTS_IRON), CountedIngredient.of(Tags.Items.DUSTS_REDSTONE)), 4800, 0.3f, pFinishedRecipeConsumer);
+        build(new ItemStack(EIOItems.REDSTONE_ALLOY_INGOT.get()), List.of(CountedIngredient.of(CommonTags.REDSTONE_DUSTS), CountedIngredient.of(EIOTags.Items.SILICON)), 3200, 0.3f, pFinishedRecipeConsumer);
+        build(new ItemStack(EIOItems.CONDUCTIVE_ALLOY_INGOT.get()), List.of(CountedIngredient.of(EIOTags.Items.INGOTS_COPPER_ALLOY), CountedIngredient.of(Tags.Items.INGOTS_IRON), CountedIngredient.of(CommonTags.REDSTONE_DUSTS)), 4800, 0.3f, pFinishedRecipeConsumer);
         build(new ItemStack(EIOItems.PULSATING_ALLOY_INGOT.get()), List.of(CountedIngredient.of(Tags.Items.INGOTS_IRON), CountedIngredient.of(Tags.Items.ENDER_PEARLS)), 4800, 0.3f, pFinishedRecipeConsumer);
         build(new ItemStack(EIOItems.DARK_STEEL_INGOT.get()), List.of(CountedIngredient.of(Tags.Items.INGOTS_IRON), CountedIngredient.of(EIOTags.Items.DUSTS_COAL), CountedIngredient.of(Tags.Items.OBSIDIAN)), 6400, 0.3f, pFinishedRecipeConsumer);
         build(new ItemStack(EIOItems.SOULARIUM_INGOT.get()), List.of(CountedIngredient.of(Items.SOUL_SAND, Items.SOUL_SOIL), CountedIngredient.of(Tags.Items.INGOTS_GOLD)), 5600, 0.3f, pFinishedRecipeConsumer);
@@ -90,7 +91,7 @@ public class AlloyRecipeProvider extends EnderRecipeProvider {
                 if (identifier.lighting() == GlassLighting.NONE) {
                     glass(clear, mainIngredient, altIngredient, energy, 0.3f, pFinishedRecipeConsumer);
                 } else {
-                    var composite = identifier.lighting() == GlassLighting.EMITTING ? CountedIngredient.of(4, Tags.Items.DUSTS_GLOWSTONE) : CountedIngredient.of(4, Tags.Items.GEMS_AMETHYST);
+                    var composite = identifier.lighting() == GlassLighting.EMITTING ? CountedIngredient.of(4, CommonTags.GLOWSTONE_DUSTS) : CountedIngredient.of(4, Tags.Items.GEMS_AMETHYST);
                     var compositeB = identifier.lighting() == GlassLighting.EMITTING ? CountedIngredient.of(Blocks.GLOWSTONE) : CountedIngredient.of(Tags.Items.STORAGE_BLOCKS_AMETHYST);
                     compositeGlass(clear, "from_main", mainIngredient, composite, compositeB, energy, 0.3f, pFinishedRecipeConsumer);
                     if (altIngredient != null) {
@@ -123,7 +124,7 @@ public class AlloyRecipeProvider extends EnderRecipeProvider {
 
 //        build(new ItemStack(EIOItems.DARK_STEEL_UPGRADE_BLANK.get()), List.of(CountedIngredient.of(EIOBlocks.DARK_STEEL_BARS.get()), CountedIngredient.of(Items.CLAY_BALL), CountedIngredient.of(4, Tags.Items.STRING)), 30000, 0.3f, pFinishedRecipeConsumer);
 
-        build(new ItemStack(EIOItems.CLAYED_GLOWSTONE.get(), 2), List.of(CountedIngredient.of(Tags.Items.DUSTS_GLOWSTONE), CountedIngredient.of(Items.CLAY_BALL)), 3200, 0.3f, pFinishedRecipeConsumer);
+        build(new ItemStack(EIOItems.CLAYED_GLOWSTONE.get(), 2), List.of(CountedIngredient.of(CommonTags.GLOWSTONE_DUSTS), CountedIngredient.of(Items.CLAY_BALL)), 3200, 0.3f, pFinishedRecipeConsumer);
 
         build(new ItemStack(EIOBlocks.INDUSTRIAL_INSULATION.get()), List.of(CountedIngredient.of(EIOTags.Items.DUSTS_LAPIS), CountedIngredient.of(ItemTags.WOOL), CountedIngredient.of(EIOTags.Items.INSULATION_METAL)), 3200, 0.5f, pFinishedRecipeConsumer);
 
@@ -147,11 +148,11 @@ public class AlloyRecipeProvider extends EnderRecipeProvider {
     }
 
     protected void build(ItemStack output, List<CountedIngredient> inputs, int energy, float experience, Consumer<FinishedRecipe> recipeConsumer) {
-        build(EnderIO.loc("alloy_smelting/" + ForgeRegistries.ITEMS.getKey(output.getItem()).getPath()), inputs, output, energy, experience, recipeConsumer);
+        build(EnderIO.loc("alloy_smelting/" + BuiltInRegistries.ITEM.getKey(output.getItem()).getPath()), inputs, output, energy, experience, recipeConsumer);
     }
 
     protected void build(ItemStack output, String suffix, List<CountedIngredient> inputs, int energy, float experience, Consumer<FinishedRecipe> recipeConsumer) {
-        build(EnderIO.loc("alloy_smelting/" + ForgeRegistries.ITEMS.getKey(output.getItem()).getPath() + "_" + suffix), inputs, output, energy, experience, recipeConsumer);
+        build(EnderIO.loc("alloy_smelting/" + BuiltInRegistries.ITEM.getKey(output.getItem()).getPath() + "_" + suffix), inputs, output, energy, experience, recipeConsumer);
     }
 
     protected void build(ResourceLocation id, List<CountedIngredient> inputs, ItemStack output, int energy, float experience, Consumer<FinishedRecipe> recipeConsumer) {
@@ -199,7 +200,7 @@ public class AlloyRecipeProvider extends EnderRecipeProvider {
         @Override
         protected Set<String> getModDependencies() {
             Set<String> mods = new HashSet<>(RecipeDataUtil.getCountedIngredientsModIds(inputs));
-            mods.add(ForgeRegistries.ITEMS.getKey(output.getItem()).getNamespace());
+            mods.add(BuiltInRegistries.ITEM.getKey(output.getItem()).getNamespace());
             return mods;
         }
 

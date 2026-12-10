@@ -1,17 +1,15 @@
 package com.enderio.machines.common.souldata;
 
+import net.minecraft.server.packs.PackType;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import com.enderio.machines.common.blockentity.task.SpawnerMachineTask;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 /**
  * Class that holds all information related to the mob soul in a spawner
  */
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class SpawnerSoul {
 
     /**
@@ -40,8 +38,7 @@ public class SpawnerSoul {
     //SoulData Manger for the spawner data
     public static final SoulDataReloadListener<SoulData> SPAWNER = new SoulDataReloadListener<>(NAME, CODEC);
 
-    @SubscribeEvent
-    static void addResource(AddReloadListenerEvent event) {
-        event.addListener(SPAWNER);
+    public static void register() {
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(SPAWNER);
     }
 }

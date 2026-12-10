@@ -1,5 +1,10 @@
 package com.enderio.machines.common.blockentity.task;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.MobSpawnType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
+import io.github.fabricators_of_create.porting_lib.entity.events.LivingEntityEvents;
 import com.enderio.machines.common.blockentity.PoweredSpawnerBlockEntity;
 import com.enderio.machines.common.config.MachinesConfig;
 import com.enderio.machines.common.io.energy.IMachineEnergyStorage;
@@ -18,18 +23,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.event.TagsUpdatedEvent;
-import net.minecraftforge.event.entity.living.MobSpawnEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
 
-@Mod.EventBusSubscriber
 public class SpawnerMachineTask implements IPoweredMachineTask {
     private boolean complete;
     private int energyCost;
@@ -99,8 +98,8 @@ public class SpawnerMachineTask implements IPoweredMachineTask {
             blockEntity.setReason(PoweredSpawnerBlockEntity.SpawnerBlockedReason.UNKNOWN_MOB);
             return false;
         }
-        EntityType<?> entity = ForgeRegistries.ENTITY_TYPES.getValue(rl.get());
-        if (entity == null || !ForgeRegistries.ENTITY_TYPES.getKey(entity).equals(rl.get())) { // check we don't get the default pig
+        EntityType<?> entity = BuiltInRegistries.ENTITY_TYPE.get(rl.get());
+        if (entity == null || !BuiltInRegistries.ENTITY_TYPE.getKey(entity).equals(rl.get())) { // check we don't get the default pig
             blockEntity.setReason(PoweredSpawnerBlockEntity.SpawnerBlockedReason.UNKNOWN_MOB);
             return false;
         }
@@ -121,18 +120,18 @@ public class SpawnerMachineTask implements IPoweredMachineTask {
             blockEntity.setReason(PoweredSpawnerBlockEntity.SpawnerBlockedReason.UNKNOWN_MOB);
             return;
         }
-        Optional<Holder.Reference<EntityType<?>>> optionalEntity = ForgeRegistries.ENTITY_TYPES.getDelegate(rl.get());
-        if (optionalEntity.isEmpty() || ! ForgeRegistries.ENTITY_TYPES.getKey(optionalEntity.get().get()).equals(rl.get())) {
+        Optional<Holder.Reference<EntityType<?>>> optionalEntity = BuiltInRegistries.ENTITY_TYPE.getHolder(ResourceKey.create(Registries.ENTITY_TYPE, rl.get()));
+        if (optionalEntity.isEmpty() || ! BuiltInRegistries.ENTITY_TYPE.getKey(optionalEntity.get().value()).equals(rl.get())) {
             blockEntity.setReason(PoweredSpawnerBlockEntity.SpawnerBlockedReason.UNKNOWN_MOB);
             return;
         }
-        if (optionalEntity.get().get().is(MachineTags.EntityTypes.SPAWNER_BLACKLIST)) {
+        if (optionalEntity.get().value().is(MachineTags.EntityTypes.SPAWNER_BLACKLIST)) {
             blockEntity.setReason(PoweredSpawnerBlockEntity.SpawnerBlockedReason.DISABLED);
             return;
         }
         Optional<SpawnerSoul.SoulData> opData = SpawnerSoul.SPAWNER.matches(rl.get());
         if (opData.isEmpty()) { //Fallback
-            this.entityType = optionalEntity.get().get();
+            this.entityType = optionalEntity.get().value();
             this.energyCost = 50000;
             if (entityType.create(this.blockEntity.getLevel()) instanceof LivingEntity entity) { //Are we 100% guaranteed this is a living entity?
                 this.energyCost += entity.getMaxHealth()*50; //TODO actually balance based on health
@@ -140,7 +139,7 @@ public class SpawnerMachineTask implements IPoweredMachineTask {
             return;
         }
         SpawnerSoul.SoulData data = opData.get();
-        this.entityType = optionalEntity.get().get();
+        this.entityType = optionalEntity.get().value();
         this.energyCost = data.power();
         this.spawnType = data.spawnType();
     }
@@ -162,8 +161,8 @@ public class SpawnerMachineTask implements IPoweredMachineTask {
                 blockEntity.setReason(PoweredSpawnerBlockEntity.SpawnerBlockedReason.UNKNOWN_MOB);
                 return false;
             }
-            EntityType<?> optionalEntity = ForgeRegistries.ENTITY_TYPES.getValue(rl.get());
-            if (optionalEntity == null || !ForgeRegistries.ENTITY_TYPES.getKey(optionalEntity).equals(rl.get())) { // check we don't get the default pig
+            EntityType<?> optionalEntity = BuiltInRegistries.ENTITY_TYPE.get(rl.get());
+            if (optionalEntity == null || !BuiltInRegistries.ENTITY_TYPE.getKey(optionalEntity).equals(rl.get())) { // check we don't get the default pig
                 blockEntity.setReason(PoweredSpawnerBlockEntity.SpawnerBlockedReason.UNKNOWN_MOB);
                 return false;
             }
@@ -178,7 +177,7 @@ public class SpawnerMachineTask implements IPoweredMachineTask {
                         });
                     }
                     case ENTITYTYPE -> {
-                        EntityType<?> id = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(blockEntity.getEntityData().getEntityTag().getString("id")));
+                        EntityType<?> id = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(blockEntity.getEntityData().getEntityTag().getString("id")));
                         if (id != null) {
                             entity = id.create(level);
                             entity.moveTo(x, y, z);
@@ -193,13 +192,12 @@ public class SpawnerMachineTask implements IPoweredMachineTask {
                 }
 
                 if (entity instanceof Mob mob) { // based on vanilla spawner
-                    MobSpawnEvent.FinalizeSpawn event = ForgeEventFactory.onFinalizeSpawnSpawner(mob, level, level.getCurrentDifficultyAt(pos), null,  blockEntity.getEntityData().getEntityTag(), null);
-                    if (event == null || event.isSpawnCancelled()) {
+                    // Other mods may veto spawner spawns (Porting Lib's equivalent of Forge's spawn check).
+                    if (LivingEntityEvents.CHECK_SPAWN.invoker().onCheckSpawn(mob, level, x, y, z, null, MobSpawnType.SPAWNER)) {
                         blockEntity.setReason(PoweredSpawnerBlockEntity.SpawnerBlockedReason.OTHER_MOD);
                         continue;
-                    } else {
-                        ForgeEventFactory.onFinalizeSpawn(mob, level, event.getDifficulty(), event.getSpawnType(), event.getSpawnData(), event.getSpawnTag());
                     }
+                    mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.SPAWNER, null, blockEntity.getEntityData().getEntityTag());
                 }
 
                 if (!level.tryAddFreshEntityWithPassengers(entity)) {
@@ -244,9 +242,8 @@ public class SpawnerMachineTask implements IPoweredMachineTask {
 
     // endregion
 
-    @SubscribeEvent
-    static void reloadTags(TagsUpdatedEvent event) {
-        reload = !reload;
+    public static void registerEvents() {
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> reload = !reload);
     }
 
     // TODO: Might want to move this to its own file in future.

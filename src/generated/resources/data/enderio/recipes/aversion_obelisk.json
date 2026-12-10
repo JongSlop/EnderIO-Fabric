@@ -6,13 +6,13 @@
       "item": "enderio:ensouled_chassis"
     },
     "E": {
-      "tag": "forge:ingots/energetic_alloy"
+      "tag": "c:energetic_alloy_ingots"
     },
     "H": {
       "item": "enderio:enderman_head"
     },
     "I": {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     }
   },
   "pattern": [

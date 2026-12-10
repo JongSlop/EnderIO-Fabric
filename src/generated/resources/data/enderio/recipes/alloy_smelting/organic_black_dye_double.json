@@ -6,13 +6,13 @@
     {
       "count": 2,
       "ingredient": {
-        "tag": "forge:dusts/coal"
+        "tag": "c:coal_dusts"
       }
     },
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:slimeballs"
+        "tag": "c:slimeballs"
       }
     }
   ],

@@ -1,5 +1,7 @@
 package com.enderio.conduits.common.conduit;
 
+import net.fabricmc.loader.api.FabricLoader;
+import com.enderio.core.common.util.SideUtil;
 import com.enderio.api.UseOnly;
 import com.enderio.api.conduit.ConduitData;
 import com.enderio.api.conduit.ConduitType;
@@ -25,13 +27,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLLoader;
-import net.minecraftforge.fml.util.thread.EffectiveSide;
-import net.minecraftforge.forgespi.language.IModInfo;
-import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
+import io.github.fabricators_of_create.porting_lib.core.util.INBTSerializable;
+import com.enderio.api.LogicalSide;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -61,12 +58,8 @@ public final class ConduitBundle implements INBTSerializable<CompoundTag> {
     @Nullable
     private Runnable onChangedRunnable;
 
-    private static final boolean IS_NEO_ENV_AFTER_ON_LOAD_CHANGE;
-
-    static {
-        IModInfo forge = ModList.get().getModFileById("forge").getMods().get(0);
-        IS_NEO_ENV_AFTER_ON_LOAD_CHANGE = forge.getDisplayName().equals("NeoForge") && forge.getVersion().compareTo(new DefaultArtifactVersion("47.1.77")) >= 0;
-    }
+    // Only NeoForge 47.1.77+ changed when onLoad runs; Fabric (Porting Lib) behaves like Forge.
+    private static final boolean IS_NEO_ENV_AFTER_ON_LOAD_CHANGE = false;
 
     public ConduitBundle(Runnable onChanged, BlockPos pos) {
         this.onChangedRunnable = onChanged;
@@ -170,7 +163,7 @@ public final class ConduitBundle implements INBTSerializable<CompoundTag> {
     public boolean removeType(Level level, ConduitType<?> type) {
         int index = types.indexOf(type);
         if (index == -1) {
-            if (!FMLLoader.isProduction()) {
+            if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
                 throw new IllegalArgumentException(
                     "Conduit: " + EIOConduitTypes.REGISTRY.get().getKey(type) + " is not present in conduit bundle " + Arrays.toString(
                         types.stream().map(EIOConduitTypes.REGISTRY.get()::getKey).toArray()));
@@ -183,7 +176,7 @@ public final class ConduitBundle implements INBTSerializable<CompoundTag> {
             connections.get(direction).removeType(index);
         }
 
-        if (EffectiveSide.get().isServer()) {
+        if (SideUtil.isServerThread()) {
             removeNodeFor(level, type);
         }
 
@@ -397,7 +390,7 @@ public final class ConduitBundle implements INBTSerializable<CompoundTag> {
             facades.put(entry.getKey().getName(), blockStateTag);
         }
         tag.put(KEY_FACADES, facades);
-        if (EffectiveSide.get().isServer()) {
+        if (SideUtil.isServerThread()) {
             ListTag nodeTag = new ListTag();
             for (var entry : nodes.entrySet()) {
                 var data = entry.getValue().getConduitData().serializeNBT();
@@ -423,7 +416,7 @@ public final class ConduitBundle implements INBTSerializable<CompoundTag> {
         List<Integer> invalidTypes = new ArrayList<>();
         for (int i = 0; i < typesTag.size(); i++) {
             StringTag stringTag = (StringTag) typesTag.get(i);
-            ConduitType<?> type = EIOConduitTypes.REGISTRY.get().getValue(ResourceLocation.tryParse(stringTag.getAsString()));
+            ConduitType<?> type = EIOConduitTypes.REGISTRY.get().get(ResourceLocation.tryParse(stringTag.getAsString()));
             if (type == null) {
                 invalidTypes.add(i);
                 continue;
@@ -453,7 +446,7 @@ public final class ConduitBundle implements INBTSerializable<CompoundTag> {
             facades.put(entry.getKey().getName(), blockStateTag);
         }
         nodes.entrySet().removeIf(entry -> !types.contains(entry.getKey()));
-        if (EffectiveSide.get().isServer()) {
+        if (SideUtil.isServerThread()) {
             for (ConduitType<?> type : types) {
                 if (nodes.containsKey(type)) {
                     for (Direction direction : Direction.values()) {
@@ -472,7 +465,7 @@ public final class ConduitBundle implements INBTSerializable<CompoundTag> {
                 for (Tag tag : nodesTag) {
                     CompoundTag cmp = (CompoundTag) tag;
                     nodes
-                        .get(EIOConduitTypes.REGISTRY.get().getValue(new ResourceLocation(cmp.getString(KEY_NODE_TYPE))))
+                        .get(EIOConduitTypes.REGISTRY.get().get(new ResourceLocation(cmp.getString(KEY_NODE_TYPE))))
                         .getConduitData()
                         .deserializeNBT(cmp.getCompound(KEY_NODE_DATA));
                 }

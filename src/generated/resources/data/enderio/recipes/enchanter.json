@@ -6,10 +6,10 @@
       "item": "minecraft:book"
     },
     "D": {
-      "tag": "forge:gems/diamond"
+      "tag": "c:diamonds"
     },
     "I": {
-      "tag": "forge:ingots/dark_steel"
+      "tag": "c:dark_steel_ingots"
     }
   },
   "pattern": [

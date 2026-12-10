@@ -48,7 +48,7 @@ public class CapacitorEnergyWidget extends EnergyWidget{
         PoseStack pose = guiGraphics.pose();
         pose.pushPose();
         pose.translate(0,0,1);
-        guiGraphics.renderComponentTooltip(displayOn.getMinecraft().font, list, mouseX, mouseY);
+        guiGraphics.renderComponentTooltip(Minecraft.getInstance().font, list, mouseX, mouseY);
         pose.popPose();
     }
 

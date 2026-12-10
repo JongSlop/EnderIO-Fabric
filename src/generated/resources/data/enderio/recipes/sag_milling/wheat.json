@@ -2,7 +2,7 @@
   "type": "enderio:sag_milling",
   "energy": 2400,
   "input": {
-    "tag": "forge:crops/wheat"
+    "tag": "c:wheat_crops"
   },
   "outputs": [
     {
@@ -16,7 +16,7 @@
       "chance": 0.2,
       "item": {
         "count": 1,
-        "tag": "forge:seeds/wheat"
+        "tag": "c:wheat_seeds"
       },
       "optional": true
     }

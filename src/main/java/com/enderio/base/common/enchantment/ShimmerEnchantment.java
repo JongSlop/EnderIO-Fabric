@@ -31,7 +31,7 @@ public class ShimmerEnchantment extends EIOBaseEnchantment {
     }
 
     @Override
-    public boolean isAllowedOnBooks() {
+    public boolean isDiscoverable() {
         return false;
     }
 }

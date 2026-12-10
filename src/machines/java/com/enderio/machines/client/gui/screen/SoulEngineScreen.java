@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Optional;
 
@@ -49,19 +49,19 @@ public class SoulEngineScreen extends MachineScreen<SoulEngineMenu> {
         super.renderLabels(guiGraphics, pMouseX, pMouseY);
         Optional<ResourceLocation> rl = getMenu().getBlockEntity().getEntityType();
         if (rl.isPresent()) {
-            EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(rl.get());
-            if (type != null && ForgeRegistries.ENTITY_TYPES.getKey(type).equals(rl.get())) { // check we don't get the default pig
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(rl.get());
+            if (type != null && BuiltInRegistries.ENTITY_TYPE.getKey(type).equals(rl.get())) { // check we don't get the default pig
                 String name = type.getDescription().getString();
-                guiGraphics.drawString(font, name, imageWidth / 2f - font.width(name) / 2f, 10, 4210752, false);
+                guiGraphics.drawString(font, name, (int) (imageWidth / 2f - font.width(name) / 2f), (int) (10), 4210752, false);
             } else {
-                guiGraphics.drawString(font, rl.get().toString(), imageWidth / 2f - font.width(rl.get().toString()) / 2f, 10, 4210752, false);
+                guiGraphics.drawString(font, rl.get().toString(), (int) (imageWidth / 2f - font.width(rl.get().toString()) / 2f), (int) (10), 4210752, false);
             }
             EngineSoul.SoulData data = EngineSoul.ENGINE.map.get(rl.get());
             if (data != null) {
                 double burnRate = menu.getBlockEntity().getBurnRate();
                 float genRate = menu.getBlockEntity().getGenerationRate();
-                guiGraphics.drawString(font, data.tickpermb()/ burnRate + " t/mb", imageWidth / 2f + 12 , 40, 4210752, false);
-                guiGraphics.drawString(font, (int) (data.powerpermb() * genRate) + " µI/mb", imageWidth / 2f + 12 , 50, 4210752, false);
+                guiGraphics.drawString(font, data.tickpermb()/ burnRate + " t/mb", (int) (imageWidth / 2f + 12), (int) (40), 4210752, false);
+                guiGraphics.drawString(font, (int) (data.powerpermb() * genRate) + " µI/mb", (int) (imageWidth / 2f + 12), (int) (50), 4210752, false);
 
             }
         }

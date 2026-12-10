@@ -6,13 +6,13 @@
       "item": "enderio:double_layer_capacitor"
     },
     "D": {
-      "tag": "forge:dusts/coal"
+      "tag": "c:coal_dusts"
     },
     "F": {
       "tag": "enderio:enlighted_fused_quartz"
     },
     "I": {
-      "tag": "forge:ingots/pulsating_alloy"
+      "tag": "c:pulsating_alloy_ingots"
     },
     "P": {
       "item": "enderio:photovoltaic_plate"

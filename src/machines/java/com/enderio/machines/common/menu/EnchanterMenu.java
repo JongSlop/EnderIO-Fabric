@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
+import com.enderio.core.common.transfer.RecipeWrapper;
 import org.apache.logging.log4j.LogManager;
 import org.jetbrains.annotations.Nullable;
 

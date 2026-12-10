@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -25,7 +25,7 @@ public class PaintUtils {
     @Nullable
     public static Block getBlockFromRL(String rl) {
         //Not Nullable, as ForgeRegistries usually return a default
-        return ForgeRegistries.BLOCKS.getValue(new ResourceLocation(rl));
+        return BuiltInRegistries.BLOCK.get(new ResourceLocation(rl));
     }
 
     @Nullable
@@ -47,7 +47,7 @@ public class PaintUtils {
                 .filter(itemStack -> blockItemClass.isInstance(itemStack.getItem()))
                 .map(PaintUtils::getPaint)
                 .filter(Objects::nonNull)
-                .map(block -> block.getSoundType(block.defaultBlockState(), level, pos, player))
+                .map(block -> block.defaultBlockState().getSoundType())
                 .map(SoundType::getPlaceSound)
                 .findFirst()
                 .orElse(SoundType.WOOD.getPlaceSound()));

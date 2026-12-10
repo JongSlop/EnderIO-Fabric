@@ -4,13 +4,7 @@ import com.enderio.EnderIO;
 import com.enderio.base.common.init.EIOItems;
 import com.enderio.base.common.tag.EIOTags;
 import com.enderio.conduits.common.init.ConduitItems;
-import com.enderio.conduits.common.integrations.Integrations;
-import com.enderio.conduits.common.integrations.ae2.AE2Integration;
-import com.enderio.conduits.common.integrations.mekanism.MekanismIntegration;
-import com.enderio.conduits.common.integrations.refinedstorage.RSIntegration;
 import com.enderio.conduits.common.tag.ConduitTags;
-import mekanism.api.MekanismAPI;
-import com.refinedmods.refinedstorage.RSItems;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
@@ -22,19 +16,23 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.crafting.ConditionalRecipe;
-import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 
 import java.util.function.Consumer;
 
 public class ConduitRecipes extends RecipeProvider {
+
+    // Fabric datagen rejects two providers with the same name.
+    @Override
+    public String getName() {
+        return "Recipes: " + getClass().getName();
+    }
     public ConduitRecipes(PackOutput pOutput) {
         super(pOutput);
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> pWriter) {
+    public void buildRecipes(Consumer<FinishedRecipe> pWriter) {
         buildUpgradeRecipes(pWriter);
         buildUtilityRecipes(pWriter);
 
@@ -112,130 +110,7 @@ public class ConduitRecipes extends RecipeProvider {
             .define('I', EIOTags.Items.INGOTS_REDSTONE_ALLOY)
             .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUIT_BINDER))
             .save(pWriter);
-
-        ConditionalRecipe.builder()
-            .addCondition(new ModLoadedCondition("ae2"))
-            .addRecipe(ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, AE2Integration.NORMAL_ITEM, 3)
-                .pattern("BBB")
-                .pattern("III")
-                .pattern("BBB")
-                .define('B', EIOItems.CONDUIT_BINDER)
-                .define('I', ConduitTags.Items.COVERED_CABLE)
-                .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUIT_BINDER))
-                ::save)
-            .build(pWriter, EnderIO.loc("ae_covered_cable"));
-
-        ConditionalRecipe.builder()
-            .addCondition(new ModLoadedCondition("ae2"))
-            .addRecipe(ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, AE2Integration.NORMAL_ITEM, 3)
-                .pattern("BBB")
-                .pattern("III")
-                .pattern("BBB")
-                .define('B', EIOItems.CONDUIT_BINDER)
-                .define('I', ConduitTags.Items.GLASS_CABLE)
-                .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUIT_BINDER))
-                ::save)
-            .build(pWriter, EnderIO.loc("ae_glass_cable"));
-
-        ConditionalRecipe.builder()
-            .addCondition(new ModLoadedCondition("ae2"))
-            .addRecipe(ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, AE2Integration.DENSE_ITEM, 3)
-                .pattern("BBB")
-                .pattern("III")
-                .pattern("BBB")
-                .define('B', EIOItems.CONDUIT_BINDER)
-                .define('I', ConduitTags.Items.COVERED_DENSE_CABLE)
-                .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUIT_BINDER))
-                ::save)
-            .build(pWriter, EnderIO.loc("ae_covered_dense_cable"));
-
-        if (Integrations.MEKANISM_INTEGRATION.isPresent()) {
-            ConditionalRecipe.builder()
-                .addCondition(new ModLoadedCondition(MekanismAPI.MEKANISM_MODID))
-                .addRecipe(ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MekanismIntegration.CHEMICAL_ITEM, 3)
-                    .pattern("BBB")
-                    .pattern("III")
-                    .pattern("BBB")
-                    .define('B', EIOItems.CONDUIT_BINDER)
-                    .define('I', BuiltInRegistries.ITEM.get(new ResourceLocation(MekanismAPI.MEKANISM_MODID, "basic_pressurized_tube")))
-                    .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUIT_BINDER))
-                    ::save)
-                .build(pWriter, EnderIO.loc("mek_basic_pressurized_tube"));
-
-            ConditionalRecipe.builder()
-                .addCondition(new ModLoadedCondition(MekanismAPI.MEKANISM_MODID))
-                .addRecipe(ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MekanismIntegration.PRESSURIZED_CHEMICAL_ITEM, 3)
-                    .pattern("BBB")
-                    .pattern("III")
-                    .pattern("BBB")
-                    .define('B', EIOItems.CONDUIT_BINDER)
-                    .define('I', BuiltInRegistries.ITEM.get(new ResourceLocation(MekanismAPI.MEKANISM_MODID, "advanced_pressurized_tube")))
-                    .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUIT_BINDER))
-                    ::save)
-                .build(pWriter, EnderIO.loc("mek_advanced_pressurized_tube"));
-
-            ConditionalRecipe.builder()
-                .addCondition(new ModLoadedCondition(MekanismAPI.MEKANISM_MODID))
-                .addRecipe(ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MekanismIntegration.ENDER_CHEMICAL_ITEM, 3)
-                    .pattern("BBB")
-                    .pattern("III")
-                    .pattern("BBB")
-                    .define('B', EIOItems.CONDUIT_BINDER)
-                    .define('I', BuiltInRegistries.ITEM.get(new ResourceLocation(MekanismAPI.MEKANISM_MODID, "elite_pressurized_tube")))
-                    .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUIT_BINDER))
-                    ::save)
-                .build(pWriter, EnderIO.loc("mek_elite_pressurized_tube"));
-
-            ConditionalRecipe.builder()
-                .addCondition(new ModLoadedCondition(MekanismAPI.MEKANISM_MODID))
-                .addRecipe(ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MekanismIntegration.PRESSURIZED_CHEMICAL_ITEM, 8)
-                    .pattern("CCC")
-                    .pattern("CUC")
-                    .pattern("CCC")
-                    .define('C', MekanismIntegration.CHEMICAL_ITEM)
-                    .define('U', BuiltInRegistries.ITEM.get(new ResourceLocation(MekanismAPI.MEKANISM_MODID, "alloy_infused")))
-                    .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(MekanismIntegration.CHEMICAL_ITEM))
-                    ::save)
-                .build(pWriter, EnderIO.loc("mek_advanced_pressurized_tube_upgrade"));
-
-            ConditionalRecipe.builder()
-                .addCondition(new ModLoadedCondition(MekanismAPI.MEKANISM_MODID))
-                .addRecipe(ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MekanismIntegration.ENDER_CHEMICAL_ITEM, 8)
-                    .pattern("CCC")
-                    .pattern("CUC")
-                    .pattern("CCC")
-                    .define('C', MekanismIntegration.PRESSURIZED_CHEMICAL_ITEM)
-                    .define('U', BuiltInRegistries.ITEM.get(new ResourceLocation(MekanismAPI.MEKANISM_MODID, "alloy_reinforced")))
-                    .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(MekanismIntegration.PRESSURIZED_CHEMICAL_ITEM))
-                    ::save)
-                .build(pWriter, EnderIO.loc("mek_elite_pressurized_tube_upgrade"));
-
-            ConditionalRecipe.builder()
-                .addCondition(new ModLoadedCondition(MekanismAPI.MEKANISM_MODID))
-                .addRecipe(ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, MekanismIntegration.HEAT_ITEM, 3)
-                    .pattern("BBB")
-                    .pattern("III")
-                    .pattern("BBB")
-                    .define('B', EIOItems.CONDUIT_BINDER)
-                    .define('I', BuiltInRegistries.ITEM.get(new ResourceLocation(MekanismAPI.MEKANISM_MODID, "advanced_thermodynamic_conductor")))
-                    .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUIT_BINDER))
-                    ::save)
-                .build(pWriter, EnderIO.loc("mek_advanced_thermodynamic_conductor"));
-        }
-
-        if (Integrations.RS_INTEGRATION.isPresent()) {
-            ConditionalRecipe.builder()
-                .addCondition(new ModLoadedCondition("refinedstorage"))
-                .addRecipe(ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, RSIntegration.NORMAL_ITEM, 3)
-                    .pattern("BBB")
-                    .pattern("III")
-                    .pattern("BBB")
-                    .define('B', EIOItems.CONDUIT_BINDER)
-                    .define('I', RSItems.CABLE.get())
-                    .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(EIOItems.CONDUIT_BINDER))
-                    ::save)
-                .build(pWriter, EnderIO.loc("rs_cable"));
-        }
+        // AE2, Mekanism and Refined Storage conduits are not part of the Fabric port.
     }
 
     private void buildUpgradeRecipes(Consumer<FinishedRecipe> pWriter) {

@@ -3,7 +3,7 @@
   "bonus": "none",
   "energy": 2400,
   "input": {
-    "tag": "forge:gems/pulsating_crystal"
+    "tag": "c:pulsating_crystal_gems"
   },
   "outputs": [
     {

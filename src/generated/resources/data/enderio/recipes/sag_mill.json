@@ -6,10 +6,10 @@
       "item": "minecraft:flint"
     },
     "G": {
-      "tag": "forge:gears/iron"
+      "tag": "c:iron_gears"
     },
     "I": {
-      "tag": "forge:ingots/dark_steel"
+      "tag": "c:dark_steel_ingots"
     },
     "P": {
       "item": "minecraft:piston"

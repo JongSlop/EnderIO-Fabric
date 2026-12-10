@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "enderio",
+  "version": "${version}",
+  "name": "Ender IO",
+  "description": "Compact conduits, painted things and all sorts of stuff and bling.",
+  "authors": [
+    "CrazyPants",
+    "tterrag",
+    "HenryLoenwind",
+    "MatthiasM",
+    "CyanideX",
+    "EpicSquid",
+    "Rover656",
+    "HypherionSA",
+    "agnor99",
+    "Ferri_Arnus",
+    "dphaldes"
+  ],
+  "contact": {
+    "homepage": "http://enderio.com/",
+    "sources": "https://github.com/Team-EnderIO/EnderIO",
+    "issues": "https://github.com/Team-EnderIO/EnderIO/issues"
+  },
+  "license": "CC0-1.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.enderio.EnderIO"
+    ],
+    "client": [
+      "com.enderio.EnderIOClient"
+    ],
+    "fabric-datagen": [
+      "com.enderio.EnderIODataGenerator"
+    ],
+    "enderio:module": [
+      "com.enderio.machines.EIOMachines",
+      "com.enderio.conduits.EIOConduits",
+      "com.enderio.armory.EIOArmory"
+    ],
+    "enderio:module_client": [
+      "com.enderio.machines.client.MachinesClientSetup",
+      "com.enderio.conduits.client.ConduitClientSetup",
+      "com.enderio.armory.ArmoryClient"
+    ],
+    "enderio:datagen": [
+      "com.enderio.machines.data.MachinesDataGenerator",
+      "com.enderio.conduits.data.ConduitsDataGenerator",
+      "com.enderio.armory.data.ArmoryDataGenerator"
+    ]
+  },
+  "mixins": [
+    "mixins.enderio.json",
+    "mixins.enderio-machines.json"
+  ],
+  "accessWidener": "enderio.accesswidener",
+  "depends": {
+    "fabricloader": "${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=17",
+    "fabric-api": "*",
+    "forgeconfigapiport": ">=8.0.0"
+  },
+  "suggests": {
+    "emi": "*",
+    "jade": "*",
+    "computercraft": "*"
+  }
+}

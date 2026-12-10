@@ -3,7 +3,7 @@
   "category": "equipment",
   "ingredients": [
     {
-      "tag": "forge:ingots/dark_steel"
+      "tag": "c:dark_steel_ingots"
     },
     {
       "item": "minecraft:flint"

@@ -7,8 +7,7 @@ import com.enderio.api.conduit.model.ConduitCoreModelModifier;
 import com.enderio.api.conduit.model.RegisterConduitCoreModelModifiersEvent;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.ModLoader;
+import com.enderio.api.LogicalSide;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -22,7 +21,7 @@ public class ConduitCoreModelModifiers {
     @UseOnly(LogicalSide.CLIENT)
     public static void init() {
         var event = new RegisterConduitCoreModelModifiersEvent();
-        ModLoader.get().postEvent(event);
+        RegisterConduitCoreModelModifiersEvent.EVENT.invoker().register(event);
         var factories = event.getModifiers();
 
         MODIFIERS = new HashMap<>();

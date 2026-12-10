@@ -20,8 +20,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -180,7 +180,7 @@ public class EnchanterRecipe implements EnderRecipe<Container> {
         @Override
         public EnchanterRecipe fromJson(ResourceLocation recipeId, JsonObject serializedRecipe) {
             CountedIngredient input = CountedIngredient.fromJson(serializedRecipe.get("input").getAsJsonObject());
-            Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(new ResourceLocation(serializedRecipe.get("enchantment").getAsString()));
+            Enchantment enchantment = BuiltInRegistries.ENCHANTMENT.get(new ResourceLocation(serializedRecipe.get("enchantment").getAsString()));
             if (enchantment == null) {
                 throw new ResourceLocationException("The enchantment in " + recipeId + " does not exist");
             }
@@ -193,7 +193,7 @@ public class EnchanterRecipe implements EnderRecipe<Container> {
         public EnchanterRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
             try {
                 CountedIngredient input = CountedIngredient.fromNetwork(buffer);
-                Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(buffer.readResourceLocation());
+                Enchantment enchantment = BuiltInRegistries.ENCHANTMENT.get(buffer.readResourceLocation());
                 if (enchantment == null) {
                     throw new ResourceLocationException("The enchantment in " + recipeId + " does not exist");
                 }
@@ -209,7 +209,7 @@ public class EnchanterRecipe implements EnderRecipe<Container> {
         public void toNetwork(FriendlyByteBuf buffer, EnchanterRecipe recipe) {
             try {
                 recipe.getInput().toNetwork(buffer);
-                buffer.writeResourceLocation(Objects.requireNonNull(ForgeRegistries.ENCHANTMENTS.getKey(recipe.getEnchantment())));
+                buffer.writeResourceLocation(Objects.requireNonNull(BuiltInRegistries.ENCHANTMENT.getKey(recipe.getEnchantment())));
                 buffer.writeInt(recipe.getCostMultiplier());
             } catch (Exception ex) {
                 EnderIO.LOGGER.error("Error writing enchanter recipe to packet.", ex);

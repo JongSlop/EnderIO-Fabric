@@ -10,8 +10,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import com.enderio.core.common.network.NetworkDirection;
+import com.enderio.core.common.network.NetworkEvent;
 
 import java.util.Optional;
 
@@ -28,7 +28,7 @@ public class C2SSetConduitExtendedData implements Packet {
 
     public C2SSetConduitExtendedData(FriendlyByteBuf buf) {
         pos = buf.readBlockPos();
-        conduitType = EIOConduitTypes.REGISTRY.get().getValue(buf.readResourceLocation());
+        conduitType = EIOConduitTypes.REGISTRY.get().get(buf.readResourceLocation());
         extendedConduitData = buf.readNbt();
     }
 

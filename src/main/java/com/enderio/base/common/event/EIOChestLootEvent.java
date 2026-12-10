@@ -1,11 +1,24 @@
 package com.enderio.base.common.event;
 
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.fml.event.IModBusEvent;
 
-public class EIOChestLootEvent extends Event implements IModBusEvent {
+/**
+ * Posted during datagen while EnderIO's chest loot tables are built, so other modules can add entries.
+ */
+public class EIOChestLootEvent {
+    public static final Event<Listener> EVENT = EventFactory.createArrayBacked(Listener.class, listeners -> event -> {
+        for (Listener listener : listeners) {
+            listener.onChestLoot(event);
+        }
+    });
+
+    @FunctionalInterface
+    public interface Listener {
+        void onChestLoot(EIOChestLootEvent event);
+    }
 
     private final String lootTableName;
 

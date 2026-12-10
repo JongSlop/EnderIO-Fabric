@@ -1,5 +1,6 @@
 package com.enderio.machines.data.recipes;
 
+import com.enderio.base.common.tag.CommonTags;
 import com.enderio.EnderIO;
 import com.enderio.base.common.init.EIOBlocks;
 import com.enderio.base.common.init.EIOItems;
@@ -18,8 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.HashSet;
 import java.util.List;
@@ -33,7 +34,7 @@ public class SlicingRecipeProvider extends EnderRecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> finishedRecipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> finishedRecipeConsumer) {
         // TODO: Tormented enderman head
 
         build(EIOItems.ZOMBIE_ELECTRODE.get(), List.of(
@@ -54,7 +55,7 @@ public class SlicingRecipeProvider extends EnderRecipeProvider {
         ), 20000, finishedRecipeConsumer);
 
         build(EIOItems.GUARDIAN_DIODE.get(), List.of(
-            Ingredient.of(EIOTags.Items.INGOTS_ENERGETIC_ALLOY), Ingredient.of(Tags.Items.DUSTS_PRISMARINE), Ingredient.of(EIOTags.Items.INGOTS_ENERGETIC_ALLOY),
+            Ingredient.of(EIOTags.Items.INGOTS_ENERGETIC_ALLOY), Ingredient.of(CommonTags.PRISMARINE_DUSTS), Ingredient.of(EIOTags.Items.INGOTS_ENERGETIC_ALLOY),
             Ingredient.of(Tags.Items.GEMS_PRISMARINE), Ingredient.of(EIOItems.BASIC_CAPACITOR.get()), Ingredient.of(Tags.Items.GEMS_PRISMARINE)
         ), 20000, finishedRecipeConsumer);
 
@@ -66,7 +67,7 @@ public class SlicingRecipeProvider extends EnderRecipeProvider {
     }
 
     protected void build(Item output, List<Ingredient> inputs, int energy, Consumer<FinishedRecipe> finishedRecipeConsumer) {
-        finishedRecipeConsumer.accept(new FinishedSlicingRecipe(EnderIO.loc("slicing/" + ForgeRegistries.ITEMS.getKey(output).getPath()), output.getDefaultInstance(), inputs, energy));
+        finishedRecipeConsumer.accept(new FinishedSlicingRecipe(EnderIO.loc("slicing/" + BuiltInRegistries.ITEM.getKey(output).getPath()), output.getDefaultInstance(), inputs, energy));
     }
 
     protected static class FinishedSlicingRecipe extends EnderFinishedRecipe {
@@ -100,7 +101,7 @@ public class SlicingRecipeProvider extends EnderRecipeProvider {
         @Override
         protected Set<String> getModDependencies() {
             Set<String> mods = new HashSet<>(RecipeDataUtil.getIngredientsModIds(inputs));
-            mods.add(ForgeRegistries.ITEMS.getKey(output.getItem()).getNamespace());
+            mods.add(BuiltInRegistries.ITEM.getKey(output.getItem()).getNamespace());
             return mods;
         }
 

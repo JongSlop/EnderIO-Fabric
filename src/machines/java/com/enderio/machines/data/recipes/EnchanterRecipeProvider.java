@@ -1,5 +1,6 @@
 package com.enderio.machines.data.recipes;
 
+import com.enderio.base.common.tag.CommonTags;
 import com.enderio.EnderIO;
 import com.enderio.base.common.init.EIOEnchantments;
 import com.enderio.base.common.init.EIOItems;
@@ -17,8 +18,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -31,7 +32,7 @@ public class EnchanterRecipeProvider extends EnderRecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
         //vanilla
         build(Enchantments.ALL_DAMAGE_PROTECTION, CountedIngredient.of(16, EIOTags.Items.INGOTS_DARK_STEEL), 1, pFinishedRecipeConsumer);
         build(Enchantments.FIRE_PROTECTION, CountedIngredient.of(16, Items.MAGMA_CREAM), 1, pFinishedRecipeConsumer); //TODO
@@ -49,7 +50,7 @@ public class EnchanterRecipeProvider extends EnderRecipeProvider {
         build(Enchantments.KNOCKBACK, CountedIngredient.of(Items.PISTON), 1, pFinishedRecipeConsumer);
         build(Enchantments.FIRE_ASPECT, CountedIngredient.of(8, Items.BLAZE_ROD), 1, pFinishedRecipeConsumer);
         build(Enchantments.MOB_LOOTING, CountedIngredient.of(Items.SKELETON_SKULL), 1, pFinishedRecipeConsumer);
-        build(Enchantments.BLOCK_EFFICIENCY, CountedIngredient.of(12, Tags.Items.DUSTS_REDSTONE), 1, pFinishedRecipeConsumer);
+        build(Enchantments.BLOCK_EFFICIENCY, CountedIngredient.of(12, CommonTags.REDSTONE_DUSTS), 1, pFinishedRecipeConsumer);
         build(Enchantments.SILK_TOUCH, CountedIngredient.of(Tags.Items.SLIMEBALLS), 1, pFinishedRecipeConsumer);
         build(Enchantments.UNBREAKING, CountedIngredient.of(Tags.Items.OBSIDIAN), 1, pFinishedRecipeConsumer);
         build(Enchantments.MENDING, CountedIngredient.of(EIOItems.EXPERIENCE_ROD.get()), 1, pFinishedRecipeConsumer);
@@ -81,7 +82,7 @@ public class EnchanterRecipeProvider extends EnderRecipeProvider {
     }
 
     protected void build(Enchantment enchantment, CountedIngredient input, int levelModifier, Consumer<FinishedRecipe> recipeConsumer) {
-        recipeConsumer.accept(new FinishedEnchantingRecipe(EnderIO.loc("enchanting/" + ForgeRegistries.ENCHANTMENTS.getKey(enchantment).getPath()), enchantment, input, levelModifier));
+        recipeConsumer.accept(new FinishedEnchantingRecipe(EnderIO.loc("enchanting/" + BuiltInRegistries.ENCHANTMENT.getKey(enchantment).getPath()), enchantment, input, levelModifier));
     }
 
     protected static class FinishedEnchantingRecipe extends EnderFinishedRecipe {
@@ -100,13 +101,13 @@ public class EnchanterRecipeProvider extends EnderRecipeProvider {
         @Override
         protected Set<String> getModDependencies() {
             Set<String> mods = new HashSet<>(RecipeDataUtil.getCountedIngredientModIds(input));
-            mods.add(ForgeRegistries.ENCHANTMENTS.getKey(enchantment).getNamespace());
+            mods.add(BuiltInRegistries.ENCHANTMENT.getKey(enchantment).getNamespace());
             return mods;
         }
 
         @Override
         public void serializeRecipeData(JsonObject json) {
-            json.addProperty("enchantment", ForgeRegistries.ENCHANTMENTS.getKey(enchantment).toString());
+            json.addProperty("enchantment", BuiltInRegistries.ENCHANTMENT.getKey(enchantment).toString());
             json.add("input", input.toJson());
             json.addProperty("cost_multiplier", costMultiplier);
             super.serializeRecipeData(json);

@@ -1,5 +1,7 @@
 package com.enderio.armory.common.item.darksteel;
 
+import io.github.fabricators_of_create.porting_lib.tool.addons.ToolActionItem;
+import io.github.fabricators_of_create.porting_lib.item.DamageableItem;
 import com.enderio.armory.common.config.ArmoryConfig;
 import com.enderio.armory.common.init.ArmoryItems;
 import com.enderio.armory.common.item.darksteel.upgrades.EmpoweredUpgrade;
@@ -26,12 +28,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.TierSortingRegistry;
-import net.minecraftforge.common.ToolActions;
+import io.github.fabricators_of_create.porting_lib.util.TierSortingRegistry;
+import io.github.fabricators_of_create.porting_lib.tool.ToolActions;
 
 import java.util.List;
 
-public class DarkSteelPickaxeItem extends PickaxeItem implements IDarkSteelItem, ITabVariants {
+public class DarkSteelPickaxeItem extends PickaxeItem implements IDarkSteelItem, ITabVariants, DamageableItem, ToolActionItem {
 
     private final ForgeConfigSpec.ConfigValue<Integer> obsidianBreakPowerUse = ArmoryConfig.COMMON.DARK_STEEL_PICKAXE_OBSIDIAN_ENERGY_COST;
 
@@ -46,7 +48,7 @@ public class DarkSteelPickaxeItem extends PickaxeItem implements IDarkSteelItem,
     @Override
     public void setDamage(final ItemStack stack, final int newDamage) {
         int finalDamage = getEmpoweredUpgrade(stack).map(empoweredUpgrade -> empoweredUpgrade.adjustDamage(getDamage(stack), newDamage)).orElse(newDamage);
-        super.setDamage(stack, finalDamage);
+        DamageableItem.super.setDamage(stack, finalDamage);
     }
 
     @Override
@@ -70,7 +72,7 @@ public class DarkSteelPickaxeItem extends PickaxeItem implements IDarkSteelItem,
     }
 
     @Override
-    public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
+    public boolean isSuitableFor(ItemStack stack, BlockState state) {
         return canHarvest(stack, state) && TierSortingRegistry.isCorrectTierForDrops(getTier(), state);
     }
 
@@ -83,8 +85,8 @@ public class DarkSteelPickaxeItem extends PickaxeItem implements IDarkSteelItem,
     }
 
     @Override
-    public boolean canPerformAction(ItemStack stack, net.minecraftforge.common.ToolAction toolAction) {
-        return super.canPerformAction(stack, toolAction) || (hasSpoon(stack) && ToolActions.DEFAULT_SHOVEL_ACTIONS.contains(toolAction));
+    public boolean canPerformAction(ItemStack stack, io.github.fabricators_of_create.porting_lib.tool.ToolAction toolAction) {
+        return ToolActionItem.super.canPerformAction(stack, toolAction) || (hasSpoon(stack) && ToolActions.DEFAULT_SHOVEL_ACTIONS.contains(toolAction));
     }
 
     @Override

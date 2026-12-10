@@ -1,5 +1,6 @@
 package com.enderio.armory.common.capability;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.EnderIO;
 import com.enderio.api.capability.IDarkSteelUpgradable;
 import com.enderio.api.capability.IDarkSteelUpgrade;
@@ -11,7 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.util.INBTSerializable;
+import io.github.fabricators_of_create.porting_lib.core.util.INBTSerializable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -29,33 +30,33 @@ public class DarkSteelUpgradeable implements IDarkSteelUpgradable, INBTSerializa
     // region Utils
 
     public static ItemStack addUpgrade(ItemStack itemStack, IDarkSteelUpgrade upgrade) {
-        itemStack.getCapability(EIOCapabilities.DARK_STEEL_UPGRADABLE).ifPresent(upgradable -> upgradable.addUpgrade(upgrade));
+        Capabilities.get(itemStack, EIOCapabilities.DARK_STEEL_UPGRADABLE).ifPresent(upgradable -> upgradable.addUpgrade(upgrade));
         return itemStack;
     }
 
     public static void removeUpgrade(ItemStack itemStack, String upgrade) {
-        itemStack.getCapability(EIOCapabilities.DARK_STEEL_UPGRADABLE).ifPresent(upgradable -> upgradable.removeUpgrade(upgrade));
+        Capabilities.get(itemStack, EIOCapabilities.DARK_STEEL_UPGRADABLE).ifPresent(upgradable -> upgradable.removeUpgrade(upgrade));
     }
 
     public static Collection<IDarkSteelUpgrade> getUpgrades(ItemStack itemStack) {
-        return itemStack.getCapability(EIOCapabilities.DARK_STEEL_UPGRADABLE).map(IDarkSteelUpgradable::getUpgrades).orElse(Collections.emptyList());
+        return Capabilities.get(itemStack, EIOCapabilities.DARK_STEEL_UPGRADABLE).map(IDarkSteelUpgradable::getUpgrades).orElse(Collections.emptyList());
     }
 
     public static boolean hasUpgrade(ItemStack itemStack, String name) {
-        return itemStack.getCapability(EIOCapabilities.DARK_STEEL_UPGRADABLE).map(upgradable -> upgradable.hasUpgrade(name)).orElse(false);
+        return Capabilities.get(itemStack, EIOCapabilities.DARK_STEEL_UPGRADABLE).map(upgradable -> upgradable.hasUpgrade(name)).orElse(false);
     }
 
     public static <T extends IDarkSteelUpgrade> Optional<T> getUpgradeAs(ItemStack itemStack, String upgrade, Class<T> as) {
-        Optional<IDarkSteelUpgradable> cap = itemStack.getCapability(EIOCapabilities.DARK_STEEL_UPGRADABLE).resolve();
+        Optional<IDarkSteelUpgradable> cap = Capabilities.get(itemStack, EIOCapabilities.DARK_STEEL_UPGRADABLE).resolve();
         return cap.flatMap(upgradeCap -> upgradeCap.getUpgradeAs(upgrade, as));
     }
 
     public static Collection<IDarkSteelUpgrade> getUpgradesApplicable(ItemStack itemStack) {
-        return itemStack.getCapability(EIOCapabilities.DARK_STEEL_UPGRADABLE).map(IDarkSteelUpgradable::getUpgradesApplicable).orElse(Collections.emptyList());
+        return Capabilities.get(itemStack, EIOCapabilities.DARK_STEEL_UPGRADABLE).map(IDarkSteelUpgradable::getUpgradesApplicable).orElse(Collections.emptyList());
     }
 
     public static Collection<IDarkSteelUpgrade> getAllPossibleUpgrades(ItemStack itemStack) {
-        return itemStack.getCapability(EIOCapabilities.DARK_STEEL_UPGRADABLE).map(IDarkSteelUpgradable::getAllPossibleUpgrades).orElse(Collections.emptyList());
+        return Capabilities.get(itemStack, EIOCapabilities.DARK_STEEL_UPGRADABLE).map(IDarkSteelUpgradable::getAllPossibleUpgrades).orElse(Collections.emptyList());
     }
 
     // endregion

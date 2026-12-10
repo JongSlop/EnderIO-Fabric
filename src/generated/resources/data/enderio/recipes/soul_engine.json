@@ -12,7 +12,7 @@
       "tag": "enderio:fused_quartz"
     },
     "I": {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     },
     "Z": {
       "item": "enderio:zombie_electrode"

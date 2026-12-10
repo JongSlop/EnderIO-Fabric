@@ -1,23 +1,21 @@
 package com.enderio.base.common.init;
 
+import net.minecraft.core.registries.Registries;
 import com.enderio.EnderIO;
 import com.enderio.base.common.particle.RangeParticleType;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import io.github.fabricators_of_create.porting_lib.util.LazyRegistrar;
+import net.minecraft.core.registries.BuiltInRegistries;
+import io.github.fabricators_of_create.porting_lib.util.RegistryObject;
 
 public class EIOParticles {
 
-    public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, EnderIO.MODID);
+    public static final LazyRegistrar<ParticleType<?>> PARTICLE_TYPES = LazyRegistrar.create(Registries.PARTICLE_TYPE, EnderIO.MODID);
 
     public static final RegistryObject<RangeParticleType> RANGE_PARTICLE = PARTICLE_TYPES.register("range_particle", RangeParticleType::new);
 
     public static void register() {
-        IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        PARTICLE_TYPES.register(eventBus);
+        PARTICLE_TYPES.register();
     }
 
 }

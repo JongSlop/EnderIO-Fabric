@@ -12,9 +12,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.registries.ForgeRegistries;
+import com.enderio.api.capability.Capability;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -33,7 +33,7 @@ public abstract class ConduitType<T extends ConduitData<T>> {
      * @return the conduit item that holds this type
      */
     public Item getConduitItem() {
-        return ForgeRegistries.ITEMS.getValue(ConduitApi.INSTANCE.getConduitTypeRegistry().getKey(this));
+        return BuiltInRegistries.ITEM.get(ConduitApi.INSTANCE.getConduitTypeRegistry().getKey(this));
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")

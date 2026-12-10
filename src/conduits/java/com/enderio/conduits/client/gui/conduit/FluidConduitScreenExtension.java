@@ -1,5 +1,8 @@
 package com.enderio.conduits.client.gui.conduit;
 
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.FluidUnits;
+import com.enderio.core.client.FluidRenderUtil;
 import com.enderio.EnderIO;
 import com.enderio.api.conduit.screen.ConduitScreenExtension;
 import com.enderio.api.misc.Vector2i;
@@ -22,7 +25,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -85,13 +87,12 @@ public final class FluidConduitScreenExtension implements ConduitScreenExtension
                 return;
             }
 
-            IClientFluidTypeExtensions props = IClientFluidTypeExtensions.of(currentFluid.get());
-            ResourceLocation still = props.getStillTexture();
-            AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
-            if (texture instanceof TextureAtlas atlas) {
-                TextureAtlasSprite sprite = atlas.getSprite(still);
+            FluidStack displayed = new FluidStack(currentFluid.get(), FluidUnits.BUCKET);
+            TextureAtlasSprite stillSprite = FluidRenderUtil.getStillSprite(displayed);
+            if (stillSprite != null) {
+                TextureAtlasSprite sprite = stillSprite;
 
-                int color = props.getTintColor();
+                int color = FluidRenderUtil.getTintColor(displayed);
                 RenderSystem.setShaderColor(
                     FastColor.ARGB32.red(color) / 255.0F,
                     FastColor.ARGB32.green(color) / 255.0F,

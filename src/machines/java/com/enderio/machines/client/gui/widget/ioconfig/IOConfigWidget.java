@@ -1,5 +1,6 @@
 package com.enderio.machines.client.gui.widget.ioconfig;
 
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import com.enderio.EnderIO;
 import com.enderio.core.client.gui.screen.EIOScreen;
 import com.enderio.machines.client.rendering.model.ModelRenderUtil;
@@ -43,8 +44,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.client.RenderTypeHelper;
-import net.minecraftforge.client.model.data.ModelData;
+import com.enderio.core.client.RenderUtil;
+import com.enderio.core.common.model.ModelData;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -315,24 +316,21 @@ public class IOConfigWidget<U extends EIOScreen<?>> extends AbstractWidget {
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(renderPos.x(), renderPos.y(), renderPos.z());
 
-        ModelData modelData = Optional.ofNullable(MINECRAFT.level.getModelDataManager().getAt(blockPos)).orElse(ModelData.EMPTY);
 
         BlockState blockState = MINECRAFT.level.getBlockState(blockPos);
         RenderShape rendershape = blockState.getRenderShape();
         if (rendershape != RenderShape.INVISIBLE) {
             var renderer = MINECRAFT.getBlockRenderer();
             BakedModel bakedmodel = renderer.getBlockModel(blockState);
-            modelData = bakedmodel.getModelData(MINECRAFT.level, blockPos, blockState, modelData);
             int blockColor = MINECRAFT.getBlockColors().getColor(blockState, MINECRAFT.level, blockPos, 0);
             float r = FastColor.ARGB32.red(blockColor) / 255F;
             float g = FastColor.ARGB32.green(blockColor) / 255F;
             float b = FastColor.ARGB32.blue(blockColor) / 255F;
-            for (RenderType renderType : bakedmodel.getRenderTypes(blockState, RandomSource.create(42), modelData)) {
-                renderer
-                    .getModelRenderer()
-                    .renderModel(guiGraphics.pose().last(), buffers.getBuffer(RenderTypeHelper.getEntityRenderType(renderType, false)), blockState, bakedmodel, r, g, b,
-                        LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, modelData, renderType);
-            }
+            RenderType renderType = ItemBlockRenderTypes.getChunkRenderType(blockState);
+            renderer
+                .getModelRenderer()
+                .renderModel(guiGraphics.pose().last(), buffers.getBuffer(RenderUtil.getEntityRenderType(renderType)), blockState, bakedmodel, r, g, b,
+                    LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             BlockEntity blockEntity = MINECRAFT.level.getBlockEntity(blockPos);
             if (blockEntity != null) {
                 var beRenderer = MINECRAFT.getBlockEntityRenderDispatcher().getRenderer(blockEntity);

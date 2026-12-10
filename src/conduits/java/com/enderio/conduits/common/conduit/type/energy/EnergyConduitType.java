@@ -1,5 +1,6 @@
 package com.enderio.conduits.common.conduit.type.energy;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.conduit.ConduitMenuData;
 import com.enderio.api.conduit.ConduitNode;
 import com.enderio.api.misc.RedstoneControl;
@@ -9,10 +10,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
+import com.enderio.api.capability.Capability;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.transfer.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -28,7 +29,7 @@ public class EnergyConduitType extends SimpleConduitType<EnergyConduitData> {
     public ConduitConnectionData getDefaultConnection(Level level, BlockPos pos, Direction direction) {
         BlockEntity blockEntity = level.getBlockEntity(pos.relative(direction));
         if (blockEntity != null) {
-            LazyOptional<IEnergyStorage> capability = blockEntity.getCapability(ForgeCapabilities.ENERGY, direction.getOpposite());
+            LazyOptional<IEnergyStorage> capability = Capabilities.get(blockEntity, TransferCapabilities.ENERGY, direction.getOpposite());
             if (capability.isPresent()) {
                 IEnergyStorage storage = capability.orElseThrow(() -> new RuntimeException("present capability was not found"));
 
@@ -47,7 +48,7 @@ public class EnergyConduitType extends SimpleConduitType<EnergyConduitData> {
 
     @Override
     public <K> Optional<LazyOptional<K>> proxyCapability(Capability<K> cap, EnergyConduitData extendedConduitData, Level level, BlockPos pos, @Nullable Direction direction, @Nullable ConduitNode.IOState state) {
-        if (ForgeCapabilities.ENERGY == cap
+        if (TransferCapabilities.ENERGY == cap
             && (state == null || state.isExtract())
             && (direction == null || !level.getBlockState(pos.relative(direction)).is(ConduitTags.Blocks.ENERGY_CABLE))) {
             return Optional.of(extendedConduitData.getSelfCap().cast());

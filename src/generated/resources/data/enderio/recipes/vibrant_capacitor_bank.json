@@ -6,13 +6,13 @@
       "item": "enderio:advanced_capacitor_bank"
     },
     "C": {
-      "tag": "forge:gems/vibrant_crystal"
+      "tag": "c:vibrant_crystal_gems"
     },
     "O": {
       "item": "enderio:octadic_capacitor"
     },
     "V": {
-      "tag": "forge:ingots/vibrant_alloy"
+      "tag": "c:vibrant_alloy_ingots"
     }
   },
   "pattern": [

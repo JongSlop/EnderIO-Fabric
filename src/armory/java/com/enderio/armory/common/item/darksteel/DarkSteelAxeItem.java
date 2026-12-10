@@ -1,5 +1,7 @@
 package com.enderio.armory.common.item.darksteel;
 
+import io.github.fabricators_of_create.porting_lib.tool.addons.ToolActionItem;
+import io.github.fabricators_of_create.porting_lib.item.DamageableItem;
 import com.enderio.armory.common.config.ArmoryConfig;
 import com.enderio.armory.common.init.ArmoryItems;
 import com.enderio.armory.common.item.darksteel.upgrades.EmpoweredUpgrade;
@@ -24,9 +26,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.TierSortingRegistry;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import io.github.fabricators_of_create.porting_lib.util.TierSortingRegistry;
+import io.github.fabricators_of_create.porting_lib.tool.ToolAction;
+import io.github.fabricators_of_create.porting_lib.tool.ToolActions;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -34,7 +36,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class DarkSteelAxeItem extends AxeItem implements IDarkSteelItem, ITabVariants {
+public class DarkSteelAxeItem extends AxeItem implements IDarkSteelItem, ITabVariants, DamageableItem, ToolActionItem {
 
     public DarkSteelAxeItem(Properties pProperties) {
         super(ArmoryItems.DARK_STEEL_TIER, 5, -3, pProperties);
@@ -43,7 +45,7 @@ public class DarkSteelAxeItem extends AxeItem implements IDarkSteelItem, ITabVar
     @Override
     public void setDamage(final ItemStack stack, final int newDamage) {
         int finalDamage = getEmpoweredUpgrade(stack).map(empoweredUpgrade -> empoweredUpgrade.adjustDamage(getDamage(stack), newDamage)).orElse(newDamage);
-        super.setDamage(stack, finalDamage);
+        DamageableItem.super.setDamage(stack, finalDamage);
     }
 
     @Override
@@ -93,7 +95,7 @@ public class DarkSteelAxeItem extends AxeItem implements IDarkSteelItem, ITabVar
     }
 
     @Override
-    public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
+    public boolean isSuitableFor(ItemStack stack, BlockState state) {
         return canHarvest(stack, state) && TierSortingRegistry.isCorrectTierForDrops(getTier(), state);
     }
 
@@ -107,7 +109,7 @@ public class DarkSteelAxeItem extends AxeItem implements IDarkSteelItem, ITabVar
 
     @Override
     public boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
-        return super.canPerformAction(stack,toolAction) || (hasFork(stack) && ToolActions.DEFAULT_HOE_ACTIONS.contains(toolAction));
+        return ToolActionItem.super.canPerformAction(stack, toolAction) || (hasFork(stack) && ToolActions.DEFAULT_HOE_ACTIONS.contains(toolAction));
     }
 
     private boolean canHarvest(ItemStack stack, BlockState state) {

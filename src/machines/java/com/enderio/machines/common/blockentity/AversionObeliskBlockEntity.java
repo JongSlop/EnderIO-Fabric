@@ -1,5 +1,7 @@
 package com.enderio.machines.common.blockentity;
 
+import net.minecraft.world.entity.Mob;
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capacitor.CapacitorModifier;
 import com.enderio.api.capacitor.QuadraticScalable;
 import com.enderio.api.filter.EntityFilter;
@@ -18,7 +20,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import org.jetbrains.annotations.Nullable;
 
 public class AversionObeliskBlockEntity extends ObeliskBlockEntity {
@@ -66,7 +67,7 @@ public class AversionObeliskBlockEntity extends ObeliskBlockEntity {
     @Override
     public MachineInventoryLayout createInventoryLayout() {
         return MachineInventoryLayout.builder()
-            .inputSlot((integer, itemStack) -> itemStack.getCapability(EIOCapabilities.FILTER).orElse(null) instanceof EntityFilter)
+            .inputSlot((integer, itemStack) -> Capabilities.get(itemStack, EIOCapabilities.FILTER).orElse(null) instanceof EntityFilter)
             .slotAccess(FILTER)
             .capacitor()
             .build();
@@ -88,22 +89,21 @@ public class AversionObeliskBlockEntity extends ObeliskBlockEntity {
         return MachinesConfig.CLIENT.BLOCKS.AVERSION_RANGE_COLOR.get();
     }
 
-    public boolean handleSpawnEvent(MobSpawnEvent.FinalizeSpawn event) {
+    public boolean handleSpawnEvent(Mob mob, double x, double y, double z) {
         if (!isActive() || getAABB() == null) {
             return false;
         }
 
-        if (FILTER.getItemStack(this).getCapability(EIOCapabilities.FILTER).orElse(null) instanceof EntityFilter entityFilter) {
-            if (!entityFilter.test(event.getEntity())) {
+        if (Capabilities.get(FILTER.getItemStack(this), EIOCapabilities.FILTER).orElse(null) instanceof EntityFilter entityFilter) {
+            if (!entityFilter.test(mob)) {
                 return false;
             }
         }
 
-        if (isActive() && getAABB().contains(event.getX(), event.getY(), event.getZ())) {
+        if (isActive() && getAABB().contains(x, y, z)) {
             int cost = ENERGY_USAGE.base().get(); //TODO scale on entity and range? The issue is that it needs the energy "now" and can't wait for it like other machines
             int energy = getEnergyStorage().consumeEnergy(cost, true);
             if (energy == cost) {
-                event.setSpawnCancelled(true);
                 getEnergyStorage().consumeEnergy(cost, true);
                 return true;
             }

@@ -1,5 +1,8 @@
 package com.enderio.machines.common.io.fluid;
 
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import com.enderio.core.common.transfer.TransactionAware;
 import com.enderio.EnderIO;
 import com.enderio.api.capability.IEnderCapabilityProvider;
 import com.enderio.api.io.IIOConfig;
@@ -8,12 +11,12 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import com.enderio.api.capability.Capability;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.core.util.INBTSerializable;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -23,7 +26,7 @@ import java.util.function.IntConsumer;
 /**
  * MachineFluidStorage takes a list of fluid tanks and handles IO for them all.
  */
-public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvider<IFluidHandler>, INBTSerializable<CompoundTag> {
+public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvider<IFluidHandler>, INBTSerializable<CompoundTag>, TransactionAware {
 
     public static final String TANK_INDEX = "Index";
     public static final String TANKS = "Tanks";
@@ -38,6 +41,25 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
 
     // Not sure if we need this but might be useful to update recipe/task if tank is filled.
     private IntConsumer changeListener = i -> {};
+
+    private final SnapshotParticipant<FluidStack[]> participant = new SnapshotParticipant<>() {
+        @Override
+        protected FluidStack[] createSnapshot() {
+            FluidStack[] copy = new FluidStack[tanks.size()];
+            for (int i = 0; i < copy.length; i++) {
+                copy[i] = tanks.get(i).getFluid().copy();
+            }
+            return copy;
+        }
+
+        @Override
+        protected void readSnapshot(FluidStack[] snapshot) {
+            for (int i = 0; i < snapshot.length && i < tanks.size(); i++) {
+                tanks.get(i).setFluid(snapshot[i]);
+                onContentsChanged(i);
+            }
+        }
+    };
 
     public MachineFluidHandler(IIOConfig config, MachineTankLayout layout) {
         this.config = config;
@@ -78,7 +100,7 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
     }
 
     @Override
-    public int getTankCapacity(int tank) {
+    public long getTankCapacity(int tank) {
         return layout.getTankCapacity(tank);
     }
 
@@ -89,7 +111,7 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
 
     @Override
     public Capability<IFluidHandler> getCapabilityType() {
-        return ForgeCapabilities.FLUID_HANDLER;
+        return TransferCapabilities.FLUID_HANDLER;
     }
 
     @Override
@@ -131,7 +153,7 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
     }
 
     @Override
-    public int fill(FluidStack resource, FluidAction action) {
+    public long fill(FluidStack resource, FluidAction action) {
         // Don't waste any time.
         if (resource.isEmpty()) {
             return 0;
@@ -139,14 +161,14 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
 
         // Copy the fluid stack and prepare to distribute it across all tanks
         FluidStack resourceLeft = resource.copy();
-        int totalFilled = 0;
+        long totalFilled = 0;
 
         for (int index = 0; index < tanks.size(); index++) {
             if (!layout.canInsert(index))
                 continue;
 
             // Attempt to fill the tank
-            int filled = tanks.get(index).fill(resourceLeft, action);
+            long filled = tanks.get(index).fill(resourceLeft, action);
             resourceLeft.shrink(filled);
             totalFilled += filled;
 
@@ -183,7 +205,7 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
     }
 
     @Override
-    public FluidStack drain(int maxDrain, FluidAction action) {
+    public FluidStack drain(long maxDrain, FluidAction action) {
         for (int index = 0; index < tanks.size(); index++) {
             if (tanks.get(index).drain(maxDrain, FluidAction.SIMULATE) != FluidStack.EMPTY) {
                 FluidStack drained = tanks.get(index).drain(maxDrain, action);
@@ -199,6 +221,11 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
     }
 
     protected void onContentsChanged(int slot) {}
+
+    @Override
+    public void updateSnapshots(TransactionContext transaction) {
+        participant.updateSnapshots(transaction);
+    }
 
     @Override
     public CompoundTag serializeNBT() {
@@ -220,7 +247,7 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
         // Assume old NBT format.
         if (!nbt.contains(TANK_LIST_SIZE) && !nbt.contains(TANKS) && !nbt.isEmpty()) {
             if (!tanks.isEmpty()) {
-                int capacity = layout.getTankCapacity(0);
+                long capacity = layout.getTankCapacity(0);
                 FluidStack fluidStack = FluidStack.loadFluidStackFromNBT(nbt);
                 tanks.set(0, new MachineFluidTank(fluidStack, capacity));
             } else {
@@ -241,7 +268,12 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
     }
 
     // Sided capability access
-    private record Sided(MachineFluidHandler master, Direction direction) implements IFluidHandler {
+    private record Sided(MachineFluidHandler master, Direction direction) implements IFluidHandler, TransactionAware {
+        @Override
+        public void updateSnapshots(TransactionContext transaction) {
+            master.updateSnapshots(transaction);
+        }
+
         @Override
         public int getTanks() {
             return master.getTanks();
@@ -253,7 +285,7 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
         }
 
         @Override
-        public int getTankCapacity(int tank) {
+        public long getTankCapacity(int tank) {
             return master.getTankCapacity(tank);
         }
 
@@ -263,7 +295,7 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public long fill(FluidStack resource, FluidAction action) {
             if (master.getConfig().getMode(direction).canInput()) {
                 return master.fill(resource, action);
             }
@@ -281,7 +313,7 @@ public class MachineFluidHandler implements IFluidHandler, IEnderCapabilityProvi
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        public FluidStack drain(long maxDrain, FluidAction action) {
             if (master.getConfig().getMode(direction).canOutput()) {
                 return master.drain(maxDrain, action);
             }

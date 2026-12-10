@@ -1,5 +1,6 @@
 package com.enderio.machines.common.blockentity;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capacitor.CapacitorModifier;
 import com.enderio.api.capacitor.QuadraticScalable;
 import com.enderio.api.io.energy.EnergyIOMode;
@@ -16,8 +17,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.energy.IEnergyStorage;
+import com.enderio.api.transfer.TransferCapabilities;
+import com.enderio.api.transfer.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -71,7 +72,7 @@ public class WiredChargerBlockEntity extends PoweredMachineBlockEntity {
     }
 
     public boolean acceptItem(ItemStack item) {
-        Optional<IEnergyStorage> energyHandlerCap = item.getCapability(ForgeCapabilities.ENERGY).resolve();
+        Optional<IEnergyStorage> energyHandlerCap = Capabilities.get(item, TransferCapabilities.ENERGY).resolve();
         return energyHandlerCap.isPresent();
     }
 	
@@ -84,7 +85,7 @@ public class WiredChargerBlockEntity extends PoweredMachineBlockEntity {
 
     public void chargeItem() {
         ItemStack chargeable = ITEM_TO_CHARGE.getItemStack(this);
-        Optional<IEnergyStorage> energyHandlerCap = chargeable.getCapability(ForgeCapabilities.ENERGY).resolve();
+        Optional<IEnergyStorage> energyHandlerCap = Capabilities.get(chargeable, TransferCapabilities.ENERGY).resolve();
 
         if (energyHandlerCap.isPresent()) {
             IEnergyStorage itemEnergyStorage = energyHandlerCap.get();

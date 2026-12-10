@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "enderio_gametest",
+  "version": "1.0.0",
+  "name": "Ender IO Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.enderio.test.FluidUnitsTests",
+      "com.enderio.test.TransferApiTests",
+      "com.enderio.test.DataTests",
+      "com.enderio.test.RegressionTests"
+    ],
+    "enderio:module": [
+      "com.enderio.test.GameTestModule"
+    ]
+  },
+  "depends": {
+    "enderio": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

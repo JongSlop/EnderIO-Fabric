@@ -1,5 +1,6 @@
 package com.enderio.base.common.menu;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.IEntityStorage;
 import com.enderio.api.capability.StoredEntityData;
 import com.enderio.base.common.init.EIOCapabilities;
@@ -9,7 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraftforge.common.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -23,7 +24,7 @@ public class EntityFilterSlot extends FilterSlot<StoredEntityData> {
     @Override
     public Optional<StoredEntityData> getResourceFrom(ItemStack itemStack) {
 
-        LazyOptional<IEntityStorage> entityStorageOptional = itemStack.getCapability(EIOCapabilities.ENTITY_STORAGE);
+        LazyOptional<IEntityStorage> entityStorageOptional = Capabilities.get(itemStack, EIOCapabilities.ENTITY_STORAGE);
         if (entityStorageOptional.isPresent()) {
             IEntityStorage storage = entityStorageOptional.resolve().get();
             return Optional.of(storage.getStoredEntityData());

@@ -1,5 +1,6 @@
 package com.enderio.machines.common.entity;
 
+import io.github.fabricators_of_create.porting_lib.entity.PortingLibEntity;
 import com.enderio.machines.common.init.MachineEntities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -11,7 +12,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.network.NetworkHooks;
+import io.github.fabricators_of_create.porting_lib.util.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 public class FallingMachineEntity extends FallingBlockEntity {
@@ -30,7 +31,7 @@ public class FallingMachineEntity extends FallingBlockEntity {
 
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+        return PortingLibEntity.getEntitySpawningPacket(this);
     }
 
     @Nullable

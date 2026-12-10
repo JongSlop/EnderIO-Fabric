@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#c:conductive_alloy_ingots",
+    "#c:copper_alloy_ingots",
+    "#c:dark_steel_ingots",
+    "#c:end_steel_ingots",
+    "#c:energetic_alloy_ingots",
+    "#c:pulsating_alloy_ingots",
+    "#c:redstone_alloy_ingots",
+    "#c:soularium_ingots",
+    "#c:vibrant_alloy_ingots"
+  ]
+}

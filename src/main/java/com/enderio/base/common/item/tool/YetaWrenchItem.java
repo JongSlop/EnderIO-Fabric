@@ -1,5 +1,7 @@
 package com.enderio.base.common.item.tool;
 
+import io.github.fabricators_of_create.porting_lib.item.UseFirstBehaviorItem;
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.ISideConfig;
 import com.enderio.base.common.blockentity.IWrenchable;
 import com.enderio.base.common.init.EIOCapabilities;
@@ -17,11 +19,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraftforge.common.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 
 import java.util.Optional;
 
-public class YetaWrenchItem extends Item {
+public class YetaWrenchItem extends Item implements UseFirstBehaviorItem {
 
     public YetaWrenchItem(Properties pProperties) {
         super(pProperties);
@@ -39,7 +41,7 @@ public class YetaWrenchItem extends Item {
         // Check for side config capability
         BlockEntity be = level.getBlockEntity(pos);
         if (be != null) {
-            LazyOptional<ISideConfig> optSideConfig = be.getCapability(EIOCapabilities.SIDE_CONFIG, pContext.getClickedFace());
+            LazyOptional<ISideConfig> optSideConfig = Capabilities.get(be, EIOCapabilities.SIDE_CONFIG, pContext.getClickedFace());
             if (optSideConfig.isPresent()) {
                 // Cycle state.
                 optSideConfig.ifPresent(ISideConfig::cycleMode);
@@ -62,7 +64,7 @@ public class YetaWrenchItem extends Item {
                 Block.UPDATE_NEIGHBORS + Block.UPDATE_CLIENTS);
             return InteractionResult.SUCCESS;
         }
-        return super.onItemUseFirst(stack,pContext);
+        return UseFirstBehaviorItem.super.onItemUseFirst(stack,pContext);
     }
 
     @SuppressWarnings("unchecked")

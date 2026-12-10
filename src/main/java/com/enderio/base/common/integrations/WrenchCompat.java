@@ -1,26 +1,26 @@
 package com.enderio.base.common.integrations;
 
+import net.minecraft.world.InteractionResult;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import com.enderio.base.common.blockentity.IWrenchable;
 import com.enderio.base.common.init.EIOItems;
 import com.enderio.base.common.tag.EIOTags;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber
 public class WrenchCompat {
-    @SubscribeEvent
-    public static void onRightClickBlock(RightClickBlock event) {
-        ItemStack itemInHand = event.getEntity().getItemInHand(event.getHand());
-        // @formatter:off
-        if (itemInHand.is(EIOTags.Items.WRENCH)
-            && !itemInHand.is(EIOItems.YETA_WRENCH.get())
-            && event.getLevel().getBlockEntity(event.getPos()) instanceof IWrenchable) {
-            // @formatter:on
-            event.setUseBlock(Event.Result.ALLOW);
-            event.setUseItem(Event.Result.DENY);
-        }
+    public static void register() {
+        // Wrenches use the block (even while sneaking) instead of the item when clicking an EnderIO wrenchable.
+        UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+            ItemStack itemInHand = player.getItemInHand(hand);
+            // @formatter:off
+            if (itemInHand.is(EIOTags.Items.WRENCH)
+                && !itemInHand.is(EIOItems.YETA_WRENCH.get())
+                && level.getBlockEntity(hitResult.getBlockPos()) instanceof IWrenchable) {
+                // @formatter:on
+                InteractionResult result = level.getBlockState(hitResult.getBlockPos()).use(level, player, hand, hitResult);
+                return result.consumesAction() ? result : InteractionResult.FAIL;
+            }
+            return InteractionResult.PASS;
+        });
     }
 }

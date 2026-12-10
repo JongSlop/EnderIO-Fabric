@@ -1,5 +1,6 @@
 package com.enderio.base.common.block.glass;
 
+import io.github.fabricators_of_create.porting_lib.block.LightEmissiveBlock;
 import com.enderio.base.common.config.BaseConfig;
 import com.enderio.base.common.lang.EIOLang;
 import net.minecraft.core.BlockPos;
@@ -18,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class FusedQuartzBlock extends AbstractGlassBlock {
+public class FusedQuartzBlock extends AbstractGlassBlock implements LightEmissiveBlock {
     // TODO: Connected textures
 
     private final GlassCollisionPredicate collisionPredicate;

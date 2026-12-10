@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.model.pipeline.QuadBakingVertexConsumer;
+import com.enderio.core.client.model.QuadBuilder;
 
 public class ModelRenderUtil {
     /**
@@ -82,14 +82,11 @@ public class ModelRenderUtil {
         float g = FastColor.ARGB32.green(color) / 255.0f;
         float b = FastColor.ARGB32.blue(color) / 255.0f;
 
-        BakedQuad[] quad = new BakedQuad[1];
-        QuadBakingVertexConsumer baker = new QuadBakingVertexConsumer(q -> quad[0] = q);
-        baker.setSprite(sprite);
-        baker.setDirection(Direction.getNearest(normal.x, normal.y, normal.z));
-        baker.normal(nx, ny, nz).vertex(v1.x, v1.y, v1.z).uv(sprite.getU(0), sprite.getV(0)).color(r, g, b, alpha).endVertex();
-        baker.normal(nx, ny, nz).vertex(v2.x, v2.y, v2.z).uv(sprite.getU(0), sprite.getV(th)).color(r, g, b, alpha).endVertex();
-        baker.normal(nx, ny, nz).vertex(v3.x, v3.y, v3.z).uv(sprite.getU(tw), sprite.getV(th)).color(r, g, b, alpha).endVertex();
-        baker.normal(nx, ny, nz).vertex(v4.x, v4.y, v4.z).uv(sprite.getU(tw), sprite.getV(0)).color(r, g, b, alpha).endVertex();
-        return quad[0];
+        return new QuadBuilder(sprite, Direction.getNearest(normal.x, normal.y, normal.z))
+            .vertex(v1.x, v1.y, v1.z, sprite.getU(0), sprite.getV(0), r, g, b, alpha, nx, ny, nz)
+            .vertex(v2.x, v2.y, v2.z, sprite.getU(0), sprite.getV(th), r, g, b, alpha, nx, ny, nz)
+            .vertex(v3.x, v3.y, v3.z, sprite.getU(tw), sprite.getV(th), r, g, b, alpha, nx, ny, nz)
+            .vertex(v4.x, v4.y, v4.z, sprite.getU(tw), sprite.getV(0), r, g, b, alpha, nx, ny, nz)
+            .build();
     }
 }

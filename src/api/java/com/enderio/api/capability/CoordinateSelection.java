@@ -6,8 +6,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import com.enderio.api.LogicalSide;
+import io.github.fabricators_of_create.porting_lib.util.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 
 /**

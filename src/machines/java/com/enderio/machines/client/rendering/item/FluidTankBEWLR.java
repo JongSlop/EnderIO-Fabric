@@ -1,5 +1,7 @@
 package com.enderio.machines.client.rendering.item;
 
+import com.enderio.core.client.FluidRenderUtil;
+import com.enderio.api.capability.Capabilities;
 import com.enderio.machines.client.rendering.blockentity.FluidTankBER;
 import com.enderio.machines.common.MachineNBTKeys;
 import com.enderio.machines.common.blockentity.FluidTankBlockEntity;
@@ -22,12 +24,11 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.registries.ForgeRegistries;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidHandlerItem;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 // TODO: No longer lights in the inventory/hand like other machines...
 public class FluidTankBEWLR extends BlockEntityWithoutLevelRenderer {
@@ -40,13 +41,13 @@ public class FluidTankBEWLR extends BlockEntityWithoutLevelRenderer {
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext transformType, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         // Get the model for the fluid tank block
-        BakedModel model = Minecraft.getInstance().getModelManager().getModel(new ModelResourceLocation(ForgeRegistries.ITEMS.getKey(stack.getItem()), "facing=north"));
+        BakedModel model = Minecraft.getInstance().getModelManager().getModel(new ModelResourceLocation(BuiltInRegistries.ITEM.getKey(stack.getItem()), "facing=north"));
         poseStack.pushPose();
 
         // Render the main model
         Minecraft.getInstance().getItemRenderer().renderModelLists(model, stack, packedLight, packedOverlay, poseStack, buffer.getBuffer(RenderType.cutout()));
 
-        LazyOptional<IFluidHandlerItem> fluidHandlerItemOptional = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
+        LazyOptional<IFluidHandlerItem> fluidHandlerItemOptional = Capabilities.get(stack, TransferCapabilities.FLUID_HANDLER_ITEM);
         if (fluidHandlerItemOptional.isPresent()) {
             IFluidHandlerItem fluidHandlerItem = fluidHandlerItemOptional.orElseThrow(IllegalStateException::new);
 
@@ -57,14 +58,13 @@ public class FluidTankBEWLR extends BlockEntityWithoutLevelRenderer {
                 VertexConsumer fluidBuffer = buffer.getBuffer(Sheets.translucentCullBlockSheet());
 
                 // Determine capacity.
-                int capacity = FluidTankBlockEntity.Standard.CAPACITY;
+                long capacity = FluidTankBlockEntity.Standard.CAPACITY;
                 if (stack.is(MachineBlocks.PRESSURIZED_FLUID_TANK.get().asItem())) {
                     capacity = FluidTankBlockEntity.Enhanced.CAPACITY;
                 }
 
                 PoseStack.Pose pose = poseStack.last();
-                IClientFluidTypeExtensions props = IClientFluidTypeExtensions.of(fluidStack.getFluid());
-                FluidTankBER.renderFluid(pose.pose(), pose.normal(), fluidBuffer, fluidStack.getFluid(), fluidStack.getAmount() / (float) capacity, props.getTintColor(), packedLight);
+                FluidTankBER.renderFluid(pose.pose(), pose.normal(), fluidBuffer, fluidStack.getFluid(), fluidStack.getAmount() / (float) capacity, FluidRenderUtil.getTintColor(fluidStack), packedLight);
             }
         }
 

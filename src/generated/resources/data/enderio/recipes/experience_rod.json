@@ -3,10 +3,10 @@
   "category": "equipment",
   "key": {
     "E": {
-      "tag": "forge:ingots/energetic_alloy"
+      "tag": "c:energetic_alloy_ingots"
     },
     "I": {
-      "tag": "forge:ingots/soularium"
+      "tag": "c:soularium_ingots"
     }
   },
   "pattern": [

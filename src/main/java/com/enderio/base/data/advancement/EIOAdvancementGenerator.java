@@ -1,23 +1,32 @@
 package com.enderio.base.data.advancement;
 
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
 import com.enderio.EnderIO;
 import com.enderio.base.common.advancement.PaintingTrigger;
 import com.enderio.base.common.lang.EIOLang;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.FrameType;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.common.data.ForgeAdvancementProvider;
 
 import java.util.HashMap;
 import java.util.function.Consumer;
 
-public class EIOAdvancementGenerator implements ForgeAdvancementProvider.AdvancementGenerator {
+public class EIOAdvancementGenerator extends FabricAdvancementProvider {
+
+    // Fabric datagen rejects two providers with the same name, and several modules add one of these.
     @Override
-    public void generate(HolderLookup.Provider registries, Consumer<Advancement> saver, ExistingFileHelper existingFileHelper) {
+    public String getName() {
+        return super.getName() + ": " + getClass().getName();
+    }
+    public EIOAdvancementGenerator(FabricDataOutput output) {
+        super(output);
+    }
+
+    @Override
+    public void generateAdvancement(Consumer<Advancement> saver) {
 //        Advancement.Builder builder = Advancement.Builder
 //            .advancement()
 //            .parent(new Advancement(new ResourceLocation("adventure/root"), null, null, null, new HashMap<>(), null, false))

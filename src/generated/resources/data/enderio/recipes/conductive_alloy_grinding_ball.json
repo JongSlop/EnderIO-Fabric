@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "I": {
-      "tag": "forge:ingots/conductive_alloy"
+      "tag": "c:conductive_alloy_ingots"
     }
   },
   "pattern": [

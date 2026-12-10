@@ -1,5 +1,6 @@
 package com.enderio.machines.common.blockentity;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.filter.ItemStackFilter;
 import com.enderio.api.filter.ResourceFilter;
 import com.enderio.base.common.init.EIOCapabilities;
@@ -17,7 +18,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
 
 import java.util.function.Predicate;
 
@@ -43,7 +44,7 @@ public class VacuumChestBlockEntity extends VacuumMachineBlockEntity<ItemEntity>
     }
 
     private boolean acceptFilter(int slot, ItemStack itemStack) {
-        return itemStack.getCapability(EIOCapabilities.FILTER)
+        return Capabilities.get(itemStack, EIOCapabilities.FILTER)
             .map(filter -> filter instanceof ItemStackFilter)
             .orElse(false);
     }
@@ -69,7 +70,7 @@ public class VacuumChestBlockEntity extends VacuumMachineBlockEntity<ItemEntity>
     @Override
     public Predicate<ItemEntity> getFilter() {
         ItemStack filterItemStack = FILTER_SLOT.getItemStack(this);
-        LazyOptional<ResourceFilter> resourceFilter = filterItemStack.getCapability(EIOCapabilities.FILTER);
+        LazyOptional<ResourceFilter> resourceFilter = Capabilities.get(filterItemStack, EIOCapabilities.FILTER);
 
         return resourceFilter
             .map(filter -> {

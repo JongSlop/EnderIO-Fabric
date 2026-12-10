@@ -2,7 +2,7 @@ package com.enderio.machines.common.io.energy;
 
 import com.enderio.api.io.IIOConfig;
 import com.enderio.api.io.energy.EnergyIOMode;
-import net.minecraftforge.energy.IEnergyStorage;
+import com.enderio.api.transfer.IEnergyStorage;
 
 /**
  * Machine energy storage extensions.

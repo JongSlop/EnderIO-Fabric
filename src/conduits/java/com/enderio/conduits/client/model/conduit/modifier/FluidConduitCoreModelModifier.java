@@ -1,5 +1,10 @@
 package com.enderio.conduits.client.model.conduit.modifier;
 
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.FluidUnits;
+import com.enderio.core.client.FluidRenderUtil;
+import net.fabricmc.fabric.api.client.model.BakedModelManagerHelper;
+import com.enderio.core.client.model.ModelHelper;
 import com.enderio.EnderIO;
 import com.enderio.api.conduit.model.ConduitCoreModelModifier;
 import com.enderio.conduits.common.conduit.type.fluid.FluidConduitData;
@@ -14,9 +19,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.client.model.IQuadTransformer;
-import net.minecraftforge.client.model.data.ModelData;
+import com.enderio.core.client.model.IQuadTransformer;
+import com.enderio.core.common.model.ModelData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -32,8 +36,8 @@ public class FluidConduitCoreModelModifier implements ConduitCoreModelModifier<F
         @Nullable RenderType type) {
         if (!data.isMultiFluid && data.lockedFluid() != null) {
             return new FluidPaintQuadTransformer(data.lockedFluid())
-                .process(Minecraft.getInstance().getModelManager().getModel(FLUID_MODEL)
-                    .getQuads(Blocks.COBBLESTONE.defaultBlockState(), facing, rand, ModelData.EMPTY, type));
+                .process(ModelHelper.getQuads(BakedModelManagerHelper.getModel(Minecraft.getInstance().getModelManager(), FLUID_MODEL),
+                    Blocks.COBBLESTONE.defaultBlockState(), facing, rand, ModelData.EMPTY, type));
         }
 
         return List.of();
@@ -47,9 +51,11 @@ public class FluidConduitCoreModelModifier implements ConduitCoreModelModifier<F
     private record FluidPaintQuadTransformer(Fluid fluid) implements IQuadTransformer {
         @Override
         public void processInPlace(BakedQuad quad) {
-            IClientFluidTypeExtensions clientExtension = IClientFluidTypeExtensions.of(fluid);
-            TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                .apply(clientExtension.getStillTexture());
+            FluidStack stack = new FluidStack(fluid, FluidUnits.BUCKET);
+            TextureAtlasSprite sprite = FluidRenderUtil.getStillSprite(stack);
+            if (sprite == null) {
+                return;
+            }
             for (int i = 0; i < 4; i++) {
                 float[] uv0 = RenderUtil.unpackVertices(quad.getVertices(), i, IQuadTransformer.UV0, 2);
                 uv0[0] = (uv0[0] - quad.getSprite().getU0()) * sprite.contents().width() / quad.getSprite().contents().height() + sprite.getU0();
@@ -57,7 +63,7 @@ public class FluidConduitCoreModelModifier implements ConduitCoreModelModifier<F
                 int[] packedTextureData = RenderUtil.packUV(uv0[0], uv0[1]);
                 quad.getVertices()[IQuadTransformer.UV0 + i * IQuadTransformer.STRIDE] = packedTextureData[0];
                 quad.getVertices()[IQuadTransformer.UV0 + 1 + i * IQuadTransformer.STRIDE] = packedTextureData[1];
-                RenderUtil.putColorARGB(quad.getVertices(), i, clientExtension.getTintColor());
+                RenderUtil.putColorARGB(quad.getVertices(), i, FluidRenderUtil.getTintColor(stack));
             }
             quad.sprite = sprite;
         }

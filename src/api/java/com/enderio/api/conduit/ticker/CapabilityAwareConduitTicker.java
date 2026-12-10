@@ -11,7 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.Capability;
+import com.enderio.api.capability.Capabilities;
+import com.enderio.api.capability.Capability;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ public abstract class CapabilityAwareConduitTicker<TData extends ConduitData<TDa
         for (Connection<TData> insert : inserts) {
             Optional
                 .ofNullable(level.getBlockEntity(insert.move()))
-                .flatMap(b -> b.getCapability(getCapability(), insert.dir().getOpposite()).resolve())
+                .flatMap(b -> Capabilities.get(b, getCapability(), insert.dir().getOpposite()).resolve())
                 .ifPresent(cap -> insertCaps.add(new CapabilityConnection(cap, insert.data(), insert.dir(), insert.upgrade(), insert.extractFilter(), insert.insertFilter())));
         }
 
@@ -38,7 +39,7 @@ public abstract class CapabilityAwareConduitTicker<TData extends ConduitData<TDa
             for (Connection<TData> extract : extracts) {
                 Optional
                     .ofNullable(level.getBlockEntity(extract.move()))
-                    .flatMap(b -> b.getCapability(getCapability(), extract.dir().getOpposite()).resolve())
+                    .flatMap(b -> Capabilities.get(b, getCapability(), extract.dir().getOpposite()).resolve())
                     .ifPresent(cap -> extractCaps.add(new CapabilityConnection(cap, extract.data(), extract.dir(), extract.upgrade(), extract.extractFilter(), extract.insertFilter())));
             }
 
@@ -52,7 +53,7 @@ public abstract class CapabilityAwareConduitTicker<TData extends ConduitData<TDa
     public boolean canConnectTo(Level level, BlockPos conduitPos, Direction direction) {
         return Optional
             .ofNullable(level.getBlockEntity(conduitPos.relative(direction)))
-            .flatMap(be -> be.getCapability(getCapability(), direction.getOpposite()).resolve())
+            .flatMap(be -> Capabilities.get(be, getCapability(), direction.getOpposite()).resolve())
             .isPresent();
     }
 

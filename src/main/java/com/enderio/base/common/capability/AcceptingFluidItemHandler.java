@@ -3,8 +3,8 @@ package com.enderio.base.common.capability;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.core.common.transfer.FluidHandlerItemStack;
 
 import java.util.function.Predicate;
 
@@ -15,15 +15,15 @@ public class AcceptingFluidItemHandler extends FluidHandlerItemStack {
 
     private final Predicate<Fluid> fluidPredicate;
 
-    public AcceptingFluidItemHandler(ItemStack container, int capacity, Fluid validFluid) {
+    public AcceptingFluidItemHandler(ItemStack container, long capacity, Fluid validFluid) {
         this(container, capacity, fluid -> fluid == validFluid);
     }
 
-    public AcceptingFluidItemHandler(ItemStack container, int capacity, TagKey<Fluid> validFluid) {
+    public AcceptingFluidItemHandler(ItemStack container, long capacity, TagKey<Fluid> validFluid) {
         this(container, capacity, fluid -> fluid.is(validFluid));
     }
 
-    public AcceptingFluidItemHandler(ItemStack container, int capacity, Predicate<Fluid> isFluidValid) {
+    public AcceptingFluidItemHandler(ItemStack container, long capacity, Predicate<Fluid> isFluidValid) {
         super(container, capacity);
         fluidPredicate = isFluidValid;
     }

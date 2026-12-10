@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "C": {
-      "tag": "forge:gems/prescient_crystal"
+      "tag": "c:prescient_crystal_gems"
     },
     "R": {
       "item": "enderio:infinity_rod"

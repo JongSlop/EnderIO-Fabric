@@ -18,8 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import com.enderio.core.common.transfer.RecipeWrapper;
 import org.jetbrains.annotations.Nullable;
 
 public class EnchanterBlockEntity extends MachineBlockEntity {

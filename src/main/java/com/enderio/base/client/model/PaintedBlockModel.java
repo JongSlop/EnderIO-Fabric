@@ -1,5 +1,6 @@
 package com.enderio.base.client.model;
 
+import com.enderio.core.client.model.ModelHelper;
 import com.enderio.base.client.renderer.PaintedBlockColor;
 import com.enderio.base.common.blockentity.DoublePaintedBlockEntity;
 import com.enderio.base.common.blockentity.IPaintableBlockEntity;
@@ -29,10 +30,10 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.SlabType;
-import net.minecraftforge.client.ChunkRenderTypeSet;
-import net.minecraftforge.client.model.IDynamicBakedModel;
-import net.minecraftforge.client.model.IQuadTransformer;
-import net.minecraftforge.client.model.data.ModelData;
+import com.enderio.core.client.model.ChunkRenderTypeSet;
+import com.enderio.core.client.model.IDynamicBakedModel;
+import com.enderio.core.client.model.IQuadTransformer;
+import com.enderio.core.common.model.ModelData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -79,8 +80,7 @@ public class PaintedBlockModel implements IDynamicBakedModel {
                 if (slabType == SlabType.BOTTOM || slabType == SlabType.DOUBLE) {
                     Block paint = extraData.get(DoublePaintedBlockEntity.PAINT);
                     // @formatter:off
-                    List<BakedQuad> shape = getModel(replicaState.setValue(SlabBlock.TYPE, SlabType.BOTTOM))
-                        .getQuads(state, side, rand, ModelData.EMPTY, renderType);
+                    List<BakedQuad> shape = ModelHelper.getQuads(getModel(replicaState.setValue(SlabBlock.TYPE, SlabType.BOTTOM)), state, side, rand, ModelData.EMPTY, renderType);
                     // @formatter:on
                     IQuadTransformer transformer = quad -> quad.tintIndex = PaintedBlockColor.moveTintIndex(quad.getTintIndex());
                     quads.addAll(transformer.process(getQuadsUsingShape(paint, shape, side, rand, null, renderType)));
@@ -90,8 +90,7 @@ public class PaintedBlockModel implements IDynamicBakedModel {
                 if (slabType == SlabType.TOP || slabType == SlabType.DOUBLE) {
                     Block paint = extraData.get(DoublePaintedBlockEntity.PAINT2);
                     // @formatter:off
-                    List<BakedQuad> shape = getModel(replicaState.setValue(SlabBlock.TYPE, SlabType.TOP))
-                        .getQuads(state, side, rand, ModelData.EMPTY, renderType);
+                    List<BakedQuad> shape = ModelHelper.getQuads(getModel(replicaState.setValue(SlabBlock.TYPE, SlabType.TOP)), state, side, rand, ModelData.EMPTY, renderType);
                     // @formatter:on
                     quads.addAll(getQuadsUsingShape(paint, shape, side, rand, null, renderType));
                 }
@@ -139,7 +138,7 @@ public class PaintedBlockModel implements IDynamicBakedModel {
         Block paint = data.get(SinglePaintedBlockEntity.PAINT);
         if (paint != null) {
             BakedModel model = getModel(paint.defaultBlockState());
-            TextureAtlasSprite sprite = model.getParticleIcon(ModelData.EMPTY);
+            TextureAtlasSprite sprite = model.getParticleIcon();
             if (!sprite.contents().name().getPath().equals("missingno")) {
                 return sprite;
             }
@@ -149,7 +148,7 @@ public class PaintedBlockModel implements IDynamicBakedModel {
             paint = data.get(DoublePaintedBlockEntity.PAINT2);
             if (paint != null) {
                 BakedModel model = getModel(paint.defaultBlockState());
-                return model.getParticleIcon(ModelData.EMPTY);
+                return model.getParticleIcon();
             }
         }
 
@@ -175,7 +174,7 @@ public class PaintedBlockModel implements IDynamicBakedModel {
                 .filter(Objects::nonNull)
                 .map(Block::defaultBlockState)
                 //do original ChunkRenderType lookup
-                .map(state -> getModel(state).getRenderTypes(state, rand, ModelData.EMPTY))
+                .map(state -> ModelHelper.getRenderTypes(getModel(state), state, rand, ModelData.EMPTY))
                 .toList());
 
         if (chunkRenderTypeSet.isEmpty()) {
@@ -295,7 +294,7 @@ public class PaintedBlockModel implements IDynamicBakedModel {
     private Optional<Pair<TextureAtlasSprite, Boolean>> getSpriteData(Block paint, @Nullable Direction side, RandomSource rand, @Nullable Direction rotation,
         @Nullable RenderType renderType) {
         BlockState state = paintWithRotation(paint, rotation);
-        List<BakedQuad> quads = getModel(state).getQuads(state, side, rand, ModelData.EMPTY, renderType);
+        List<BakedQuad> quads = ModelHelper.getQuads(getModel(state), state, side, rand, ModelData.EMPTY, renderType);
         return quads.isEmpty() ? Optional.empty() : Optional.of(Pair.of(quads.get(0).getSprite(), quads.get(0).isTinted()));
     }
 
@@ -364,7 +363,7 @@ public class PaintedBlockModel implements IDynamicBakedModel {
         @Override
         public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelData extraData,
             @Nullable RenderType renderType) {
-            return bakedQuads.computeIfAbsent(side, side1 -> getQuadsUsingShape(paint, getItemModel().getQuads(state, side, rand, ModelData.EMPTY, renderType),
+            return bakedQuads.computeIfAbsent(side, side1 -> getQuadsUsingShape(paint, ModelHelper.getQuads(getItemModel(), state, side, rand, ModelData.EMPTY, renderType),
                 side1, rand, rotateItemTo, renderType));
         }
 

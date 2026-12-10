@@ -1,11 +1,13 @@
 package com.enderio.base.common.util;
 
+import com.enderio.api.transfer.FluidUnits;
 import net.minecraft.world.entity.player.Player;
 
 public class ExperienceUtil {
 
     // 1 exp = 20 mb
-    public static int EXP_TO_FLUID = 20;
+    // 20 mB of XP fluid per experience point, in droplets.
+    public static final int EXP_TO_FLUID = (int) FluidUnits.fromMb(20);
 
     /**
      * Vanilla way of calculating experience points required for level up.
@@ -79,8 +81,8 @@ public class ExperienceUtil {
      * @param stopLevel
      * @return experienceLevel
      */
-    public static ExperienceLevel getLevelFromFluidWithLeftover(int fluidAmount, int startLevel, int stopLevel) {
-        ExperienceLevel res = getLevelForExpWithLeftover(fluidAmount/ EXP_TO_FLUID, startLevel, stopLevel);
+    public static ExperienceLevel getLevelFromFluidWithLeftover(long fluidAmount, int startLevel, int stopLevel) {
+        ExperienceLevel res = getLevelForExpWithLeftover((int) (fluidAmount / EXP_TO_FLUID), startLevel, stopLevel);
         return new ExperienceLevel(res.level(), res.experience());
     }
 
@@ -90,7 +92,7 @@ public class ExperienceUtil {
      * @param fluidAmount
      * @return
      */
-    public static ExperienceLevel getLevelFromFluidWithLeftover(int fluidAmount) {
+    public static ExperienceLevel getLevelFromFluidWithLeftover(long fluidAmount) {
         return getLevelFromFluidWithLeftover(fluidAmount, 0, Integer.MAX_VALUE);
     }
 
@@ -100,7 +102,7 @@ public class ExperienceUtil {
      * @param fluidAmount
      * @return
      */
-    public static int getLevelFromFluid(int fluidAmount) {
+    public static int getLevelFromFluid(long fluidAmount) {
         return getLevelFromFluidWithLeftover(fluidAmount).level();
     }
 

@@ -9,7 +9,7 @@
       "item": "enderio:double_layer_capacitor"
     },
     "E": {
-      "tag": "forge:ingots/energetic_alloy"
+      "tag": "c:energetic_alloy_ingots"
     }
   },
   "pattern": [

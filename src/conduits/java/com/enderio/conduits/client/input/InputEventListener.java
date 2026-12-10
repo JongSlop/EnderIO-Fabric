@@ -1,31 +1,31 @@
 package com.enderio.conduits.client.input;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import io.github.fabricators_of_create.porting_lib.event.client.MouseInputEvents;
 import com.enderio.EnderIO;
 import com.enderio.base.client.input.KeyBindings;
 import com.enderio.conduits.common.items.ConduitProbeItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
-@OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = EnderIO.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class InputEventListener {
-    @SubscribeEvent
-    public static void inputEvent(InputEvent.MouseScrollingEvent event) {
+    public static void register() {
+        // Returning true cancels the scroll.
+        MouseInputEvents.BEFORE_SCROLL.register((deltaX, deltaY) -> onScroll(deltaY));
+        ClientTickEvents.END_CLIENT_TICK.register(minecraft -> onKeys());
+    }
+
+    private static boolean onScroll(double scrollDelta) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
-            return;
+            return false;
         }
         
         ItemStack heldMainHand = player.getMainHandItem();
         ItemStack heldOffHand = player.getOffhandItem();
         
-        if (Math.abs(event.getScrollDelta()) > 0 && player.isShiftKeyDown()) {
+        if (Math.abs(scrollDelta) > 0 && player.isShiftKeyDown()) {
             boolean cancelScroll = false;
             if (heldMainHand.getItem() instanceof ConduitProbeItem) {
                 ConduitProbeItem.switchState(heldMainHand, true);
@@ -35,12 +35,12 @@ public class InputEventListener {
                 ConduitProbeItem.switchState(heldOffHand, true);
                 cancelScroll = true;
             }
-            event.setCanceled(cancelScroll);
+            return cancelScroll;
         }
+        return false;
     }
     
-    @SubscribeEvent
-    public static void inputEvent(InputEvent.Key event) {
+    private static void onKeys() {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
             return;
@@ -49,7 +49,7 @@ public class InputEventListener {
         ItemStack heldMainHand = player.getMainHandItem();
         ItemStack heldOffHand = player.getOffhandItem();
         
-        if (KeyBindings.MODE_CHANGE.consumeClick()) {
+        while (KeyBindings.MODE_CHANGE.consumeClick()) {
             if (heldMainHand.getItem() instanceof ConduitProbeItem) {
                 ConduitProbeItem.switchState(heldMainHand, true);
             }

@@ -2,7 +2,6 @@ package com.enderio.machines.common.recipe;
 
 import com.enderio.EnderIO;
 import com.enderio.api.grindingball.IGrindingBallData;
-import com.enderio.core.common.integration.Integrations;
 import com.enderio.core.common.recipes.OutputStack;
 import com.enderio.core.common.util.JsonUtil;
 import com.enderio.core.common.util.TagUtil;
@@ -27,10 +26,10 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
-import net.minecraftforge.registries.ForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.util.CraftingHelper;
+import com.enderio.api.transfer.IItemHandlerModifiable;
+import com.enderio.core.common.transfer.RecipeWrapper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -236,7 +235,7 @@ public class SagMillingRecipe implements MachineRecipe<SagMillingRecipe.Containe
             if (json.has("tag")) {
                 // Get tag
                 ResourceLocation id = new ResourceLocation(json.get("tag").getAsString());
-                TagKey<Item> tag = ItemTags.create(id);
+                TagKey<Item> tag = TagKey.create(Registries.ITEM, id);
 
                 // Check tag has entries if its required (although the point of a tag is generally this will be optional, its just in case
                 if (!optional && TagUtil.getOptionalItem(tag).isEmpty()) {
@@ -254,7 +253,7 @@ public class SagMillingRecipe implements MachineRecipe<SagMillingRecipe.Containe
 
                     if (newItemJson.has("tag")) {
                         ResourceLocation id = new ResourceLocation(newItemJson.get("tag").getAsString());
-                        TagKey<Item> tag = ItemTags.create(id);
+                        TagKey<Item> tag = TagKey.create(Registries.ITEM, id);
                         int count = newItemJson.has("count") ? newItemJson.get("count").getAsInt() : 1;
 
                         return OutputItem.of(tag, count, chance, optional);
@@ -264,7 +263,7 @@ public class SagMillingRecipe implements MachineRecipe<SagMillingRecipe.Containe
                     }
                 } else {
                     ResourceLocation id = new ResourceLocation(json.get("item").getAsString());
-                    Item item = ForgeRegistries.ITEMS.getValue(id);
+                    Item item = BuiltInRegistries.ITEM.get(id);
 
                     // Check that the required item exists.
                     if (item == null && !optional) {
@@ -355,7 +354,7 @@ public class SagMillingRecipe implements MachineRecipe<SagMillingRecipe.Containe
                     } else {
                         // Create tag
                         ResourceLocation id = buffer.readResourceLocation();
-                        TagKey<Item> tag = ItemTags.create(id);
+                        TagKey<Item> tag = TagKey.create(Registries.ITEM, id);
 
                         int count = buffer.readInt();
                         float chance = buffer.readFloat();

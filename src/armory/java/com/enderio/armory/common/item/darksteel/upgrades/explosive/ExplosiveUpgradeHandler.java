@@ -1,5 +1,9 @@
 package com.enderio.armory.common.item.darksteel.upgrades.explosive;
 
+import net.minecraftforge.common.ForgeConfigSpec;
+
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import com.enderio.armory.common.config.ArmoryConfig;
 import com.enderio.armory.common.item.darksteel.upgrades.SpoonUpgrade;
 import com.enderio.armory.common.capability.DarkSteelUpgradeable;
@@ -34,11 +38,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderHighlightEvent;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 import org.joml.Vector4f;
@@ -47,7 +46,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-@Mod.EventBusSubscriber(value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ExplosiveUpgradeHandler {
 
     private static final ForgeConfigSpec.ConfigValue<Integer> EXPLOSIVE_BREAK_POWER_USE = ArmoryConfig.COMMON.EXPLOSIVE_ENERGY_PER_EXPLODED_BLOCK;
@@ -161,32 +159,43 @@ public class ExplosiveUpgradeHandler {
 
     // region area highlight
 
-    @SubscribeEvent
-    public static void showAreaOfEffectHighlight(RenderHighlightEvent.Block event) {
+    /**
+     * Client only: outline the whole area an explosive tool will mine, next to the vanilla outline.
+     */
+    public static void registerClient() {
+        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, hitResult) -> {
+            if (hitResult instanceof BlockHitResult blockHit && context.consumers() != null) {
+                showAreaOfEffectHighlight(context, blockHit);
+            }
+            return true;
+        });
+    }
+
+    private static void showAreaOfEffectHighlight(WorldRenderContext context, BlockHitResult target) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && !player.isCrouching() && hasExplosiveUpgrades(player.getItemInHand(InteractionHand.MAIN_HAND))) {
-            drawHighlight(event, player.getItemInHand(InteractionHand.MAIN_HAND));
+            drawHighlight(context, target, player.getItemInHand(InteractionHand.MAIN_HAND));
         }
     }
 
-    private static void drawHighlight(RenderHighlightEvent.Block event, ItemStack held) {
+    private static void drawHighlight(WorldRenderContext context, BlockHitResult target, ItemStack held) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return;
         }
-        BlockPos blockPos = event.getTarget().getBlockPos();
+        BlockPos blockPos = target.getBlockPos();
         BlockState blockState = level.getBlockState(blockPos);
         if (blockState.isAir() || !level.getWorldBorder().isWithinBounds(blockPos)) {
             return;
         }
 
-        AABB miningBounds = calculateMiningArea(held, event.getTarget().getDirection());
+        AABB miningBounds = calculateMiningArea(held, target.getDirection());
         VoxelShape outlineShape = Shapes.create(miningBounds);
 
-        VertexConsumer vertexConsumer = event.getMultiBufferSource().getBuffer(RenderType.lines());
-        PoseStack poseStack = event.getPoseStack();
+        VertexConsumer vertexConsumer = context.consumers().getBuffer(RenderType.lines());
+        PoseStack poseStack = context.matrixStack();
 
-        Vec3 camPos = event.getCamera().getPosition();
+        Vec3 camPos = context.camera().getPosition();
         Vector3d origin = new Vector3d(blockPos.getX() - camPos.x(), blockPos.getY() - camPos.y(), blockPos.getZ() - camPos.z());
         Vector4f color = new Vector4f(1,0,0,0.2f);
 

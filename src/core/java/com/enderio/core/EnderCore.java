@@ -1,10 +1,7 @@
 package com.enderio.core;
 
-import com.enderio.core.common.integration.Integrations;
+import com.enderio.core.common.transfer.bridge.TransferBridges;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLConstructModEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -12,7 +9,6 @@ import static com.enderio.core.EnderCore.MODID;
 
 // Little helper for logging and resource locations.
 // This is because core has no access to base.
-@Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class EnderCore {
     // Stored here just to make sure its the same.
     // This definition is used *everywhere* else.
@@ -20,10 +16,11 @@ public class EnderCore {
 
     public static final Logger LOGGER = LogManager.getLogger(MODID + ":core");
 
-    @SubscribeEvent
-    public static void onConstruct(FMLConstructModEvent event) {
-        System.out.println("================ Core construct ==================");
-        Integrations.register();
+    /**
+     * Called from EnderIO's main initializer, before anything else.
+     */
+    public static void init() {
+        TransferBridges.register();
     }
 
     public static ResourceLocation loc(String name) {

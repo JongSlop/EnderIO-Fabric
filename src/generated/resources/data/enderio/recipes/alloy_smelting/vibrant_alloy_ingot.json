@@ -6,13 +6,13 @@
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:ingots/energetic_alloy"
+        "tag": "c:energetic_alloy_ingots"
       }
     },
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:ender_pearls"
+        "tag": "c:ender_pearls"
       }
     }
   ],

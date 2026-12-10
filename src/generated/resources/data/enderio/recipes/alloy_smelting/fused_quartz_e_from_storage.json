@@ -6,13 +6,13 @@
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:storage_blocks/quartz"
+        "tag": "c:quartz_blocks"
       }
     },
     {
       "count": 4,
       "ingredient": {
-        "tag": "forge:dusts/glowstone"
+        "tag": "c:glowstone_dusts"
       }
     }
   ],

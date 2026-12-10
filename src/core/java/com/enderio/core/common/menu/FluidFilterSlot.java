@@ -1,10 +1,11 @@
 package com.enderio.core.common.menu;
 
+import com.enderio.api.capability.Capabilities;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import com.enderio.api.transfer.IFluidHandlerItem;
 
 import java.util.function.Consumer;
 
@@ -18,7 +19,7 @@ public class FluidFilterSlot extends FilterSlot<FluidStack> {
 
     @Override
     public Optional<FluidStack> getResourceFrom(ItemStack itemStack) {
-        LazyOptional<IFluidHandlerItem> capabilityOptional = itemStack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
+        LazyOptional<IFluidHandlerItem> capabilityOptional = Capabilities.get(itemStack, TransferCapabilities.FLUID_HANDLER_ITEM);
 
         return capabilityOptional.map(capability -> {
             var fluid = capability.getFluidInTank(0).copy();

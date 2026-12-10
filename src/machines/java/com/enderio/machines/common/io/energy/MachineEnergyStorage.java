@@ -1,16 +1,19 @@
 package com.enderio.machines.common.io.energy;
 
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import com.enderio.core.common.transfer.TransactionAware;
 import com.enderio.api.capability.IEnderCapabilityProvider;
 import com.enderio.api.io.IIOConfig;
 import com.enderio.api.io.energy.EnergyIOMode;
 import com.enderio.machines.common.MachineNBTKeys;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
+import com.enderio.api.capability.Capability;
+import com.enderio.api.transfer.TransferCapabilities;
+import io.github.fabricators_of_create.porting_lib.core.util.INBTSerializable;
+import io.github.fabricators_of_create.porting_lib.util.LazyOptional;
+import com.enderio.api.transfer.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -21,11 +24,29 @@ import java.util.function.Supplier;
  * Uses capacitor keys to determine maximum capacity and transfer rate.
  * Also provides sided access through capabilities.
  */
-public class MachineEnergyStorage implements IMachineEnergyStorage, IEnderCapabilityProvider<IEnergyStorage>, INBTSerializable<CompoundTag> {
+public class MachineEnergyStorage implements IMachineEnergyStorage, IEnderCapabilityProvider<IEnergyStorage>, INBTSerializable<CompoundTag>, TransactionAware {
     private final IIOConfig config;
     private final EnergyIOMode ioMode;
 
     private int energyStored;
+
+    private final SnapshotParticipant<Integer> participant = new SnapshotParticipant<>() {
+        @Override
+        protected Integer createSnapshot() {
+            return energyStored;
+        }
+
+        @Override
+        protected void readSnapshot(Integer snapshot) {
+            energyStored = snapshot;
+            onContentsChanged();
+        }
+    };
+
+    @Override
+    public void updateSnapshots(TransactionContext transaction) {
+        participant.updateSnapshots(transaction);
+    }
 
     private final Supplier<Integer> capacity;
     private final Supplier<Integer> usageRate;
@@ -152,7 +173,7 @@ public class MachineEnergyStorage implements IMachineEnergyStorage, IEnderCapabi
 
     @Override
     public Capability<IEnergyStorage> getCapabilityType() {
-        return ForgeCapabilities.ENERGY;
+        return TransferCapabilities.ENERGY;
     }
 
     @Override
@@ -205,7 +226,7 @@ public class MachineEnergyStorage implements IMachineEnergyStorage, IEnderCapabi
         setEnergyStored(nbt.getInt(MachineNBTKeys.ENERGY_STORED));
     }
 
-    private static class Sided implements IEnergyStorage {
+    private static class Sided implements IEnergyStorage, TransactionAware {
 
         private final MachineEnergyStorage wrapped;
         private final Direction side;
@@ -213,6 +234,11 @@ public class MachineEnergyStorage implements IMachineEnergyStorage, IEnderCapabi
         Sided(MachineEnergyStorage wrapped, Direction side) {
             this.wrapped = wrapped;
             this.side = side;
+        }
+
+        @Override
+        public void updateSnapshots(TransactionContext transaction) {
+            wrapped.updateSnapshots(transaction);
         }
 
         @Override

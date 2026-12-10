@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Set;
 import java.util.function.Consumer;
@@ -23,7 +23,7 @@ public class GrindingBallRecipeProvider extends EnderRecipeProvider {
     }
     
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
         build(Items.FLINT, 1.2F, 1.25F, 0.85F, 24000, pFinishedRecipeConsumer);
         build(EIOItems.DARK_STEEL_BALL.get(), 1.35F, 2.00F, 0.7F, 125000, pFinishedRecipeConsumer);
         build(EIOItems.COPPER_ALLOY_BALL.get(), 1.2F, 1.65F, 0.8F, 40000, pFinishedRecipeConsumer);
@@ -37,7 +37,7 @@ public class GrindingBallRecipeProvider extends EnderRecipeProvider {
     }
 
     protected void build(Item item, float grinding, float chance, float power, int durability, Consumer<FinishedRecipe> recipeConsumer) {
-        recipeConsumer.accept(new FinishedGrindingBall(EnderIO.loc("grindingball/" + ForgeRegistries.ITEMS.getKey(item).getPath()), item, grinding, chance, power, durability));
+        recipeConsumer.accept(new FinishedGrindingBall(EnderIO.loc("grindingball/" + BuiltInRegistries.ITEM.getKey(item).getPath()), item, grinding, chance, power, durability));
     }
 
     protected static class FinishedGrindingBall extends EnderFinishedRecipe {
@@ -59,7 +59,7 @@ public class GrindingBallRecipeProvider extends EnderRecipeProvider {
 
         @Override
         public void serializeRecipeData(JsonObject json) {
-            json.addProperty("item", ForgeRegistries.ITEMS.getKey(item).toString());
+            json.addProperty("item", BuiltInRegistries.ITEM.getKey(item).toString());
             json.addProperty("grinding", mainOutput);
             json.addProperty("chance", bonusOutput);
             json.addProperty("power", powerUse);
@@ -70,7 +70,7 @@ public class GrindingBallRecipeProvider extends EnderRecipeProvider {
 
         @Override
         protected Set<String> getModDependencies() {
-            return Set.of(ForgeRegistries.ITEMS.getKey(item).getNamespace());
+            return Set.of(BuiltInRegistries.ITEM.getKey(item).getNamespace());
         }
 
         @Override

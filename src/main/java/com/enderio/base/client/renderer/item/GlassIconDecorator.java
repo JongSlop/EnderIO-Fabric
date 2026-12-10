@@ -7,7 +7,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.IItemDecorator;
+import io.github.fabricators_of_create.porting_lib.item.api.client.IItemDecorator;
 
 public class GlassIconDecorator implements IItemDecorator {
     public static final GlassIconDecorator INSTANCE = new GlassIconDecorator();

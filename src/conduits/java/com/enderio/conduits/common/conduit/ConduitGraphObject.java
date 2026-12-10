@@ -1,5 +1,6 @@
 package com.enderio.conduits.common.conduit;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.UseOnly;
 import com.enderio.api.conduit.ConduitData;
 import com.enderio.api.conduit.ConduitGraph;
@@ -14,7 +15,7 @@ import dev.gigaherz.graph3.GraphObject;
 import dev.gigaherz.graph3.Mergeable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraftforge.fml.LogicalSide;
+import com.enderio.api.LogicalSide;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -80,17 +81,17 @@ public class ConduitGraphObject<T extends ConduitData<T>> implements GraphObject
 
     @Override
     public @Nullable ConduitUpgrade getUpgrade(Direction direction) {
-        return connectionStates.get(direction).upgradeExtract().getCapability(ConduitCapabilities.CONDUIT_UPGRADE).orElse(null);
+        return Capabilities.get(connectionStates.get(direction).upgradeExtract(), ConduitCapabilities.CONDUIT_UPGRADE).orElse(null);
     }
 
     @Override
     public @Nullable ResourceFilter getExtractFilter(Direction direction) {
-        return connectionStates.get(direction).filterExtract().getCapability(EIOCapabilities.FILTER).orElse(null);
+        return Capabilities.get(connectionStates.get(direction).filterExtract(), EIOCapabilities.FILTER).orElse(null);
     }
 
     @Override
     public @Nullable ResourceFilter getInsertFilter(Direction direction) {
-        return connectionStates.get(direction).filterInsert().getCapability(EIOCapabilities.FILTER).orElse(null);
+        return Capabilities.get(connectionStates.get(direction).filterInsert(), EIOCapabilities.FILTER).orElse(null);
     }
 
     @UseOnly(LogicalSide.CLIENT)

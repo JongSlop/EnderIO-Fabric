@@ -1,5 +1,6 @@
 package com.enderio.base.data.recipe;
 
+import com.enderio.base.common.tag.CommonTags;
 import com.enderio.EnderIO;
 import com.enderio.base.common.block.ResettingLeverBlock;
 import com.enderio.base.common.init.EIOBlocks;
@@ -20,18 +21,24 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.Tags;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 
 public class BlockRecipeProvider extends RecipeProvider {
+
+    // Fabric datagen rejects two providers with the same name.
+    @Override
+    public String getName() {
+        return "Recipes: " + getClass().getName();
+    }
     public BlockRecipeProvider(PackOutput packOutput) {
         super(packOutput);
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> recipeConsumer) {
+    public void buildRecipes(Consumer<FinishedRecipe> recipeConsumer) {
         addPressurePlateRecipes(recipeConsumer);
         addLeverRecipes(recipeConsumer);
         addConstructionBlockRecipes(recipeConsumer);
@@ -205,7 +212,7 @@ public class BlockRecipeProvider extends RecipeProvider {
         ShapelessRecipeBuilder
             .shapeless(RecipeCategory.REDSTONE, base.get())
             .requires(Blocks.LEVER)
-            .requires(Ingredient.of(Tags.Items.DUSTS_REDSTONE), numRedstone)
+            .requires(Ingredient.of(CommonTags.REDSTONE_DUSTS), numRedstone)
             .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(Blocks.LEVER))
             .save(finishedRecipeConsumer);
 
@@ -222,7 +229,7 @@ public class BlockRecipeProvider extends RecipeProvider {
             ShapelessRecipeBuilder
                 .shapeless(RecipeCategory.REDSTONE, base.get())
                 .requires(previous.get())
-                .requires(Tags.Items.DUSTS_REDSTONE)
+                .requires(CommonTags.REDSTONE_DUSTS)
                 .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(Blocks.LEVER))
                 .save(finishedRecipeConsumer, EnderIO.loc(baseName + "_from_prev"));
         }
@@ -231,7 +238,7 @@ public class BlockRecipeProvider extends RecipeProvider {
         ShapelessRecipeBuilder
             .shapeless(RecipeCategory.REDSTONE, inverted.get())
             .requires(Blocks.LEVER)
-            .requires(Ingredient.of(Tags.Items.DUSTS_REDSTONE), numRedstone)
+            .requires(Ingredient.of(CommonTags.REDSTONE_DUSTS), numRedstone)
             .requires(Blocks.REDSTONE_TORCH)
             .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(Blocks.LEVER))
             .save(finishedRecipeConsumer);
@@ -249,7 +256,7 @@ public class BlockRecipeProvider extends RecipeProvider {
             ShapelessRecipeBuilder
                 .shapeless(RecipeCategory.REDSTONE, inverted.get())
                 .requires(previousInverted.get())
-                .requires(Ingredient.of(Tags.Items.DUSTS_REDSTONE))
+                .requires(Ingredient.of(CommonTags.REDSTONE_DUSTS))
                 .unlockedBy("has_ingredient", InventoryChangeTrigger.TriggerInstance.hasItems(Blocks.LEVER))
                 .save(finishedRecipeConsumer, EnderIO.loc(invertedName + "_from_prev"));
         }

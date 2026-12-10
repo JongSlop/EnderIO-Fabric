@@ -1,5 +1,6 @@
 package com.enderio.base.common.item.capacitors;
 
+import io.github.fabricators_of_create.porting_lib.item.UseFirstBehaviorItem;
 import com.enderio.base.common.blockentity.IMachineInstall;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
@@ -11,7 +12,7 @@ import net.minecraft.world.level.Level;
 /**
  * Base class for all capacitor items for common functionality
  */
-public class BaseCapacitorItem extends Item {
+public class BaseCapacitorItem extends Item implements UseFirstBehaviorItem {
     public BaseCapacitorItem(Properties properties) {
         super(properties);
     }
@@ -24,6 +25,6 @@ public class BaseCapacitorItem extends Item {
             return equippable.tryItemInstall(stack, context);
         }
 
-        return super.onItemUseFirst(stack, context);
+        return UseFirstBehaviorItem.super.onItemUseFirst(stack, context);
     }
 }

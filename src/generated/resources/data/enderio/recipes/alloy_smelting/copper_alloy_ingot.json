@@ -6,13 +6,13 @@
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:ingots/copper"
+        "tag": "c:copper_ingots"
       }
     },
     {
       "count": 1,
       "ingredient": {
-        "tag": "forge:silicon"
+        "tag": "c:silicon"
       }
     }
   ],

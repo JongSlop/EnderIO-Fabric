@@ -3,10 +3,10 @@
   "category": "equipment",
   "key": {
     "D": {
-      "tag": "forge:ingots/dark_steel"
+      "tag": "c:dark_steel_ingots"
     },
     "L": {
-      "tag": "forge:leather"
+      "tag": "c:leather"
     }
   },
   "pattern": [

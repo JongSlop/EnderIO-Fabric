@@ -1,5 +1,6 @@
 package com.enderio.base.common.hangglider;
 
+import io.github.fabricators_of_create.porting_lib.entity.events.PlayerTickEvents;
 import com.enderio.api.glider.GliderMovementInfo;
 import com.enderio.api.integration.IntegrationManager;
 import com.enderio.base.common.advancement.UseGliderTrigger;
@@ -15,15 +16,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
 
-@Mod.EventBusSubscriber
 public class PlayerMovementHandler {
 
     /**
@@ -35,10 +32,12 @@ public class PlayerMovementHandler {
 
     private static final Map<Player, Integer> TICKS_FALLING = new WeakHashMap<>();
 
-    @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent playerTickEvent) {
-        Player player = playerTickEvent.player;
-        if (playerTickEvent.phase == TickEvent.Phase.START) {
+    public static void register() {
+        PlayerTickEvents.START.register(PlayerMovementHandler::onPlayerTick);
+    }
+
+    private static void onPlayerTick(Player player) {
+        {
             int ticksFalling = TICKS_FALLING.getOrDefault(player, 0);
             if (player.onGround() != player.getDeltaMovement().y() < 0) {
                 TICKS_FALLING.put(player, ticksFalling + 1);

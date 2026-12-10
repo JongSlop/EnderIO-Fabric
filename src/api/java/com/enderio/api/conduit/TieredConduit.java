@@ -3,7 +3,6 @@ package com.enderio.api.conduit;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Objects;
 
@@ -47,7 +46,7 @@ public abstract class TieredConduit<T extends ConduitData<T>> extends ConduitTyp
 
     @Override
     public Item getConduitItem() {
-        return Objects.requireNonNull(ForgeRegistries.ITEMS.getValue(tierName));
+        return Objects.requireNonNull(BuiltInRegistries.ITEM.get(tierName));
     }
 
     public ResourceLocation getType() {

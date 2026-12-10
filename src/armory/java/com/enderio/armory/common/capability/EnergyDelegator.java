@@ -1,11 +1,12 @@
 package com.enderio.armory.common.capability;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.IDarkSteelUpgradable;
 import com.enderio.api.capability.MultiCapabilityProvider;
 import com.enderio.armory.common.item.darksteel.upgrades.EmpoweredUpgrade;
 import com.enderio.base.common.init.EIOCapabilities;
-import net.minecraftforge.energy.EnergyStorage;
-import net.minecraftforge.energy.IEnergyStorage;
+import com.enderio.core.common.transfer.EnergyStorage;
+import com.enderio.api.transfer.IEnergyStorage;
 
 import java.util.Optional;
 
@@ -50,7 +51,7 @@ public class EnergyDelegator implements IEnergyStorage {
     }
 
     private IEnergyStorage getDelegate() {
-        Optional<IDarkSteelUpgradable> cap = prov.getCapability(EIOCapabilities.DARK_STEEL_UPGRADABLE).resolve();
+        Optional<IDarkSteelUpgradable> cap = prov.getCapability(EIOCapabilities.DARK_STEEL_UPGRADABLE, null).resolve();
         if (cap.isPresent()) {
             Optional<EmpoweredUpgrade> energyUp = cap.get().getUpgradeAs(EmpoweredUpgrade.NAME, EmpoweredUpgrade.class);
             if (energyUp.isPresent()) {

@@ -61,14 +61,14 @@ public class XPVacuumScreen extends MachineScreen<XPVacuumMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int pMouseX, int pMouseY) {
-        guiGraphics.drawString(font, EIOLang.RANGE, this.imageWidth - 6 - this.font.width(EIOLang.RANGE), 24, 4210752, false);
+        guiGraphics.drawString(font, EIOLang.RANGE, (int) (this.imageWidth - 6 - this.font.width(EIOLang.RANGE)), (int) (24), 4210752, false);
         super.renderLabels(guiGraphics, pMouseX, pMouseY);
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int pMouseX, int pMouseY, float pPartialTicks) {
         super.render(guiGraphics, pMouseX, pMouseY, pPartialTicks);
-        guiGraphics.drawString(font, this.getMenu().getBlockEntity().getRange() + "", leftPos + imageWidth - 6 - 16 - 2 - 8 - 10, topPos + 38, 0, false);
+        guiGraphics.drawString(font, this.getMenu().getBlockEntity().getRange() + "", (int) (leftPos + imageWidth - 6 - 16 - 2 - 8 - 10), (int) (topPos + 38), 0, false);
     }
 
 }

@@ -1,4 +1,5 @@
 {
+  "replace": false,
   "values": [
     "enderio:copper_alloy_block",
     "enderio:energetic_alloy_block",

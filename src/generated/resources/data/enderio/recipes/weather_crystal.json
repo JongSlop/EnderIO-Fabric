@@ -3,13 +3,13 @@
   "category": "misc",
   "key": {
     "E": {
-      "tag": "forge:gems/ender_crystal"
+      "tag": "c:ender_crystal_gems"
     },
     "P": {
-      "tag": "forge:gems/pulsating_crystal"
+      "tag": "c:pulsating_crystal_gems"
     },
     "V": {
-      "tag": "forge:gems/vibrant_crystal"
+      "tag": "c:vibrant_crystal_gems"
     }
   },
   "pattern": [

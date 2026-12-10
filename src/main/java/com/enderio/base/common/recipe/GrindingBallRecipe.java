@@ -17,7 +17,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Objects;
 
@@ -109,7 +109,7 @@ public class GrindingBallRecipe implements IGrindingBallData, EnderRecipe<Contai
         @Override
         public GrindingBallRecipe fromJson(ResourceLocation recipeId, JsonObject serializedRecipe) {
             ResourceLocation grindingBallId = new ResourceLocation(serializedRecipe.get("item").getAsString());
-            Item grindingBall = ForgeRegistries.ITEMS.getValue(grindingBallId);
+            Item grindingBall = BuiltInRegistries.ITEM.get(grindingBallId);
             if (grindingBall == null) {
                 throw new ResourceLocationException("Grinding ball item not found!");
             }
@@ -125,7 +125,7 @@ public class GrindingBallRecipe implements IGrindingBallData, EnderRecipe<Contai
         public GrindingBallRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
             try {
                 ResourceLocation grindingBallId = buffer.readResourceLocation();
-                Item grindingBall = ForgeRegistries.ITEMS.getValue(grindingBallId);
+                Item grindingBall = BuiltInRegistries.ITEM.get(grindingBallId);
                 if (grindingBall == null) {
                     throw new ResourceLocationException("Grinding ball item not found!");
                 }
@@ -144,7 +144,7 @@ public class GrindingBallRecipe implements IGrindingBallData, EnderRecipe<Contai
         @Override
         public void toNetwork(FriendlyByteBuf buffer, GrindingBallRecipe recipe) {
             try {
-                buffer.writeResourceLocation(Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(recipe.item)));
+                buffer.writeResourceLocation(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(recipe.item)));
                 buffer.writeFloat(recipe.doublingChance);
                 buffer.writeFloat(recipe.bonusMultiplier);
                 buffer.writeFloat(recipe.powerUse);

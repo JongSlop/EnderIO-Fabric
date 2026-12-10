@@ -1,5 +1,6 @@
 package com.enderio.armory.common.item.darksteel.upgrades;
 
+import com.enderio.api.capability.Capabilities;
 import com.enderio.api.capability.IDarkSteelUpgradable;
 import com.enderio.api.capability.IDarkSteelUpgrade;
 import com.enderio.armory.common.capability.DarkSteelUpgradeable;
@@ -38,7 +39,7 @@ public class DarkSteelUpgradeRecipe extends SmithingTransformRecipe {
 
     @Override
     public boolean isBaseIngredient(ItemStack pItemStack) {
-        return pItemStack.getCapability(EIOCapabilities.DARK_STEEL_UPGRADABLE).resolve().isPresent();
+        return Capabilities.get(pItemStack, EIOCapabilities.DARK_STEEL_UPGRADABLE).resolve().isPresent();
     }
 
     @Override
@@ -70,7 +71,7 @@ public class DarkSteelUpgradeRecipe extends SmithingTransformRecipe {
     }
 
     private Optional<IDarkSteelUpgradable> getUpgradableFromItem(ItemStack item) {
-        return item.getCapability(EIOCapabilities.DARK_STEEL_UPGRADABLE).resolve();
+        return Capabilities.get(item, EIOCapabilities.DARK_STEEL_UPGRADABLE).resolve();
     }
 
     private Optional<IDarkSteelUpgrade> getUpgradeFromItem(ItemStack item) {

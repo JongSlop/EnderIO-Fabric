@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -39,8 +39,8 @@ public class TravelAnchorBlockEntity extends MachineBlockEntity {
         super(type, pWorldPosition, pBlockState);
         nameDataSlot = new StringNetworkDataSlot(this::getName, name -> getOrCreateTravelTarget().setName(name));
         visibilityDataSlot = new BooleanNetworkDataSlot(this::getVisibility, vis -> getOrCreateTravelTarget().setVisibility(vis));
-        iconDataSlot = new ResourceLocationNetworkDataSlot(() -> ForgeRegistries.ITEMS.getKey(getIcon()),
-            loc -> getOrCreateTravelTarget().setIcon(ForgeRegistries.ITEMS.getValue(loc)));
+        iconDataSlot = new ResourceLocationNetworkDataSlot(() -> BuiltInRegistries.ITEM.getKey(getIcon()),
+            loc -> getOrCreateTravelTarget().setIcon(BuiltInRegistries.ITEM.get(loc)));
         addDataSlot(nameDataSlot);
         addDataSlot(visibilityDataSlot);
         addDataSlot(iconDataSlot);
@@ -83,7 +83,7 @@ public class TravelAnchorBlockEntity extends MachineBlockEntity {
 
     public void setIcon(Item icon) {
         if (level != null && level.isClientSide()) {
-            clientUpdateSlot(iconDataSlot, ForgeRegistries.ITEMS.getKey(icon));
+            clientUpdateSlot(iconDataSlot, BuiltInRegistries.ITEM.getKey(icon));
         } else {
             getOrCreateTravelTarget().setIcon(icon);
         }

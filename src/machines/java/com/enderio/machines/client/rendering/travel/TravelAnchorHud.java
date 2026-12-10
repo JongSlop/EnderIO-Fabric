@@ -12,19 +12,18 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
-public class TravelAnchorHud implements IGuiOverlay {
+public class TravelAnchorHud {
     public static final TravelAnchorHud INSTANCE = new TravelAnchorHud();
 
     static final int CURSOR_GAP = 20;
     static final int ITEM_TEXT_GAP = 6;
     static final int ITEM_SIZE = 16;
 
-    @Override
-    public void render(ForgeGui gui, GuiGraphics guiGraphics, float partialTick, int screenWidth, int screenHeight) {
-        Minecraft minecraft = gui.getMinecraft();
+    public void render(GuiGraphics guiGraphics, float partialTick) {
+        Minecraft minecraft = Minecraft.getInstance();
+        int screenWidth = guiGraphics.guiWidth();
+        int screenHeight = guiGraphics.guiHeight();
         Player player = minecraft.player;
 
         if (player == null || !TravelHandler.canBlockTeleport(player)) {
