@@ -165,6 +165,17 @@ public abstract class EIOScreen<T extends AbstractContainerMenu> extends Abstrac
         return super.addWidget(guiEventListener);
     }
 
+    // Fabric's Screens.getButtons() needs every AbstractWidget in renderables to also be a child, or other mods
+    // adding buttons in ScreenEvents.AFTER_INIT crash. Render-only widgets go in as a plain Renderable instead.
+    @Override
+    protected <R extends Renderable> R addRenderableOnly(R renderable) {
+        if (renderable instanceof AbstractWidget widget) {
+            super.addRenderableOnly(widget::render);
+            return renderable;
+        }
+        return super.addRenderableOnly(renderable);
+    }
+
     @Override
     protected void removeWidget(GuiEventListener guiEventListener) {
         super.removeWidget(guiEventListener);
