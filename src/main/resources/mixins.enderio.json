@@ -6,10 +6,12 @@
     "mixins" : [
         "MobMixin",
         "SimpleCookingSerializerMixin",
-        "PlayerMixin"
+        "PlayerMixin",
+        "ServerPlayerGameModeMixin"
     ],
     "client" : [
-        "GliderRotationMixin"
+        "GliderRotationMixin",
+        "MultiPlayerGameModeMixin"
     ],
     "minVersion" : "0.8"
 }

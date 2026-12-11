@@ -146,4 +146,51 @@ public class ConduitTests implements FabricGameTest {
             helper.succeed();
         });
     }
+
+    // Survival placement goes through ServerPlayerGameMode like a real click, and breaking must drop the conduit.
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void survivalPlaceAndBreakConduit(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos abs = helper.absolutePos(pos);
+        helper.setBlock(pos.below(), Blocks.STONE);
+        var player = net.fabricmc.fabric.api.entity.FakePlayer.get(helper.getLevel());
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        player.moveTo(abs.getX() + 0.5, abs.getY() - 1.62 + 0.5, abs.getZ() + 2.5);
+        player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(abs));
+        ItemStack stack = new ItemStack(ConduitItems.ENERGY.get(), 4);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+
+        BlockPos absSupport = abs.below();
+        player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND,
+            new BlockHitResult(Vec3.atCenterOf(absSupport).add(0, 0.5, 0), Direction.UP, absSupport, false));
+        helper.assertBlockPresent(ConduitBlocks.CONDUIT.get(), pos);
+        EIOAssert.equal(helper, 1, ConduitNetworkTests.conduit(helper, pos).getBundle().getTypes().size(), "types after first placement");
+        EIOAssert.equal(helper, 3, player.getItemInHand(InteractionHand.MAIN_HAND).getCount(), "stack after first placement");
+
+        // The same conduit on its side places a new one next to it, like any block, and never doubles up in place.
+        player.gameMode.useItemOn(player, helper.getLevel(), player.getItemInHand(InteractionHand.MAIN_HAND), InteractionHand.MAIN_HAND,
+            new BlockHitResult(Vec3.atCenterOf(abs).relative(Direction.NORTH, 0.5), Direction.NORTH, abs, false));
+        EIOAssert.equal(helper, 1, ConduitNetworkTests.conduit(helper, pos).getBundle().getTypes().size(), "types after using the same conduit again");
+        helper.assertBlockPresent(ConduitBlocks.CONDUIT.get(), pos.north());
+        EIOAssert.equal(helper, 2, player.getItemInHand(InteractionHand.MAIN_HAND).getCount(), "stack after placing a second conduit");
+
+        // A second type joins the bundle; breaking takes out one conduit at a time and drops it.
+        ItemStack itemConduit = new ItemStack(ConduitItems.ITEM.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, itemConduit);
+        player.gameMode.useItemOn(player, helper.getLevel(), itemConduit, InteractionHand.MAIN_HAND,
+            new BlockHitResult(Vec3.atCenterOf(abs), Direction.SOUTH, abs, false));
+        EIOAssert.equal(helper, 2, ConduitNetworkTests.conduit(helper, pos).getBundle().getTypes().size(), "types after adding an item conduit");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.gameMode.destroyBlock(abs);
+        helper.assertBlockPresent(ConduitBlocks.CONDUIT.get(), pos);
+        EIOAssert.equal(helper, 1, ConduitNetworkTests.conduit(helper, pos).getBundle().getTypes().size(), "types after breaking one conduit");
+        player.gameMode.destroyBlock(abs);
+        helper.assertBlockNotPresent(ConduitBlocks.CONDUIT.get(), pos);
+
+        var drops = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(abs).inflate(2));
+        EIOAssert.isTrue(drops.stream().anyMatch(drop -> drop.getItem().is(ConduitItems.ENERGY.get())), "no energy conduit dropped: " + drops);
+        EIOAssert.isTrue(drops.stream().anyMatch(drop -> drop.getItem().is(ConduitItems.ITEM.get())), "no item conduit dropped: " + drops);
+        helper.succeed();
+    }
 }
