@@ -1,5 +1,7 @@
 package com.enderio.conduits.client.gui.conduit;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 import com.enderio.api.transfer.FluidUnits;
 import com.enderio.core.client.FluidRenderUtil;
@@ -74,7 +76,7 @@ public final class FluidConduitScreenExtension implements ConduitScreenExtension
                 MutableComponent tooltip = EIOLang.FLUID_CONDUIT_CHANGE_FLUID1.copy();
                 tooltip.append("\n").append(EIOLang.FLUID_CONDUIT_CHANGE_FLUID2);
                 if (currentFluid.get() != null) {
-                    tooltip.append("\n").append(TooltipUtil.withArgs(EIOLang.FLUID_CONDUIT_CHANGE_FLUID3, currentFluid.get().getFluidType().getDescription()));
+                    tooltip.append("\n").append(TooltipUtil.withArgs(EIOLang.FLUID_CONDUIT_CHANGE_FLUID3, FluidVariantAttributes.getName(FluidVariant.of(currentFluid.get()))));
                 }
                 setTooltip(Tooltip.create(TooltipUtil.style(tooltip)));
             }

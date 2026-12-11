@@ -1,5 +1,6 @@
 package com.enderio.machines.common.blockentity;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import io.github.fabricators_of_create.porting_lib.item.XpRepairItem;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.enderio.api.transfer.FluidUnits;
@@ -350,7 +351,8 @@ public abstract class FluidTankBlockEntity extends MachineBlockEntity implements
 
     @Override
     public int getLightEmission() {
-        return TANK.getFluid(this).getFluid().getFluidType().getLightLevel();
+        // Porting Lib FluidType is null for fluids from other Fabric mods (Tech Reborn); attributes cover every fluid.
+        return FluidVariantAttributes.getLuminance(TANK.getFluid(this).getType());
     }
     
     // region Serialization

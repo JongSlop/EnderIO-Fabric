@@ -106,6 +106,26 @@ public class CompatTests implements FabricGameTest {
         }
     }
 
+    // Regression: tank light level read Porting Lib's FluidType, which is null for Tech Reborn fluids, and crashed rendering.
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void fluidTankHoldsTechRebornFluid(GameTestHelper helper) {
+        if (!FabricLoader.getInstance().isModLoaded("techreborn")) {
+            helper.succeed();
+            return;
+        }
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, com.enderio.machines.common.init.MachineBlocks.FLUID_TANK.get());
+        var oil = net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant.of(BuiltInRegistries.FLUID.get(new ResourceLocation("techreborn", "oil")));
+        var tank = net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.find(helper.getLevel(), helper.absolutePos(pos), Direction.UP);
+        try (var tx = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()) {
+            EIOAssert.equal(helper, net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants.BUCKET, tank.insert(oil, net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants.BUCKET, tx), "oil insert");
+            tx.commit();
+        }
+        var be = (com.enderio.machines.common.blockentity.FluidTankBlockEntity) helper.getBlockEntity(pos);
+        EIOAssert.equal(helper, 0, be.getLightEmission(), "oil light level");
+        helper.succeed();
+    }
+
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
     public void energyConduitCarriesTechRebornPower(GameTestHelper helper) {
         if (!FabricLoader.getInstance().isModLoaded("techreborn")) {
