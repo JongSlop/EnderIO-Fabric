@@ -61,4 +61,17 @@ public class RegressionTests implements FabricGameTest {
         EIOAssert.isTrue(!machine.stillValid(player), "menu must close 20 blocks away");
         helper.succeed();
     }
+    /** Filter items opened their Registrate (extended) menus with a plain openMenu, which Fabric silently refuses. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void filterItemsOpenTheirScreen(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        for (var item : List.of(com.enderio.base.common.init.EIOItems.BASIC_ITEM_FILTER.get(), com.enderio.base.common.init.EIOItems.BASIC_FLUID_FILTER.get(),
+            com.enderio.base.common.init.EIOItems.ENTITY_FILTER.get(), com.enderio.conduits.common.init.ConduitItems.OR_FILTER.get())) {
+            player.closeContainer();
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(item));
+            item.use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            EIOAssert.isTrue(player.containerMenu != player.inventoryMenu, item + " opened no menu");
+        }
+        helper.succeed();
+    }
 }

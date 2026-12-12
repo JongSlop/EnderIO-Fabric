@@ -43,7 +43,7 @@ public class EntityFilterMenu extends AbstractContainerMenu {
         List<StoredEntityData> items = capability.getEntries();
         for (int i = 0; i < items.size(); i++) {
             int pSlot = i;
-            addSlot(new EntityFilterSlot(data -> capability.setEntry(pSlot, data) ,i ,14 + ( i % 5) * 18, 35 + 20 * ( i / 5)));
+            addSlot(new EntityFilterSlot(inventory.player.level(), data -> capability.setEntry(pSlot, data) ,i ,14 + ( i % 5) * 18, 35 + 20 * ( i / 5)));
         }
         addInventorySlots(14,119, inventory);
     }

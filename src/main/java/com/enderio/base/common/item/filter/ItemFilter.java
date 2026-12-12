@@ -1,5 +1,6 @@
 package com.enderio.base.common.item.filter;
 
+import io.github.fabricators_of_create.porting_lib.util.NetworkHooks;
 import com.enderio.api.capability.MultiCapabilityProvider;
 import com.enderio.api.capability.IMultiCapabilityItem;
 import com.enderio.base.common.init.EIOCapabilities;
@@ -48,7 +49,7 @@ public class ItemFilter extends Item implements IMultiCapabilityItem {
     }
 
     private static void openMenu(ServerPlayer player) {
-        player.openMenu(new MenuProvider() {
+        NetworkHooks.openScreen(player, new MenuProvider() {
             @Override
             public Component getDisplayName() {
                 return Component.literal("");

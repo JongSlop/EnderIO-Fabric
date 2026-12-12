@@ -1,5 +1,6 @@
 package com.enderio.conduits.common.redstone;
 
+import io.github.fabricators_of_create.porting_lib.util.NetworkHooks;
 import com.enderio.api.capability.MultiCapabilityProvider;
 import com.enderio.api.capability.IMultiCapabilityItem;
 import com.enderio.api.filter.ResourceFilter;
@@ -55,7 +56,7 @@ public class RedstoneFilterItem extends Item implements IMultiCapabilityItem {
     }
 
     private void openMenu(ServerPlayer player) {
-        player.openMenu(new MenuProvider() {
+        NetworkHooks.openScreen(player, new MenuProvider() {
             @Override
             public Component getDisplayName() {
                 return Component.literal("");
@@ -63,7 +64,9 @@ public class RedstoneFilterItem extends Item implements IMultiCapabilityItem {
 
             @Override
             public AbstractContainerMenu createMenu(int pContainerId, Inventory pInventory, Player pPlayer) {
-                return menu.get().create(pContainerId, pInventory);
+                // Registrate menus are extended types, which refuse the plain create(); their factories read no extra data.
+                return ((net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType<?>) menu.get())
+                    .create(pContainerId, pInventory, net.fabricmc.fabric.api.networking.v1.PacketByteBufs.empty());
             }
         });
     }
