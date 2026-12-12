@@ -57,6 +57,8 @@ accessible method net/minecraft/client/gui/screens/inventory/AbstractContainerSc
 # Set quad sprite after changing it for conduits and painted blocks
 accessible field net/minecraft/client/renderer/block/model/BakedQuad sprite Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
 mutable field net/minecraft/client/renderer/block/model/BakedQuad sprite Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+accessible field net/minecraft/client/renderer/block/model/BakedQuad direction Lnet/minecraft/core/Direction;
+mutable field net/minecraft/client/renderer/block/model/BakedQuad direction Lnet/minecraft/core/Direction;
 
 # Block experience for the XP boost enchantment
 accessible field net/minecraft/world/level/block/DropExperienceBlock xpRange Lnet/minecraft/util/valueproviders/IntProvider;

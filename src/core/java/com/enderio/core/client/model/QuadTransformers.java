@@ -2,6 +2,7 @@ package com.enderio.core.client.model;
 
 import com.mojang.math.Transformation;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.core.Direction;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -68,6 +69,8 @@ public final class QuadTransformers {
                         | (packed & 0xFF000000);
                 }
             }
+            // Fabric renderers take the normal of an axis-aligned quad from its face, so the face must follow the rotation.
+            quad.direction = Direction.rotate(matrix, quad.getDirection());
         };
     }
 
