@@ -45,7 +45,6 @@ public class PaintedTravelAnchorBlockEntity extends TravelAnchorBlockEntity impl
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        super.onDataPacket(net, pkt);
         Block oldPaint = paint;
         CompoundTag tag = pkt.getTag();
         if (tag == null) {

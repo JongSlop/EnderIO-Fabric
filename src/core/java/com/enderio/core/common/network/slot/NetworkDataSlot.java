@@ -25,7 +25,10 @@ public abstract class NetworkDataSlot<T> {
         if (!fullUpdate && cachedHash == hash) {
             return null;
         }
-        cachedHash = hash;
+        // A full update goes to only some players (e.g. one loading the chunk), so it must not mark the value as sent to all.
+        if (!fullUpdate) {
+            cachedHash = hash;
+        }
         return serializeValueNBT(value);
     }
 

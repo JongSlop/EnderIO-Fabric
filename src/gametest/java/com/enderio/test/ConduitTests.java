@@ -193,4 +193,28 @@ public class ConduitTests implements FabricGameTest {
         EIOAssert.isTrue(drops.stream().anyMatch(drop -> drop.getItem().is(ConduitItems.ITEM.get())), "no item conduit dropped: " + drops);
         helper.succeed();
     }
+
+    // Regression: Polymer sends vanilla block entity data packets on every click. They carry the update tag, and loading
+    // that as save data emptied the client's conduit bundle (invisible "ghost" conduits on servers).
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void blockEntityDataPacketKeepsBundle(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        placeConduit(helper, helper.makeMockPlayer(), new ItemStack(ConduitItems.ENERGY.get()), pos);
+        var conduit = ConduitNetworkTests.conduit(helper, pos);
+        conduit.onDataPacket(null, net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(conduit));
+        EIOAssert.equal(helper, 1, conduit.getBundle().getTypes().size(), "types after a block entity data packet");
+        helper.succeed();
+    }
+
+    // Regression: an update tag (sent to one player) marked the value as synced, so other players never got the change.
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void fullUpdateDoesNotSwallowDelta(GameTestHelper helper) {
+        int[] value = {1};
+        var slot = new com.enderio.core.common.network.slot.IntegerNetworkDataSlot(() -> value[0], v -> value[0] = v);
+        slot.writeBuffer(new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer()));
+        value[0] = 2;
+        slot.serializeNBT(true);
+        EIOAssert.isTrue(slot.needsUpdate(), "change not sent after a full update");
+        helper.succeed();
+    }
 }

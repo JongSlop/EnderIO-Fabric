@@ -154,13 +154,14 @@ public class EnderBlockEntity extends BlockEntity implements ICapabilityProvider
     }
 
     /**
-     * Block entity data packet from the server (Forge's default behaviour: load the tag).
+     * Block entity data packet from the server. ClientboundBlockEntityDataPacket.create(this) carries getUpdateTag(),
+     * not save data, so read it as an update tag. Other mods (e.g. Polymer) send these for any block entity.
      */
     @Override
     public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet) {
         CompoundTag tag = packet.getTag();
         if (tag != null) {
-            load(tag);
+            handleUpdateTag(tag);
         }
     }
 
