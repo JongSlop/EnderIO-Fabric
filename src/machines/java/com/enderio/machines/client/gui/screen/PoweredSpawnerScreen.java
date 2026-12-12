@@ -59,6 +59,7 @@ public class PoweredSpawnerScreen extends MachineScreen<PoweredSpawnerMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int pMouseX, int pMouseY) {
+        super.renderLabels(guiGraphics, pMouseX, pMouseY);
         Optional<ResourceLocation> rl = getMenu().getBlockEntity().getEntityType();
         if (rl.isPresent()) {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(rl.get());

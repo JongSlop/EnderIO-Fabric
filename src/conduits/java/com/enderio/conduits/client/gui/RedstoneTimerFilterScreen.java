@@ -21,6 +21,8 @@ public class RedstoneTimerFilterScreen extends EIOScreen<RedstoneTimerFilterMenu
 
     public RedstoneTimerFilterScreen(RedstoneTimerFilterMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
         super(pMenu, pPlayerInventory, pTitle);
+        titleLabelX = 26; // right of the back button tab
+        titleLabelY = 12;
     }
 
     @Override

@@ -17,6 +17,8 @@ public class RedstoneDoubleChannelFilterScreen extends EIOScreen<RedstoneDoubleC
 
     public RedstoneDoubleChannelFilterScreen(RedstoneDoubleChannelFilterMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
         super(pMenu, pPlayerInventory, pTitle);
+        titleLabelX = 26; // right of the back button tab
+        titleLabelY = 12;
     }
 
     @Override

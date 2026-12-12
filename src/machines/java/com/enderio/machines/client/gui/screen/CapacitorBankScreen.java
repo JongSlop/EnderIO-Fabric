@@ -17,6 +17,7 @@ public class CapacitorBankScreen extends MachineScreen<CapacitorBankMenu> {
 
     public CapacitorBankScreen(CapacitorBankMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
         super(pMenu, pPlayerInventory, pTitle);
+        titleLabelX = 20; // right of the energy bar
     }
 
     @Override

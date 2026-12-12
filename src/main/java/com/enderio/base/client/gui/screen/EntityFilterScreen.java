@@ -31,6 +31,8 @@ public class EntityFilterScreen extends EIOScreen<EntityFilterMenu> {
 
     public EntityFilterScreen(EntityFilterMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
         super(pMenu, pPlayerInventory, pTitle);
+        titleLabelX = 26; // right of the back button tab
+        titleLabelY = 12;
         BG_TEXTURE = switch (pMenu.getFilter().getEntries().size()) {
             case 5 -> EnderIO.loc("textures/gui/40/basic_item_filter.png");
             case 2*5 ->  EnderIO.loc("textures/gui/40/advanced_item_filter.png");

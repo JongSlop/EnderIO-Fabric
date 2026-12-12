@@ -48,4 +48,10 @@ public class TravelAnchorScreen extends MachineScreen<TravelAnchorMenu> {
     protected Vector2i getBackgroundImageSize() {
         return new Vector2i(176, 184);
     }
+
+    @Override
+    protected int titleMaxX() {
+        // The anchor name field fills the top.
+        return 0;
+    }
 }

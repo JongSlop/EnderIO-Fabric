@@ -78,4 +78,10 @@ public class SoulEngineScreen extends MachineScreen<SoulEngineMenu> {
     protected Vector2i getBackgroundImageSize() {
         return new Vector2i(176, 166);
     }
+
+    @Override
+    protected int titleMaxX() {
+        // The bound entity's name is drawn there.
+        return 0;
+    }
 }

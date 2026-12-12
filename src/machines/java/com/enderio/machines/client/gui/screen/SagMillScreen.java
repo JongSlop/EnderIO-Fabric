@@ -134,4 +134,10 @@ public class SagMillScreen extends MachineScreen<SagMillMenu> {
             return DefaultTooltipPositioner.INSTANCE;
         }
     }
+
+    @Override
+    protected int titleMaxX() {
+        // Stop before the input slot in the top centre.
+        return 76;
+    }
 }

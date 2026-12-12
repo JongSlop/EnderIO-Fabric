@@ -52,7 +52,7 @@ public class FluidFilter extends Item implements IMultiCapabilityItem {
         NetworkHooks.openScreen(player, new MenuProvider() {
             @Override
             public Component getDisplayName() {
-                return Component.literal("");
+                return player.getMainHandItem().getHoverName();
             }
 
             @Override

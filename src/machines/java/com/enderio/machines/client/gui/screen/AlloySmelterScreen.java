@@ -56,4 +56,10 @@ public class AlloySmelterScreen extends MachineScreen<AlloySmelterMenu> {
     protected Vector2i getBackgroundImageSize() {
         return new Vector2i(176, 166);
     }
+
+    @Override
+    protected int titleMaxX() {
+        // Stop before the input slot in the top centre.
+        return 76;
+    }
 }

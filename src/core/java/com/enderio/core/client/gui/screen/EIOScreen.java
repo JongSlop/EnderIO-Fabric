@@ -55,6 +55,10 @@ public abstract class EIOScreen<T extends AbstractContainerMenu> extends Abstrac
         this.renderLabels = renderLabels;
         this.imageWidth = getBackgroundImageSize().x();
         this.imageHeight = getBackgroundImageSize().y();
+        if (!renderLabels) {
+            // One pixel above vanilla: most backgrounds start their energy bar right below.
+            this.titleLabelY = 5;
+        }
     }
 
     @Override
@@ -142,7 +146,18 @@ public abstract class EIOScreen<T extends AbstractContainerMenu> extends Abstrac
     protected void renderLabels(GuiGraphics guiGraphics, int pMouseX, int pMouseY) {
         if (renderLabels) {
             super.renderLabels(guiGraphics, pMouseX, pMouseY);
+        } else if (titleLabelX + font.width(title) <= titleMaxX()) {
+            // Upstream draws no titles here; we add them where the background leaves room.
+            guiGraphics.drawString(font, title, titleLabelX, titleLabelY, 4210752, false);
         }
+    }
+
+    /**
+     * Right edge the title must stay left of; longer titles (e.g. translations) are hidden. 0 hides the title.
+     * The default keeps clear of the redstone control in the top right corner.
+     */
+    protected int titleMaxX() {
+        return imageWidth - 24;
     }
 
     @Override

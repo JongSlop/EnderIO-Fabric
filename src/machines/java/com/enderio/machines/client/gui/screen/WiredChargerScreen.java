@@ -18,6 +18,7 @@ public class WiredChargerScreen extends MachineScreen<WiredChargerMenu> {
     private static final ResourceLocation BG_TEXTURE = EnderIO.loc("textures/gui/wired_charger.png");
     public WiredChargerScreen(WiredChargerMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
         super(pMenu, pPlayerInventory, pTitle);
+        titleLabelX = 30; // right of the side panel
     }
 
     @Override

@@ -63,4 +63,10 @@ public class ImpulseHopperScreen extends MachineScreen<ImpulseHopperMenu> {
     protected Vector2i getBackgroundImageSize() {
         return new Vector2i(176, 166);
     }
+
+    @Override
+    protected int titleMaxX() {
+        // The slot row fills the top.
+        return 0;
+    }
 }
