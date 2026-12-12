@@ -63,7 +63,6 @@ public class MachinesEmiPlugin implements EmiPlugin {
     }
 
     @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public void register(EmiRegistry registry) {
         RegistryAccess access = Minecraft.getInstance().level.registryAccess();
         var recipes = registry.getRecipeManager();
@@ -158,7 +157,21 @@ public class MachinesEmiPlugin implements EmiPlugin {
                             new com.enderio.base.common.network.C2SSetItemFilterSlot(screen.getMenu().containerId, slot.index, stack));
                     }
                 });
-        registry.addDragDropHandler((Class) com.enderio.machines.client.gui.screen.MachineScreen.class, (dev.emi.emi.api.EmiDragDropHandler) ghostSlots);
+        // EMI matches handlers by exact screen class, so check the type ourselves.
+        registry.addGenericDragDropHandler(new dev.emi.emi.api.EmiDragDropHandler<>() {
+            @Override
+            public boolean dropStack(net.minecraft.client.gui.screens.Screen screen, EmiIngredient stack, int x, int y) {
+                return screen instanceof com.enderio.machines.client.gui.screen.MachineScreen<?> machineScreen && ghostSlots.dropStack(machineScreen, stack, x, y);
+            }
+
+            @Override
+            public void render(net.minecraft.client.gui.screens.Screen screen, EmiIngredient dragged, net.minecraft.client.gui.GuiGraphics draw,
+                int mouseX, int mouseY, float delta) {
+                if (screen instanceof com.enderio.machines.client.gui.screen.MachineScreen<?> machineScreen) {
+                    ghostSlots.render(machineScreen, dragged, draw, mouseX, mouseY, delta);
+                }
+            }
+        });
 
         RecipeClickAreas.register();
     }

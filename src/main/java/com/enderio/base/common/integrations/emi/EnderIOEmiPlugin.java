@@ -39,7 +39,6 @@ public class EnderIOEmiPlugin implements EmiPlugin {
     public static final EmiRecipeCategory FIRE_CRAFTING = new EmiRecipeCategory(EnderIO.loc("fire_crafting"), EmiStack.of(Items.FLINT_AND_STEEL));
 
     @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public void register(EmiRegistry registry) {
         registry.addCategory(FIRE_CRAFTING);
         registry.addWorkstation(FIRE_CRAFTING, EmiStack.of(Items.FLINT_AND_STEEL));
@@ -66,7 +65,21 @@ public class EnderIOEmiPlugin implements EmiPlugin {
         // Drag stacks from EMI into filter slots.
         EmiDragDropHandler<EIOScreen<?>> filters = new EmiDragDropHandler.SlotBased<>(
             (screen, slot) -> slot instanceof FilterSlot<?> && slot.isActive(), EnderIOEmiPlugin::dropOnFilter);
-        registry.addDragDropHandler((Class) EIOScreen.class, (EmiDragDropHandler) filters);
+        // EMI matches handlers by exact screen class, so check the type ourselves.
+        registry.addGenericDragDropHandler(new EmiDragDropHandler<>() {
+            @Override
+            public boolean dropStack(net.minecraft.client.gui.screens.Screen screen, EmiIngredient stack, int x, int y) {
+                return screen instanceof EIOScreen<?> eioScreen && filters.dropStack(eioScreen, stack, x, y);
+            }
+
+            @Override
+            public void render(net.minecraft.client.gui.screens.Screen screen, EmiIngredient dragged, net.minecraft.client.gui.GuiGraphics draw,
+                int mouseX, int mouseY, float delta) {
+                if (screen instanceof EIOScreen<?> eioScreen) {
+                    filters.render(eioScreen, dragged, draw, mouseX, mouseY, delta);
+                }
+            }
+        });
     }
 
     private static void dropOnFilter(EIOScreen<?> screen, Slot slot, EmiIngredient ingredient) {
