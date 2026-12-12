@@ -233,4 +233,10 @@ public class ConduitScreen extends EIOScreen<ConduitMenu> {
     protected Vector2i getBackgroundImageSize() {
         return new Vector2i(206,195);
     }
+
+    @Override
+    protected int titleMaxX() {
+        // The insert/extract settings fill the top.
+        return 0;
+    }
 }
