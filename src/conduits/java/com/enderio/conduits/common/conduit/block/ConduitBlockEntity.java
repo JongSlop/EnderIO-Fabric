@@ -280,6 +280,10 @@ public class ConduitBlockEntity extends EnderBlockEntity implements ChunkUnloadL
                 removeNeighborConnections(upgrade.notInConduit());
             }
             updateShape();
+            if (level.isClientSide()) {
+                // Show the predicted placement now instead of waiting a tick for the server's sync.
+                updateClient();
+            }
         }
         return action;
     }
