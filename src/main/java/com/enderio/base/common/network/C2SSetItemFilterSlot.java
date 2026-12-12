@@ -30,8 +30,10 @@ public record C2SSetItemFilterSlot(int containerId, int slotIndex, ItemStack ite
 
     @Override
     public void handle(NetworkEvent.Context context) {
-        if (context.getSender().containerMenu.getSlot(slotIndex) instanceof FilterSlot<?> filterSlot) {
-            filterSlot.safeInsert(itemStack);
+        var slot = context.getSender().containerMenu.getSlot(slotIndex);
+        // Only slots that hold copies: a real slot would hand out the item for free.
+        if (slot instanceof FilterSlot<?> || slot instanceof com.enderio.core.common.menu.GhostSlot) {
+            slot.safeInsert(itemStack);
         }
     }
 

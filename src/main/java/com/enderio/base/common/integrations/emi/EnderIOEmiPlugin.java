@@ -7,7 +7,19 @@ import com.enderio.base.common.init.EIOItems;
 import com.enderio.base.common.init.EIORecipes;
 import com.enderio.base.common.lang.EIOLang;
 import com.enderio.base.common.recipe.FireCraftingRecipe;
+import com.enderio.base.common.network.C2SSetFluidFilterSlot;
+import com.enderio.base.common.network.C2SSetItemFilterSlot;
+import com.enderio.core.client.gui.screen.EIOScreen;
+import com.enderio.core.common.menu.FilterSlot;
+import com.enderio.core.common.menu.FluidFilterSlot;
+import com.enderio.core.common.network.CoreNetwork;
+import dev.emi.emi.api.EmiDragDropHandler;
 import dev.emi.emi.api.EmiPlugin;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
@@ -27,6 +39,7 @@ public class EnderIOEmiPlugin implements EmiPlugin {
     public static final EmiRecipeCategory FIRE_CRAFTING = new EmiRecipeCategory(EnderIO.loc("fire_crafting"), EmiStack.of(Items.FLINT_AND_STEEL));
 
     @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public void register(EmiRegistry registry) {
         registry.addCategory(FIRE_CRAFTING);
         registry.addWorkstation(FIRE_CRAFTING, EmiStack.of(Items.FLINT_AND_STEEL));
@@ -49,5 +62,35 @@ public class EnderIOEmiPlugin implements EmiPlugin {
         // Soul vials and broken spawners differ only by the stored entity.
         registry.setDefaultComparison(EIOItems.FILLED_SOUL_VIAL.get(), Comparison.compareNbt());
         registry.setDefaultComparison(EIOItems.BROKEN_SPAWNER.get(), Comparison.compareNbt());
+
+        // Drag stacks from EMI into filter slots.
+        EmiDragDropHandler<EIOScreen<?>> filters = new EmiDragDropHandler.SlotBased<>(
+            (screen, slot) -> slot instanceof FilterSlot<?> && slot.isActive(), EnderIOEmiPlugin::dropOnFilter);
+        registry.addDragDropHandler((Class) EIOScreen.class, (EmiDragDropHandler) filters);
+    }
+
+    private static void dropOnFilter(EIOScreen<?> screen, Slot slot, EmiIngredient ingredient) {
+        if (ingredient.getEmiStacks().isEmpty()) {
+            return;
+        }
+        EmiStack stack = ingredient.getEmiStacks().get(0);
+        int containerId = screen.getMenu().containerId;
+
+        Fluid fluid = stack.getKeyOfType(Fluid.class);
+        if (fluid != null) {
+            if (slot instanceof FluidFilterSlot fluidSlot) {
+                FluidStack fluidStack = new FluidStack(fluid, FluidConstants.BUCKET, stack.getNbt());
+                fluidSlot.setResource(fluidStack);
+                CoreNetwork.sendToServer(new C2SSetFluidFilterSlot(containerId, slot.index, fluidStack));
+            }
+            return;
+        }
+
+        // Filters that store something other than items (fluids, entities) read it from the item, e.g. a bucket or soul vial.
+        ItemStack itemStack = stack.getItemStack();
+        if (!itemStack.isEmpty()) {
+            slot.safeInsert(itemStack.copy());
+            CoreNetwork.sendToServer(new C2SSetItemFilterSlot(containerId, slot.index, itemStack));
+        }
     }
 }

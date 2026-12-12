@@ -63,6 +63,7 @@ public class MachinesEmiPlugin implements EmiPlugin {
     }
 
     @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public void register(EmiRegistry registry) {
         RegistryAccess access = Minecraft.getInstance().level.registryAccess();
         var recipes = registry.getRecipeManager();
@@ -144,6 +145,22 @@ public class MachinesEmiPlugin implements EmiPlugin {
         // Spawners and soul engines carry the entity in NBT.
         registry.setDefaultComparison(MachineBlocks.POWERED_SPAWNER.get().asItem(), Comparison.compareNbt());
         registry.setDefaultComparison(MachineBlocks.SOUL_ENGINE.get().asItem(), Comparison.compareNbt());
+
+        // Drag stacks from EMI into ghost slots (crafter grid, soul binder and enchanter samples, ...).
+        dev.emi.emi.api.EmiDragDropHandler<com.enderio.machines.client.gui.screen.MachineScreen<?>> ghostSlots =
+            new dev.emi.emi.api.EmiDragDropHandler.SlotBased<>(
+                (screen, slot) -> slot instanceof com.enderio.machines.common.menu.GhostMachineSlot && slot.isActive(),
+                (screen, slot, ingredient) -> {
+                    var stack = ingredient.getEmiStacks().isEmpty() ? net.minecraft.world.item.ItemStack.EMPTY : ingredient.getEmiStacks().get(0).getItemStack();
+                    if (!stack.isEmpty() && slot.mayPlace(stack)) {
+                        slot.safeInsert(stack.copy());
+                        com.enderio.core.common.network.CoreNetwork.sendToServer(
+                            new com.enderio.base.common.network.C2SSetItemFilterSlot(screen.getMenu().containerId, slot.index, stack));
+                    }
+                });
+        registry.addDragDropHandler((Class) com.enderio.machines.client.gui.screen.MachineScreen.class, (dev.emi.emi.api.EmiDragDropHandler) ghostSlots);
+
+        RecipeClickAreas.register();
     }
 
     /**

@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
  * This item will also only have a stack size of one. It can never be more than 1.
  * This item can be set or cleared in GUI but can never actually be "stolen" or deduct player resources.
  */
-public class GhostMachineSlot extends MachineSlot {
+public class GhostMachineSlot extends MachineSlot implements com.enderio.core.common.menu.GhostSlot {
 
 
     public GhostMachineSlot(MachineInventory itemHandler, int index, int xPosition, int yPosition) {
