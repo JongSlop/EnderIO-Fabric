@@ -275,7 +275,8 @@ dependencies {
     // CC: Tweaked
     compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-core-api:${cct_version}"
     modCompileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-fabric-api:${cct_version}"
-    modLocalRuntime "cc.tweaked:cc-tweaked-${minecraft_version}-fabric:${cct_version}"
+    // The pack's version (newer than the API on squiddev's maven), so a pack client can join a dev server.
+    modLocalRuntime "maven.modrinth:cc-tweaked:1.122.0"
 
     // Lets the mixin annotation processor resolve methods inherited from a superclass.
     annotationProcessor 'net.fabricmc:fabric-mixin-compile-extensions:0.6.0'
