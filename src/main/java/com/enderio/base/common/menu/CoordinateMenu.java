@@ -55,7 +55,7 @@ public class CoordinateMenu extends AbstractContainerMenu {
     public static FriendlyByteBuf writeAdditionalData(FriendlyByteBuf buf, CoordinateSelection selection, @Nullable String name) {
         buf.writeResourceLocation(selection.level());
         buf.writeBlockPos(selection.pos());
-        buf.writeBoolean(name == null);
+        buf.writeBoolean(name != null);
         buf.writeUtf(name == null ? "" : name, 50);
         return buf;
     }
