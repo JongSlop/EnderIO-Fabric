@@ -72,6 +72,8 @@ public class ConduitTests implements FabricGameTest {
         BlockPos bank = new BlockPos(4, 2, 1);
 
         helper.setBlock(solar, MachineBlocks.SOLAR_PANELS.get(SolarPanelTier.VIBRANT).get());
+        // Test chunks far out in the grid may never have had sky light computed; the panel needs it.
+        helper.getLevel().getChunkSource().getLightEngine().checkBlock(helper.absolutePos(solar).above());
         helper.setBlock(bank, MachineBlocks.CAPACITOR_BANKS.get(tier).get());
         placeConduit(helper, player, new ItemStack(ConduitItems.ENERGY.get()), conduitA);
         placeConduit(helper, player, new ItemStack(ConduitItems.ENERGY.get()), conduitB);
