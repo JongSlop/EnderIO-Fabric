@@ -74,4 +74,18 @@ public class RegressionTests implements FabricGameTest {
         }
         helper.succeed();
     }
+
+    /** ChestLootModifier rolled its extra table through getRandomItemsRaw, which Porting Lib routes back into the modifiers. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void chestLootModifierDoesNotRecurse(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var table = level.getServer().getLootData().getLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.ABANDONED_MINESHAFT);
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+            .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(helper.absolutePos(BlockPos.ZERO)))
+            .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+        for (int i = 0; i < 20; i++) {
+            table.getRandomItems(params);
+        }
+        helper.succeed();
+    }
 }
